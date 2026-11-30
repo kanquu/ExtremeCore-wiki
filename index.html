@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExtremeCore Документация</title>
+<meta name="description" content="Документация хардкорного мода ExtremeCore для Minecraft 1.20.1 (Forge): правила, дроп, достижения, сюжет. Documentation for the ExtremeCore hardcore mod.">
+<meta name="theme-color" content="#b3302b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ExtremeCore">
+<meta property="og:title" content="ExtremeCore · Документация">
+<meta property="og:description" content="3 сердца. 1 жизнь. 51 достижение до концовки. Хардкорный мод для Minecraft 1.20.1 на Forge.">
+<meta property="og:image" content="icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{
+  --bg:#0b0b0d;--side:#0f0f12;--panel:#141418;--panel2:#1a1a1f;--line:#25252c;--text:#e4dfd3;--muted:#8c867a;--dim:#5d584f;
+  --red:#b3302b;--red2:#3a1210;--gold:#c9a55a;--blue:#6f97c9;--green:#86b07f;--violet:#a68ad6;
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:Consolas,"Cascadia Mono","SF Mono",ui-monospace,monospace;--serif:"Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:5;height:54px;display:flex;align-items:center;gap:16px;padding:0 22px;background:rgba(11,11,13,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:21px;letter-spacing:.01em;white-space:nowrap}.logo b{color:var(--red);font-weight:400}
+.badge{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 8px}
+.top input{margin-left:auto;width:min(340px,40vw);background:var(--panel);border:1px solid var(--line);color:var(--text);padding:7px 11px;font-family:var(--sans);font-size:13.5px}
+.top input:focus{outline:1px solid var(--red)}
+.top label{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.top label input{width:auto;margin:0;accent-color:var(--red)}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav{position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;padding:22px 14px 80px 22px;border-right:1px solid var(--line);background:var(--side)}
+nav .g{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:16px 0 4px}
+nav a{display:block;color:var(--muted);padding:3px 10px;border-left:2px solid transparent;font-size:13.5px}
+nav a:hover{color:var(--text);text-decoration:none}
+nav a.on{color:var(--text);border-left-color:var(--red);background:linear-gradient(90deg,rgba(179,48,43,.12),transparent)}
+main{padding:30px 46px 120px;min-width:0;max-width:980px}
+section{padding:8px 0 30px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.crumb{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,58px);line-height:1;margin:6px 0 12px;letter-spacing:-.02em}
+h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:4px 0 12px}
+h3{font-size:15px;font-weight:600;margin:20px 0 6px;color:#f0ebe0}
+p{margin:0 0 10px;max-width:760px}
+.lead{font-size:17px;color:#cbc5b8;max-width:720px}
+ul,ol{margin:0 0 10px;padding-left:20px;max-width:780px}li{margin:2px 0}
+code,kbd{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);padding:1px 6px;color:#e2dacb}
+kbd{border-bottom-width:2px}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:13.8px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel)}
+td.m{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td small{display:block;color:var(--muted);font-size:12.5px}
+.call{border:1px solid var(--line);border-left:3px solid var(--red);background:var(--panel);padding:10px 14px;margin:12px 0;max-width:780px;font-size:14px}
+.call.info{border-left-color:var(--blue)}.call.ok{border-left-color:var(--green)}
+.call b{color:#f1c9c4}.call.info b{color:#bcd2ee}.call.ok b{color:#cfe5ca}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0;max-width:820px}
+.grid4 div{background:var(--panel);padding:14px 16px}.grid4 .n{font-family:var(--serif);font-size:34px;line-height:1}.grid4 .l{font-size:12px;color:var(--muted);margin-top:5px}
+@media(max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--line);padding:12px 14px}
+.card .t{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.card p{margin:0;font-size:13.8px;color:#d0cabd}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.05em;padding:1px 6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.t-center{color:var(--gold);border-color:#4f4120}.t-boss{color:#e08b85;border-color:#55211e}.t-perfect{color:var(--violet);border-color:#3a2c55}
+.t-hours{color:var(--blue);border-color:#24364d}.t-single{color:var(--green);border-color:#2a4027}.t-sin{color:#e06a62;border-color:#651915}
+.t-secret{color:#bbb;border-color:#444}.t-luck{color:#dcb072;border-color:#523f20}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.filters button{font-family:var(--mono);font-size:11.5px;background:transparent;color:var(--muted);border:1px solid var(--line);padding:4px 10px;cursor:pointer}
+.filters button.on,.filters button:hover{color:var(--text);border-color:var(--red);background:rgba(179,48,43,.12)}
+.count{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.sp{position:relative}
+.sp:not(.open) .spc{filter:blur(7px);user-select:none;pointer-events:none}
+.sp:not(.open)::after{content:"Спойлер. Нажмите, чтобы открыть";position:absolute;left:50%;top:40px;transform:translateX(-50%);font-family:var(--mono);font-size:12px;color:var(--text);background:var(--red2);border:1px solid var(--red);padding:6px 12px;cursor:pointer;white-space:nowrap}
+body.allsp .sp .spc{filter:none;user-select:auto;pointer-events:auto}body.allsp .sp::after{display:none}
+.sp:not(.open){cursor:pointer;min-height:90px}
+.letter{font-family:var(--serif);font-style:italic;color:#d6cfbf;border-left:2px solid var(--red2);padding:2px 0 2px 12px;margin:8px 0;white-space:pre-line}
+details{background:var(--panel);border:1px solid var(--line);margin:6px 0;max-width:800px}
+summary{cursor:pointer;padding:9px 14px;font-weight:600;font-size:14px}
+details .in{padding:0 16px 12px;color:#cfc9bc;font-size:14px}
+.hide{display:none!important}
+footer{color:var(--dim);font-size:12px;padding-top:10px}
+body.en .ru,body:not(.en) .en{display:none!important}
+body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
+.lang{display:flex;border:1px solid var(--line)}
+.lang button{font-family:var(--mono);font-size:11.5px;background:transparent;color:var(--muted);border:0;padding:5px 9px;cursor:pointer}
+.lang button.on{background:var(--red);color:#fff}
+.dl{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;font-family:var(--mono);font-size:12px;letter-spacing:.04em;padding:7px 13px;border:1px solid #d0473f;white-space:nowrap}
+.dl:hover{background:#c73a34;text-decoration:none}
+.dl svg{width:14px;height:14px}
+.dl.big{font-size:13.5px;padding:10px 18px;margin:4px 0 6px}
+.log{border-left:1px solid var(--line);margin:10px 0 0 6px;padding-left:20px;max-width:800px}
+.log .v{position:relative;margin:0 0 18px}
+.log .v::before{content:"";position:absolute;left:-26px;top:7px;width:11px;height:11px;background:var(--bg);border:2px solid var(--red)}
+.log .v.cur::before{background:var(--red)}
+.log .vh{font-family:var(--mono);font-size:13px;color:var(--text)}.log .vh span{color:var(--dim);font-size:11px;margin-left:8px}
+.log ul{margin-top:4px;font-size:14px;color:#cfc9bc}
+.log .v.beta::before{border-color:#d9a441}
+.log .vh .b{color:#d9a441;border:1px solid #6b5420;font-size:10px;padding:1px 5px;letter-spacing:.06em}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}nav{position:relative;top:0;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px 100px}.top label{display:none}}
+@media print{.top,nav{display:none}.wrap{grid-template-columns:1fr}.sp .spc{filter:none!important}.sp::after{display:none}section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">Extreme<b>Core</b></div>
+  <span class="badge">1.0r5-3 · Forge 1.20.1</span>
+  <input id="q" placeholder="Поиск по документации">
+  <label><input type="checkbox" id="allsp"> <span class="ru">Спойлеры</span><span class="en">Spoilers</span></label>
+  <div class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+  <a class="dl" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg><span class="ru">Скачать</span><span class="en">Download</span></a>
+</div>
+<div class="wrap">
+<nav id="nav" class="ru">
+  <div class="g">Начало</div>
+  <a href="#about">Обзор</a><a href="#install">Установка</a><a href="#start">Первые шаги</a><a href="#controls">Управление и интерфейс</a>
+  <div class="g">Правила</div>
+  <a href="#player">Игрок</a><a href="#world">Мир</a><a href="#mobs">Мобы</a><a href="#bosses">Боссы</a>
+  <div class="g">Предметы</div>
+  <a href="#drops">Дроп и шансы</a><a href="#fishing">Рыбалка</a><a href="#sources">Где взять</a>
+  <div class="g">Достижения</div>
+  <a href="#adv">Правила</a><a href="#tab1">emocleW</a><a href="#tab2">lol</a><a href="#ending">Концовка</a>
+  <div class="g">Сюжет</div>
+  <a href="#story">Записка и письма</a><a href="#witness">Свидетель</a>
+  <div class="g">Техническое</div>
+  <a href="#anticheat">Анти-чит</a><a href="#mods">Совместимые моды</a><a href="#mp">Мультиплеер</a><a href="#files">Файлы мода</a><a href="#faq">Вопросы</a><a href="#changes">Изменения</a>
+</nav>
+<nav class="en">
+  <div class="g">Getting started</div>
+  <a href="#e-about">Overview</a><a href="#e-install">Installation</a><a href="#e-start">First steps</a><a href="#e-controls">Controls and HUD</a>
+  <div class="g">Rules</div>
+  <a href="#e-player">Player</a><a href="#e-world">World</a><a href="#e-mobs">Mobs</a><a href="#e-bosses">Bosses</a>
+  <div class="g">Items</div>
+  <a href="#e-drops">Drops and chances</a><a href="#e-fishing">Fishing</a><a href="#e-sources">Where to get</a>
+  <div class="g">Advancements</div>
+  <a href="#e-adv">Rules</a><a href="#e-tab1">emocleW</a><a href="#e-tab2">lol</a><a href="#e-ending">Ending</a>
+  <div class="g">Story</div>
+  <a href="#e-story">Note and letters</a><a href="#e-witness">The Witness</a>
+  <div class="g">Technical</div>
+  <a href="#e-anticheat">Anti-cheat</a><a href="#e-mods">Compatible mods</a><a href="#e-mp">Multiplayer</a><a href="#e-files">Mod files</a><a href="#e-faq">FAQ</a><a href="#e-changes">Changelog</a>
+</nav>
+
+<main id="main" class="ru">
+
+<section id="about" data-s>
+  <div class="crumb">ДОКУМЕНТАЦИЯ / ОБЗОР</div>
+  <h1>ExtremeCore</h1>
+  <p class="lead">Хардкорный мод для Minecraft Java 1.20.1 на Forge. Новых блоков, предметов и мобов в нём нет: мод переписывает правила ванильной игры. Цель - выполнить все достижения основной вкладки и дойти до концовки.</p>
+  <div class="grid4">
+    <div><div class="n">3</div><div class="l">сердца, без регенерации</div></div>
+    <div><div class="n">1</div><div class="l">жизнь, мир всегда хардкор</div></div>
+    <div><div class="n">51</div><div class="l">достижение до концовки</div></div>
+    <div><div class="n">16</div><div class="l">максимальный стак</div></div>
+  </div>
+  <div class="call"><b>Главное.</b> Кровать взрывается. Сундуки в структурах пустые. Жители не торгуют. Здоровье само не восстанавливается. Каждая смерть окончательна.</div>
+  <a class="dl big" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg>Скачать на Modrinth</a>
+</section>
+
+<section id="install" data-s>
+  <div class="crumb">НАЧАЛО / УСТАНОВКА</div>
+  <h2>Установка</h2>
+  <table><tbody>
+    <tr><td>Minecraft</td><td class="m">Java Edition 1.20.1</td></tr>
+    <tr><td>Загрузчик</td><td class="m">Forge 47.x</td></tr>
+    <tr><td>Java</td><td class="m">17</td></tr>
+    <tr><td>Сторона</td><td>Клиент и сервер</td></tr>
+    <tr><td>Языки</td><td>Русский, английский</td></tr>
+  </tbody></table>
+  <ol>
+    <li>Положите jar в папку <code>mods</code>.</li>
+    <li>Ставьте рядом только разрешённые моды (<a href="#mods">список</a>). С любым другим модом мир не откроется.</li>
+    <li>Создайте новый мир. Хардкор и Сложная сложность включаются сами.</li>
+  </ol>
+  <div class="call info"><b>Первый запуск.</b> Перед главным меню один раз появляется экран «Отказ от ответственности». Его нельзя пропустить, кнопка появится через 10 секунд.</div>
+</section>
+
+<section id="start" data-s>
+  <div class="crumb">НАЧАЛО / ПЕРВЫЕ ШАГИ</div>
+  <h2>Первые шаги</h2>
+  <ol>
+    <li><b>Прочитайте записку.</b> Она лежит в инвентаре при первом заходе и объясняет цель.</li>
+    <li><b>Готовьтесь к ночи сразу.</b> День длится около 2,5 минуты, ночь около 10. Спать нельзя.</li>
+    <li><b>Никогда не ставьте кровать.</b> Она взрывается.</li>
+    <li><b>Ешьте часто.</b> У вас 5 иконок голода и нет насыщения.</li>
+    <li><b>Не подпускайте криперов.</b> Все они заряжены.</li>
+    <li><b>Смотрите на пауков.</b> На каждом сидит наездник.</li>
+    <li><b>Осторожно у воды.</b> Утопленники всегда с трезубцем, дельфины нападают, воздуха вдвое меньше.</li>
+    <li><b>Рыбачьте.</b> Починка, бирки и письма добываются только так.</li>
+    <li><b>Копите лечение.</b> Золотые яблоки, зелья лечения и регенерации.</li>
+  </ol>
+</section>
+
+<section id="controls" data-s>
+  <div class="crumb">НАЧАЛО / УПРАВЛЕНИЕ</div>
+  <h2>Управление и интерфейс</h2>
+  <table><thead><tr><th>Клавиша</th><th>Действие</th></tr></thead><tbody>
+    <tr><td><kbd>L</kbd></td><td>Достижения. Вкладка открывается по центру на Beyond the Last Star.</td></tr>
+    <tr><td><kbd>J</kbd></td><td>Показать или скрыть таймер.</td></tr>
+  </tbody></table>
+  <h3>Таймер</h3>
+  <p>В правом верхнем углу показано время в мире, а под ним сколько осталось до следующего достижения за часы. Таймер скрывается при <kbd>F1</kbd>, при <kbd>F3</kbd> и во время титров.</p>
+  <h3>Настройки</h3>
+  <p><b>Моды → ExtremeCore → Конфиг.</b> Только внешний вид таймера:</p>
+  <ul><li>вкл/выкл;</li><li>угол экрана;</li><li>вторая строка;</li><li>размер.</li></ul>
+  <p>Громкость музыки титров меняется ванильным ползунком «Музыка». Влиять на сложность настройками нельзя.</p>
+</section>
+
+<section id="player" data-s>
+  <div class="crumb">ПРАВИЛА / ИГРОК</div>
+  <h2>Игрок</h2>
+  <table><thead><tr><th>Параметр</th><th>ExtremeCore</th><th>Ваниль</th></tr></thead><tbody>
+    <tr><td>Здоровье</td><td>3 сердца, регенерации нет</td><td>10 сердец</td></tr>
+    <tr><td>Голод</td><td>5 иконок, насыщения нет</td><td>10 иконок</td></tr>
+    <tr><td>Стак</td><td>16</td><td>64</td></tr>
+    <tr><td>Воздух</td><td>5 пузырьков, медленно восстанавливается</td><td>10</td></tr>
+    <tr><td>Щит</td><td>Прочность 1</td><td>336</td></tr>
+    <tr><td>Кровать</td><td>Взрывается и убивает</td><td>Сон</td></tr>
+  </tbody></table>
+  <p><b>Чем лечиться:</b> золотое и зачарованное золотое яблоко, зелья лечения и регенерации, регенерация от маяка.</p>
+</section>
+
+<section id="world" data-s>
+  <div class="crumb">ПРАВИЛА / МИР</div>
+  <h2>Мир</h2>
+  <ul>
+    <li>Каждый мир хардкорный, сложность Сложная.</li>
+    <li>День в 4 раза короче, ночь обычная. Сутки около 12,5 минуты.</li>
+    <li>Сундуки, бочки и вагонетки в структурах пустые. Шанс на ванильный лут 1 к 100 000.</li>
+    <li>Археология (подозрительный песок и гравий) работает как в ванили.</li>
+    <li>Жители не торгуют. Размножаются без кроватей, достаточно еды.</li>
+    <li>Странствующий торговец торгует. У него бывают особые товары (<a href="#sources">список</a>).</li>
+    <li>Око Эндера после броска показывает направление и всегда разбивается.</li>
+    <li>Вода в Энде испаряется.</li>
+    <li>Враждебные мобы не садятся в лодки и вагонетки. Жители и животные садятся.</li>
+  </ul>
+</section>
+
+<section id="mobs" data-s>
+  <div class="crumb">ПРАВИЛА / МОБЫ</div>
+  <h2>Мобы</h2>
+  <div class="cards">
+    <div class="card"><div class="t">Зомби</div><p>С мечом или топором от дерева до незерита. Меньше горит на солнце. Оружие выпадает 1 к 100 с прочностью 1, починить нельзя.</p></div>
+    <div class="card"><div class="t">Паук</div><p>Всегда с наездником: зомби, скелетом или крипером. Быстрее лазает.</p></div>
+    <div class="card"><div class="t">Крипер</div><p>Всегда заряжен.</p></div>
+    <div class="card"><div class="t">Скелет</div><p>Стрел не роняет, кости редко.</p></div>
+    <div class="card"><div class="t">Утопленник</div><p>Всегда с трезубцем. Трезубец ванильный, его можно чинить.</p></div>
+    <div class="card"><div class="t">Летучая мышь</div><p>Наносит 1 урон.</p></div>
+    <div class="card"><div class="t">Дельфин</div><p>Враждебен.</p></div>
+    <div class="card"><div class="t">Пиглины</div><p>Всегда враждебны, бартера нет.</p></div>
+    <div class="card"><div class="t">Эндермен</div><p>Вода не наносит урона.</p></div>
+    <div class="card"><div class="t">Гаст</div><p>Огненный шар нельзя отбить.</p></div>
+    <div class="card"><div class="t">Железный голем</div><p>Ничего не роняет.</p></div>
+  </div>
+</section>
+
+<section id="bosses" data-s>
+  <div class="crumb">ПРАВИЛА / БОССЫ</div>
+  <h2>Боссы</h2>
+  <table><thead><tr><th>Босс</th><th>Правила</th></tr></thead><tbody>
+    <tr><td>Эндер-дракон</td><td>Как в ванили. Пока дракон не убит, Иссушителя призвать нельзя.</td></tr>
+    <tr><td>Иссушитель</td><td>Только в Верхнем мире под открытым небом, иначе конструкция рассыпается. Если 5 секунд находится в блоках или касается бедрока, телепортируется на поверхность и лечится на 25%.</td></tr>
+    <tr><td>Варден</td><td>Как в ванили. Единственный источник осколков эха.</td></tr>
+  </tbody></table>
+</section>
+
+<section id="drops" data-s>
+  <div class="crumb">ПРЕДМЕТЫ / ДРОП</div>
+  <h2>Дроп и шансы</h2>
+  <p>Добыча и Удача на шансы мода не влияют. Особый дроп выпадает, только если моба убил игрок.</p>
+  <table id="tdrop"><thead><tr><th>Предмет</th><th>Откуда</th><th>Шанс</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="fishing" data-s>
+  <div class="crumb">ПРЕДМЕТЫ / РЫБАЛКА</div>
+  <h2>Рыбалка</h2>
+  <table><thead><tr><th>Улов</th><th>Шанс</th></tr></thead><tbody>
+    <tr><td>Золотое яблоко</td><td class="m">1 к 1 000</td></tr>
+    <tr><td>Письмо смотрителя маяка (одно из 8)</td><td class="m">1 к 100</td></tr>
+    <tr><td>Рыба</td><td class="m">55%</td></tr>
+    <tr><td>Мусор</td><td class="m">40%</td></tr>
+    <tr><td>Сокровища</td><td class="m">5%</td></tr>
+  </tbody></table>
+  <p><b>Сокровища:</b> книга с Починкой, бирка, седло, зачарованные лук и удочка, раковина наутилуса, шаблон отделки «Дикость», книги с сокровищными чарами.</p>
+  <p>Сокровища ловятся только в открытой воде. «Удача моря» повышает их шанс.</p>
+</section>
+
+<section id="sources" data-s>
+  <div class="crumb">ПРЕДМЕТЫ / ГДЕ ВЗЯТЬ</div>
+  <h2>Где взять</h2>
+  <p>Предметы, которые в ванили берутся из сундуков и у торговцев.</p>
+  <table><thead><tr><th>Предмет</th><th>Источник</th></tr></thead><tbody>
+    <tr><td>Седло</td><td>Крафт: 3 кожи + 1 железный слиток. Ещё разоритель и рыбалка.</td></tr>
+    <tr><td>Починка</td><td>Рыбалка</td></tr>
+    <tr><td>Бирка</td><td>Рыбалка</td></tr>
+    <tr><td>Зачарованное золотое яблоко</td><td>5% при крафте золотого яблока</td></tr>
+    <tr><td>Шаблон незерита</td><td>Брутальный пиглин</td></tr>
+    <tr><td>Шаблоны отделки</td><td>Мобы из своих структур (см. <a href="#drops">дроп</a>), археология, древний страж (Прилив), рыбалка (Дикость)</td></tr>
+    <tr><td>Пластинки Pigstep, otherside, 5</td><td>Брутальный пиглин, чешуйница, Варден</td></tr>
+    <tr><td>Пластинка relic</td><td>Археология</td></tr>
+    <tr><td>Конская броня, пузырьки опыта, узор «Глобус»</td><td>Странствующий торговец</td></tr>
+    <tr><td>Элитры, голова дракона</td><td>Корабли в городах Энда</td></tr>
+    <tr><td>Плачущий обсидиан</td><td>Блоки в руинах порталов и бастионах</td></tr>
+  </tbody></table>
+  <h3>Странствующий торговец</h3>
+  <table><thead><tr><th>Товар</th><th>Цена</th><th>Шанс у торговца</th></tr></thead><tbody>
+    <tr><td>Железная конская броня</td><td class="m">8 изумрудов</td><td class="m">15%</td></tr>
+    <tr><td>Золотая конская броня</td><td class="m">12 изумрудов</td><td class="m">15%</td></tr>
+    <tr><td>Алмазная конская броня</td><td class="m">20 изумрудов</td><td class="m">15%</td></tr>
+    <tr><td>Пузырёк опыта x4</td><td class="m">3 изумруда</td><td class="m">15%</td></tr>
+    <tr><td>Узор флага «Глобус»</td><td class="m">8 изумрудов</td><td class="m">15%</td></tr>
+  </tbody></table>
+</section>
+
+<section id="adv" data-s>
+  <div class="crumb">ДОСТИЖЕНИЯ / ПРАВИЛА</div>
+  <h2>Правила достижений</h2>
+  <ul>
+    <li>Основная вкладка <b>«ьтаволажоп орбоД»</b> (emocleW), 51 достижение. Все видны с начала игры.</li>
+    <li>Все 51 можно получить в любой момент, навсегда пропустить нельзя.</li>
+    <li>Выполнены все 50 остальных → <b>Beyond the Last Star</b> → концовка.</li>
+    <li>Вторая вкладка скрыта, пока её не откроет <a href="#ending">концовка</a>.</li>
+    <li>«Подряд» - любая неудача между успехами сбрасывает серию. Серии сохраняются.</li>
+    <li>«Одновременно» - всё должно лежать в инвентаре в один момент.</li>
+    <li>«Без урона» - никакого урона из любого источника.</li>
+    <li>Часы считаются по времени в мире, дни - по игровым дням.</li>
+    <li>В мире с меткой читов достижения не выдаются (<a href="#anticheat">анти-чит</a>).</li>
+  </ul>
+  <h3>Раскладка «Древо»</h3>
+  <p>В центре окна стоит 100%, вокруг крона из 24 одиночных достижений, над ней Doubled. Вниз уходит ствол из часов, в стороны отходят ветки боссов и боёв без урона. У подножия корень emocleW, под ним семь грехов, ещё ниже Кожа да кости.</p>
+</section>
+
+<section id="tab1" data-s>
+  <div class="crumb">ДОСТИЖЕНИЯ / ЬТАВОЛАЖОП ОРБОД</div>
+  <h2>Вкладка emocleW</h2>
+  <input class="search" id="q1" placeholder="Фильтр по достижениям" style="width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 11px;font-size:13.5px">
+  <div class="filters" id="f1"></div>
+  <div class="count" id="c1"></div>
+  <table id="t1"><thead><tr><th>Достижение</th><th>Группа</th><th>Условие</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="tab2" data-s>
+  <div class="crumb">ДОСТИЖЕНИЯ / LOL</div>
+  <h2>Вкладка lol</h2>
+  <div class="sp"><div class="spc">
+    <p>14 достижений. Вкладка появляется только после выбора «Нет» в концовке. Если что-то из неё выполнено раньше, оно засчитано, но вкладка не видна до выбора.</p>
+    <table id="t2"><thead><tr><th>Достижение</th><th>Группа</th><th>Условие</th></tr></thead><tbody></tbody></table>
+  </div></div>
+</section>
+
+<section id="ending" data-s>
+  <div class="crumb">ДОСТИЖЕНИЯ / КОНЦОВКА</div>
+  <h2>Концовка</h2>
+  <p>Запускается при получении Beyond the Last Star. Один раз на мир.</p>
+  <div class="sp"><div class="spc">
+    <ol>
+      <li>Мир замирает: игрок и мобы стоят, урон не проходит.</li>
+      <li>Титры с музыкой, около 5 минут, пропустить нельзя. Статистика подставляется ваша.</li>
+      <li>Чёрный экран, вуаль, проявляется череп оленя.</li>
+      <li>Акт V: по ходу текста появляются кнопки. Последние слова говорит Свидетель.</li>
+      <li>Вопрос «Стать обычным смертным?». Только теперь кнопки можно нажать.</li>
+    </ol>
+    <table><thead><tr><th>Кнопка</th><th>Итог</th></tr></thead><tbody>
+      <tr><td>Да (Завершить мод прямо сейчас)</td><td>Мир навсегда становится обычным: хардкор выключен, все механики мода отключены.</td></tr>
+      <tr><td>Нет (Пройти мод на 101%)</td><td>Мод работает дальше. Выдаётся «лол», открывается вторая вкладка.</td></tr>
+    </tbody></table>
+    <p>После выбора 10 секунд медленного падения и неуязвимость до приземления плюс 10 секунд. Если выйти посреди концовки, она начнётся заново.</p>
+  </div></div>
+</section>
+
+<section id="story" data-s>
+  <div class="crumb">СЮЖЕТ / ЗАПИСКА И ПИСЬМА</div>
+  <h2>Записка и письма</h2>
+  <p><b>Записка</b> лежит в инвентаре при первом заходе в мир, по одной на игрока. Автор неизвестен. Записка объясняет цель и называет клавишу достижений из ваших настроек.</p>
+  <p><b>Письма смотрителя маяка</b> (8 штук) ловятся на рыбалке с шансом 1 к 100, в случайном порядке. Все восемь дают «Цикаду 3301». Копии из верстака не засчитываются.</p>
+  <div class="sp"><div class="spc">
+    <p class="letter">1/8. Я просто жил. Ничего не предвещало беды. Но потом я заметил, что криперы здесь только заряженные. Мне тут не по себе.</p>
+    <p class="letter">2/8. Кровать взорвалась в первую же ночь. Сундуки в деревне пустые. Жители смотрят и молчат. Я умер. Создал мир заново. Всё то же самое. Сломался не мир. Что-то случилось со мной.</p>
+    <p class="letter">3/8. Девятый мир. Я больше не строю дом. Зачем, если всё равно начинать сначала. Я ловлю рыбу. Море здесь единственное, что иногда даёт что-то просто так.</p>
+    <p class="letter">4/8. Сегодня я его увидел. Он стоял на холме, далеко, там, где кончается прорисовка. Не двигался. Просто смотрел. Я зову его Свидетелем. Он видел, как я умер восемь раз.</p>
+    <p class="letter">5/8. Я построил маяк. Не для кораблей, кораблей здесь нет. Для тех, кто придёт после меня. Если ты видишь свет - значит, Он нашёл и тебя. Мне жаль.</p>
+    <p class="letter">6/8. Он подходит ближе, когда я не смотрю. Утром он стоял у берега. Я пытался уйти. Из этого мира нельзя уйти, не вернувшись сюда же. Каждый новый мир - этот.</p>
+    <p class="letter">7/8. Вода сегодня тихая. Она знает, о чём я думаю. Кажется, раньше меня самого. Не верю, что меня посещают такие мысли.</p>
+    <p class="letter">8/8.
+Я долго думал и стоял,
+Вопрос у моря задавал:
+Зачем я здесь, на берегу,
+Уйти отсюда не могу?
+
+И вроде бы вода проста,
+За горизонтом - пустота.
+Даже если потону,
+Не заметят ведь к утру.</p>
+  </div></div>
+</section>
+
+<section id="witness" data-s>
+  <div class="crumb">СЮЖЕТ / СВИДЕТЕЛЬ</div>
+  <h2>Свидетель</h2>
+  <div class="sp"><div class="spc">
+    <p class="lead">Его имени никто не знает. Свидетелем его назвали те, кто попал сюда раньше.</p>
+    <ul>
+      <li><b>Он выбирает.</b> Только грешных. Если вы здесь, значит, выбрали и вас.</li>
+      <li><b>Он запирает.</b> Каждый новый мир, который вы создаёте, - этот же мир. Уйти, не вернувшись сюда, нельзя.</li>
+      <li><b>Он смотрит.</b> Не нападает, не говорит, не помогает. Его видели только краем глаза: стоит обернуться, и его нет.</li>
+      <li><b>Он подходит.</b> Каждую ночь чуть ближе. Смотритель маяка видел его сначала на холме, потом у самого берега.</li>
+      <li><b>Он записывает.</b> Цели тех, кто умер до вас, - это его записи. Их можно открыть на клавишу достижений.</li>
+      <li><b>Он забирает.</b> Автор записки и смотритель маяка не выбрались. Их бумаги он раскидал по миру, чтобы их нашли вы.</li>
+    </ul>
+    <p>Выход один: выполнить всё, что он записал. Тогда он заговорит сам.</p>
+  </div></div>
+</section>
+
+<section id="anticheat" data-s>
+  <div class="crumb">ТЕХНИЧЕСКОЕ / АНТИ-ЧИТ</div>
+  <h2>Анти-чит</h2>
+  <h3>Моды</h3>
+  <p>Мод пускает в игру только со списком разрешённых модов. С любым другим модом появится экран «Запрещённые моды» с названием мода, а на сервере вас кикнет.</p>
+  <h3>Метка мира</h3>
+  <p>У каждого мира есть статус <code>CLEAN</code> или <code>TAINTED</code>, его видно в <kbd>F3</kbd>. Метку <code>TAINTED</code> снять нельзя.</p>
+  <table><thead><tr><th>Ставит метку</th><th>Не ставит метку</th></tr></thead><tbody>
+    <tr><td>Креатив или наблюдатель (кроме хардкорной смерти)</td><td>Хардкорная смерть</td></tr>
+    <tr><td>Команды с правами оператора</td><td>Выбор «Да» в концовке</td></tr>
+    <tr><td>«Открыть для сети» с читами</td><td>Обычная игра в выживании</td></tr>
+    <tr><td>Запрещённый мод на сервере</td><td></td></tr>
+  </tbody></table>
+  <div class="call"><b>В мире с меткой</b> механики работают, но достижения мода больше не выдаются, и концовка не запустится.</div>
+</section>
+
+<section id="mods" data-s>
+  <div class="crumb">ТЕХНИЧЕСКОЕ / СОВМЕСТИМЫЕ МОДЫ</div>
+  <h2>Совместимые моды</h2>
+  <table><thead><tr><th>Категория</th><th>Разрешено</th></tr></thead><tbody>
+    <tr><td>Рендер</td><td>Embeddium, Rubidium, Oculus, Entity Culling, More Culling, ImmediatelyFast, Dynamic FPS</td></tr>
+    <tr><td>Память и запуск</td><td>FerriteCore, ModernFix, Memory Leak Fix, AllTheLeaks, Smooth Boot, Saturn, Ksyxis, FastLoad</td></tr>
+    <tr><td>Сервер</td><td>Canary, Radium, Starlight, Noisium, Connectivity, Spark, Chunky</td></tr>
+    <tr><td>Визуал</td><td>Entity Texture Features, Entity Model Features, Not Enough Animations, 3D Skin Layers</td></tr>
+    <tr><td>Удобство</td><td>JEI, EMI, Controlling, Searchables, Mouse Tweaks, Catalogue, Configured, Simple Voice Chat</td></tr>
+    <tr><td>Зум</td><td>Моды, которые только приближают картинку</td></tr>
+    <tr><td>Карта</td><td>Только Xaero's Minimap Fair-Play Edition</td></tr>
+  </tbody></table>
+  <p><b>Запрещены:</b> свободная камера, обычные мини-карты и карты мира, подсказки о мобах и блоках (Jade, WTHIT, The One Probe), AppleSkin, Better Advancements, fullbright, динамический свет, X-ray, Baritone, любые моды с новым контентом.</p>
+</section>
+
+<section id="mp" data-s>
+  <div class="crumb">ТЕХНИЧЕСКОЕ / МУЛЬТИПЛЕЕР</div>
+  <h2>Мультиплеер</h2>
+  <ul>
+    <li>Достижения общие. Кто зашёл позже, получит уже выполненные при входе.</li>
+    <li>Записку получает каждый игрок.</li>
+    <li>Концовку видят все сразу, выбор делает первый, кто нажал кнопку.</li>
+    <li>Хардкор действует на каждого игрока.</li>
+  </ul>
+</section>
+
+<section id="files" data-s>
+  <div class="crumb">ТЕХНИЧЕСКОЕ / ФАЙЛЫ</div>
+  <h2>Файлы мода</h2>
+  <table><thead><tr><th>Путь</th><th>Что это</th></tr></thead><tbody>
+    <tr><td class="m">config/extremecore-client.toml</td><td>Настройки таймера</td></tr>
+    <tr><td class="m">.minecraft/extremecore/disclaimer_seen</td><td>Отметка, что отказ от ответственности уже показан. Удалите файл, и экран появится снова.</td></tr>
+    <tr><td class="m">.minecraft/extremecore/deleted_worlds.txt</td><td>Журнал ваших смертей во всех мирах. Не очищается, даже если мир удалён.</td></tr>
+  </tbody></table>
+</section>
+
+<section id="faq" data-s>
+  <div class="crumb">ТЕХНИЧЕСКОЕ / ВОПРОСЫ</div>
+  <h2>Вопросы</h2>
+  <details><summary>Почему мир не открывается?</summary><div class="in">У вас стоит мод, которого нет в списке разрешённых. Его название показано на экране, уберите его.</div></details>
+  <details><summary>Почему не выдаются достижения?</summary><div class="in">Проверьте <kbd>F3</kbd>. Если там TAINTED, в мире использовались читы, и достижения больше не выдаются.</div></details>
+  <details><summary>Как найти крепость, если око разбивается?</summary><div class="in">Перед тем как разбиться, око летит в сторону крепости. Бросайте по одному и отмечайте направление.</div></details>
+  <details><summary>Почему не призывается Иссушитель?</summary><div class="in">Сначала нужно убить дракона. Строить Иссушителя можно только в Верхнем мире под открытым небом.</div></details>
+  <details><summary>Как размножить жителей без кроватей?</summary><div class="in">Просто дайте им еды. Кровати в моде не нужны.</div></details>
+  <details><summary>Можно ли выключить хардкор?</summary><div class="in"><span class="sp" style="display:inline-block;min-height:0"><span class="spc">Только выбором «Да» в концовке.</span></span></div></details>
+</section>
+
+<section id="changes" data-s>
+  <div class="crumb">ТЕХНИЧЕСКОЕ / ИЗМЕНЕНИЯ</div>
+  <h2>Изменения</h2>
+  <div class="log">
+    <div class="v cur"><div class="vh">1.0r5-3<span>последняя версия</span></div><ul>
+      <li>Экран «Отказ от ответственности» при первом запуске. Кнопка появляется через 10 секунд.</li>
+      <li>Экран при возвращении после смертей.</li>
+      <li>Журнал смертей <code>deleted_worlds.txt</code>, который переживает удаление мира.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-2</div><ul>
+      <li>Новые описания достижений: First Star, Not a Scratch, Return to Sender, Constellation, Beyond the Last Star.</li>
+      <li>Переписаны письма смотрителя 1, 7 и 8.</li>
+      <li>Новые титры и новый текст Акта V.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-1</div><ul>
+      <li>Анти-чит: список разрешённых модов, метка мира CLEAN / TAINTED.</li>
+      <li>Зум разрешён, свободная камера запрещена, из карт только Xaero's Fair-Play.</li>
+      <li>Таймер в правом верхнем углу, клавиша <kbd>J</kbd>, вторая строка «до следующего».</li>
+      <li>Клиентский конфиг таймера.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5</div><ul>
+      <li>Крафт седла из 1.21.6: 3 кожи + железный слиток.</li>
+      <li>Предметы, которые в ванили есть только в сундуках, теперь выпадают с мобов и продаются у странствующего торговца.</li>
+      <li>Уведомления вкладки lol такие же, как у emocleW.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r3-1</div><ul>
+      <li>Новое условие Wrath: 50 убийств молнией от своего трезубца с Громовержцем.</li>
+      <li>Новый текст записки.</li>
+      <li>Все 65 достижений проверены: каждое можно получить в одном хардкорном мире.</li>
+      <li>Пластинки, которые раньше были только в сундуках, стали доступны.</li>
+      <li>Археология снова даёт ванильный лут.</li>
+      <li>Трезубец утопленника работает как в ванили и чинится.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r3</div><ul>
+      <li>Семь грехов: Pride, Envy, Wrath, Sloth, Greed, Gluttony, Lust. Во вкладке emocleW теперь 51 достижение.</li>
+      <li>Жители размножаются без кроватей.</li>
+      <li>Новая раскладка вкладки, «Древо».</li>
+      <li>Cicada 3301 заменила The Sea Remembers.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r2</div><ul>
+      <li>Записка в инвентаре при первом заходе в мир.</li>    </ul></div>
+    <div class="v"><div class="vh">1.0r1-2</div><ul>
+      <li>Раскладка «Мандала» для вкладки emocleW, свои линии между достижениями.</li>
+      <li>Вкладка открывается по центру на Beyond the Last Star.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r1-1</div><ul>
+      <li>8 новых достижений: Hollow Earth, Second Chance, Double Catch, Grand Tour, Day 100, One Pixel, Underdressed, Skin and Bones. Во вкладке emocleW 44.</li>
+      <li>Во время концовки мобы замирают, после неё медленное падение и бессмертие до приземления.</li>
+      <li>Из титров убраны заголовки актов.</li>
+      <li>Исправлено: Beyond the Last Star не выдавался, если достижения получены через /advancement grant.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r1<span>первый релиз</span></div><ul>
+      <li>Концовка: титры с музыкой и финальный выбор.</li>
+    </ul></div>
+    <div class="v beta"><div class="vh">1.0-beta.3.x <span class="b">BETA</span></div><ul>
+      <li>Исправлена рыбалка, которая не давала ни предметов, ни опыта.</li>
+      <li>Золотое яблоко и письма с удочки теперь тоже дают опыт.</li>
+    </ul></div>
+    <div class="v beta"><div class="vh">1.0-beta.1.1 <span class="b">BETA</span></div><ul>
+      <li>Свои сплэши в главном меню, тёмно-красные.</li>
+      <li>Упрощённый экран создания мира: только название.</li>
+      <li>Кровать всегда взрывается, шанса «1 к миллиону» поспать больше нет.</li>
+      <li>Вторая вкладка lol с фоном из плачущего обсидиана.</li>
+      <li>Цепочки по времени в мире: от :) до &lt;3 (5–300 ч) и от :P до XD (1 000–10 000 ч).</li>
+      <li>14 новых достижений: Finders Keepers, Amor Fati, Deja Vu, Two of a Kind, Jackpot, Insomnia, Hero of Nothing, Only Friend, Snake Eyes, i love you, Fratricide, Domino, World's End, The Sea Remembers.</li>
+      <li>Оружие зомби выпадает 1 к 100 с прочностью 1, без починки.</li>
+      <li>One in a Million: бедрок с Вардена, 1 к 1 000 000.</li>
+      <li>Письма смотрителя переводятся и нумеруются, копии не засчитываются.</li>
+      <li>Странствующий торговец снова торгует, заблокированы только жители.</li>
+      <li>Пузыри воздуха больше не висят на суше.</li>
+    </ul></div>
+    <div class="v beta"><div class="vh">1.0.0-beta.1 <span class="b">BETA</span></div><ul>
+      <li>Первая версия.</li>
+      <li>3 сердца, 5 иконок еды, стак 16, щит с прочностью 1.</li>
+      <li>Хардкор и Сложная включаются в любом мире.</li>
+      <li>Пустые сундуки, день в 4 раза короче, кровать взрывается.</li>
+      <li>Иссушитель только после дракона.</li>
+      <li>35 экранов смерти.</li>
+      <li>Достижения на русском и английском, правила мобов и дропа.</li>
+    </ul></div>
+  </div>
+  <footer>ExtremeCore 1.0r5-3 · автор kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+</section>
+
+</main>
+
+<main class="en" lang="en">
+
+<section id="e-about" data-s>
+  <div class="crumb">DOCS / OVERVIEW</div>
+  <h1>ExtremeCore</h1>
+  <p class="lead">A hardcore mod for Minecraft Java 1.20.1 on Forge. It adds no new blocks, items or mobs: it rewrites the rules of vanilla. The goal is to complete every advancement in the main tab and reach the ending.</p>
+  <div class="grid4">
+    <div><div class="n">3</div><div class="l">hearts, no regeneration</div></div>
+    <div><div class="n">1</div><div class="l">life, always hardcore</div></div>
+    <div><div class="n">51</div><div class="l">advancements to the ending</div></div>
+    <div><div class="n">16</div><div class="l">max stack size</div></div>
+  </div>
+  <div class="call"><b>The short version.</b> Beds explode. Structure chests are empty. Villagers don't trade. Health doesn't regenerate. Every death is final.</div>
+  <a class="dl big" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg>Download on Modrinth</a>
+</section>
+
+<section id="e-install" data-s>
+  <div class="crumb">GETTING STARTED / INSTALLATION</div>
+  <h2>Installation</h2>
+  <table><tbody>
+    <tr><td>Minecraft</td><td class="m">Java Edition 1.20.1</td></tr>
+    <tr><td>Loader</td><td class="m">Forge 47.x</td></tr>
+    <tr><td>Java</td><td class="m">17</td></tr>
+    <tr><td>Side</td><td>Client and server</td></tr>
+    <tr><td>Languages</td><td>Russian, English</td></tr>
+  </tbody></table>
+  <ol>
+    <li>Put the jar into the <code>mods</code> folder.</li>
+    <li>Only use allowed mods alongside it (<a href="#e-mods">list</a>). With any other mod the world won't open.</li>
+    <li>Create a new world. Hardcore and Hard difficulty are turned on automatically.</li>
+  </ol>
+  <div class="call info"><b>First launch.</b> A «Disclaimer» screen appears once before the main menu. It can't be skipped; the button appears after 10 seconds.</div>
+</section>
+
+<section id="e-start" data-s>
+  <div class="crumb">GETTING STARTED / FIRST STEPS</div>
+  <h2>First steps</h2>
+  <ol>
+    <li><b>Read the note.</b> It's in your inventory when you first join and explains the goal.</li>
+    <li><b>Prepare for night right away.</b> Day lasts about 2.5 minutes, night about 10. You can't sleep.</li>
+    <li><b>Never place a bed.</b> It explodes.</li>
+    <li><b>Eat often.</b> You have 5 hunger icons and no saturation.</li>
+    <li><b>Keep creepers away.</b> All of them are charged.</li>
+    <li><b>Watch spiders.</b> Every one has a rider.</li>
+    <li><b>Careful near water.</b> Drowned always carry tridents, dolphins attack, and you have half the air.</li>
+    <li><b>Go fishing.</b> Mending, name tags and letters only come from fishing.</li>
+    <li><b>Stockpile healing.</b> Golden apples, Healing and Regeneration potions.</li>
+  </ol>
+</section>
+
+<section id="e-controls" data-s>
+  <div class="crumb">GETTING STARTED / CONTROLS</div>
+  <h2>Controls and HUD</h2>
+  <table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody>
+    <tr><td><kbd>L</kbd></td><td>Advancements. The tab opens centered on Beyond the Last Star.</td></tr>
+    <tr><td><kbd>J</kbd></td><td>Show or hide the timer.</td></tr>
+  </tbody></table>
+  <h3>Timer</h3>
+  <p>The top right corner shows time spent in the world, and below it how long until the next hours advancement. The timer hides with <kbd>F1</kbd>, with <kbd>F3</kbd> and during the credits.</p>
+  <h3>Settings</h3>
+  <p><b>Mods → ExtremeCore → Config.</b> Timer appearance only:</p>
+  <ul><li>on/off;</li><li>screen corner;</li><li>second line;</li><li>size.</li></ul>
+  <p>Credits music volume follows the vanilla «Music» slider. Settings can't change the difficulty.</p>
+</section>
+
+<section id="e-player" data-s>
+  <div class="crumb">RULES / PLAYER</div>
+  <h2>Player</h2>
+  <table><thead><tr><th>Stat</th><th>ExtremeCore</th><th>Vanilla</th></tr></thead><tbody>
+    <tr><td>Health</td><td>3 hearts, no regeneration</td><td>10 hearts</td></tr>
+    <tr><td>Hunger</td><td>5 icons, no saturation</td><td>10 icons</td></tr>
+    <tr><td>Stack</td><td>16</td><td>64</td></tr>
+    <tr><td>Air</td><td>5 bubbles, slow to refill</td><td>10</td></tr>
+    <tr><td>Shield</td><td>Durability 1</td><td>336</td></tr>
+    <tr><td>Bed</td><td>Explodes and kills</td><td>Sleep</td></tr>
+  </tbody></table>
+  <p><b>Ways to heal:</b> golden and enchanted golden apples, Healing and Regeneration potions, beacon Regeneration.</p>
+</section>
+
+<section id="e-world" data-s>
+  <div class="crumb">RULES / WORLD</div>
+  <h2>World</h2>
+  <ul>
+    <li>Every world is hardcore on Hard difficulty.</li>
+    <li>Day is 4 times shorter, night is normal. A full day is about 12.5 minutes.</li>
+    <li>Chests, barrels and minecarts in structures are empty. Chance of vanilla loot is 1 in 100,000.</li>
+    <li>Archaeology (suspicious sand and gravel) works like vanilla.</li>
+    <li>Villagers don't trade. They breed without beds, food is enough.</li>
+    <li>The Wandering Trader trades and sometimes has special offers (<a href="#e-sources">list</a>).</li>
+    <li>An Eye of Ender shows the direction when thrown and always breaks.</li>
+    <li>Water evaporates in the End.</li>
+    <li>Hostile mobs don't get into boats or minecarts. Villagers and animals do.</li>
+  </ul>
+</section>
+
+<section id="e-mobs" data-s>
+  <div class="crumb">RULES / MOBS</div>
+  <h2>Mobs</h2>
+  <div class="cards">
+    <div class="card"><div class="t">Zombie</div><p>Holds a sword or axe from wood to netherite. Burns less in sunlight. The weapon drops 1 in 100 with durability 1 and can't be repaired.</p></div>
+    <div class="card"><div class="t">Spider</div><p>Always has a rider: zombie, skeleton or creeper. Climbs faster.</p></div>
+    <div class="card"><div class="t">Creeper</div><p>Always charged.</p></div>
+    <div class="card"><div class="t">Skeleton</div><p>Drops no arrows, rarely bones.</p></div>
+    <div class="card"><div class="t">Drowned</div><p>Always has a trident. The trident is vanilla and can be repaired.</p></div>
+    <div class="card"><div class="t">Bat</div><p>Deals 1 damage.</p></div>
+    <div class="card"><div class="t">Dolphin</div><p>Hostile.</p></div>
+    <div class="card"><div class="t">Piglins</div><p>Always hostile, no bartering.</p></div>
+    <div class="card"><div class="t">Enderman</div><p>Water deals no damage.</p></div>
+    <div class="card"><div class="t">Ghast</div><p>Fireballs can't be deflected.</p></div>
+    <div class="card"><div class="t">Iron Golem</div><p>Drops nothing.</p></div>
+  </div>
+</section>
+
+<section id="e-bosses" data-s>
+  <div class="crumb">RULES / BOSSES</div>
+  <h2>Bosses</h2>
+  <table><thead><tr><th>Boss</th><th>Rules</th></tr></thead><tbody>
+    <tr><td>Ender Dragon</td><td>Vanilla. The Wither can't be summoned until the dragon is dead.</td></tr>
+    <tr><td>Wither</td><td>Overworld only, under open sky, otherwise the structure crumbles. If it spends 5 seconds inside blocks or touches bedrock, it teleports to the surface and heals 25%.</td></tr>
+    <tr><td>Warden</td><td>Vanilla. The only source of echo shards.</td></tr>
+  </tbody></table>
+</section>
+
+<section id="e-drops" data-s>
+  <div class="crumb">ITEMS / DROPS</div>
+  <h2>Drops and chances</h2>
+  <p>Looting and Luck don't affect the mod's chances. Special drops only happen if a player killed the mob.</p>
+  <table id="edrop"><thead><tr><th>Item</th><th>Source</th><th>Chance</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="e-fishing" data-s>
+  <div class="crumb">ITEMS / FISHING</div>
+  <h2>Fishing</h2>
+  <table><thead><tr><th>Catch</th><th>Chance</th></tr></thead><tbody>
+    <tr><td>Golden apple</td><td class="m">1 in 1,000</td></tr>
+    <tr><td>Lighthouse keeper's letter (one of 8)</td><td class="m">1 in 100</td></tr>
+    <tr><td>Fish</td><td class="m">55%</td></tr>
+    <tr><td>Junk</td><td class="m">40%</td></tr>
+    <tr><td>Treasure</td><td class="m">5%</td></tr>
+  </tbody></table>
+  <p><b>Treasure:</b> Mending book, name tag, saddle, enchanted bow and fishing rod, nautilus shell, Wild armor trim, treasure enchantment books.</p>
+  <p>Treasure only comes from open water. Luck of the Sea raises its chance.</p>
+</section>
+
+<section id="e-sources" data-s>
+  <div class="crumb">ITEMS / WHERE TO GET</div>
+  <h2>Where to get</h2>
+  <p>Items that vanilla gives through chests and trading.</p>
+  <table><thead><tr><th>Item</th><th>Source</th></tr></thead><tbody>
+    <tr><td>Saddle</td><td>Craft: 3 leather + 1 iron ingot. Also ravagers and fishing.</td></tr>
+    <tr><td>Mending</td><td>Fishing</td></tr>
+    <tr><td>Name tag</td><td>Fishing</td></tr>
+    <tr><td>Enchanted golden apple</td><td>5% when crafting a golden apple</td></tr>
+    <tr><td>Netherite upgrade template</td><td>Piglin brute</td></tr>
+    <tr><td>Armor trims</td><td>Mobs from their structures (see <a href="#e-drops">drops</a>), archaeology, elder guardian (Tide), fishing (Wild)</td></tr>
+    <tr><td>Discs Pigstep, otherside, 5</td><td>Piglin brute, silverfish, Warden</td></tr>
+    <tr><td>Disc relic</td><td>Archaeology</td></tr>
+    <tr><td>Horse armor, bottles o' enchanting, Globe pattern</td><td>Wandering Trader</td></tr>
+    <tr><td>Elytra, dragon head</td><td>End city ships</td></tr>
+    <tr><td>Crying obsidian</td><td>Blocks in ruined portals and bastions</td></tr>
+  </tbody></table>
+  <h3>Wandering Trader</h3>
+  <table><thead><tr><th>Offer</th><th>Price</th><th>Chance per trader</th></tr></thead><tbody>
+    <tr><td>Iron horse armor</td><td class="m">8 emeralds</td><td class="m">15%</td></tr>
+    <tr><td>Golden horse armor</td><td class="m">12 emeralds</td><td class="m">15%</td></tr>
+    <tr><td>Diamond horse armor</td><td class="m">20 emeralds</td><td class="m">15%</td></tr>
+    <tr><td>Bottle o' enchanting x4</td><td class="m">3 emeralds</td><td class="m">15%</td></tr>
+    <tr><td>Globe banner pattern</td><td class="m">8 emeralds</td><td class="m">15%</td></tr>
+  </tbody></table>
+</section>
+
+<section id="e-adv" data-s>
+  <div class="crumb">ADVANCEMENTS / RULES</div>
+  <h2>Advancement rules</h2>
+  <ul>
+    <li>The main tab <b>emocleW</b> has 51 advancements. All are visible from the start.</li>
+    <li>All 51 can be earned at any time; none can be missed forever.</li>
+    <li>Complete the other 50 → <b>Beyond the Last Star</b> → the ending.</li>
+    <li>The second tab stays hidden until the <a href="#e-ending">ending</a> unlocks it.</li>
+    <li>«In a row»: any failure between successes resets the streak. Streaks are saved.</li>
+    <li>«At once»: everything must be in your inventory at the same moment.</li>
+    <li>«No damage»: no damage from any source.</li>
+    <li>Hours count time spent in the world, days count in-game days.</li>
+    <li>Worlds marked as cheated don't grant advancements (<a href="#e-anticheat">anti-cheat</a>).</li>
+  </ul>
+  <h3>The «Tree» layout</h3>
+  <p>100% sits in the center, surrounded by a crown of 24 single advancements, with Doubled above it. A trunk of hours runs down, with branches for bosses and no-damage fights. At the base is the emocleW root, below it the seven sins, and lower still Skin and Bones.</p>
+</section>
+
+<section id="e-tab1" data-s>
+  <div class="crumb">ADVANCEMENTS / EMOCLEW</div>
+  <h2>The emocleW tab</h2>
+  <input class="search" id="eq1" placeholder="Filter advancements" style="width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 11px;font-size:13.5px">
+  <div class="filters" id="ef1"></div>
+  <div class="count" id="ec1"></div>
+  <table id="et1"><thead><tr><th>Advancement</th><th>Group</th><th>Condition</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="e-tab2" data-s>
+  <div class="crumb">ADVANCEMENTS / LOL</div>
+  <h2>The lol tab</h2>
+  <div class="sp"><div class="spc">
+    <p>14 advancements. The tab only appears after choosing «No» in the ending. Anything completed earlier still counts, but the tab stays hidden until the choice.</p>
+    <table id="et2"><thead><tr><th>Advancement</th><th>Group</th><th>Condition</th></tr></thead><tbody></tbody></table>
+  </div></div>
+</section>
+
+<section id="e-ending" data-s>
+  <div class="crumb">ADVANCEMENTS / ENDING</div>
+  <h2>Ending</h2>
+  <p>Starts when you earn Beyond the Last Star. Once per world.</p>
+  <div class="sp"><div class="spc">
+    <ol>
+      <li>The world freezes: the player and mobs stand still, no damage goes through.</li>
+      <li>Credits with music, about 5 minutes, unskippable. Your own stats are filled in.</li>
+      <li>Black screen, a veil, a deer skull fades in.</li>
+      <li>Act V: buttons appear as the text goes on. The Witness speaks the last words.</li>
+      <li>The question «Become an ordinary mortal?». Only now can the buttons be pressed.</li>
+    </ol>
+    <table><thead><tr><th>Button</th><th>Result</th></tr></thead><tbody>
+      <tr><td>Yes (Finish the mod right now)</td><td>The world becomes normal forever: hardcore off, all mod mechanics disabled.</td></tr>
+      <tr><td>No (Beat the mod 101%)</td><td>The mod keeps running. You get «lol» and the second tab opens.</td></tr>
+    </tbody></table>
+    <p>After choosing: 10 seconds of slow falling and invulnerability until landing plus 10 seconds. Leaving mid-ending restarts it.</p>
+  </div></div>
+</section>
+
+<section id="e-story" data-s>
+  <div class="crumb">STORY / NOTE AND LETTERS</div>
+  <h2>Note and letters</h2>
+  <p><b>The note</b> is in your inventory when you first join a world, one per player. The author is unknown. It explains the goal and names the advancements key from your settings.</p>
+  <p><b>The lighthouse keeper's letters</b> (8 of them) are fished up at 1 in 100, in random order. All eight give «Cicada 3301». Crafted copies don't count.</p>
+  <div class="sp"><div class="spc">
+    <p class="letter">1/8. I was just living. Nothing hinted at trouble. But then I noticed that creepers here are only charged ones. I feel uneasy here.</p>
+    <p class="letter">2/8. The bed exploded on the very first night. The village chests are empty. The villagers watch and say nothing. I died. Made the world again. Everything is the same. The world didn't break. Something happened to me.</p>
+    <p class="letter">3/8. Ninth world. I don't build a house anymore. Why, if I'll start over anyway. I fish. The sea is the only thing here that sometimes gives something for nothing.</p>
+    <p class="letter">4/8. Today I saw him. He stood on a hill, far away, where the render distance ends. He didn't move. He just watched. I call him the Witness. He has seen me die eight times.</p>
+    <p class="letter">5/8. I built a lighthouse. Not for ships, there are no ships here. For those who come after me. If you see the light, He has found you too. I'm sorry.</p>
+    <p class="letter">6/8. He comes closer when I'm not looking. This morning he stood by the shore. I tried to leave. You can't leave this world without coming back to it. Every new world is this one.</p>
+    <p class="letter">7/8. The water is quiet today. It knows what I'm thinking. Earlier than I do, it seems. I can't believe these thoughts visit me.</p>
+    <p class="letter">8/8.
+I stood and thought for long, alone,
+And asked the sea in quiet tone:
+Why am I here upon the shore,
+And cannot leave it anymore?
+
+The water seems so plain and clear,
+Past the horizon, nothing's here.
+And even if I drown tonight,
+No one will notice by first light.</p>
+  </div></div>
+</section>
+
+<section id="e-witness" data-s>
+  <div class="crumb">STORY / THE WITNESS</div>
+  <h2>The Witness</h2>
+  <div class="sp"><div class="spc">
+    <p class="lead">Nobody knows his name. Those who came here before you called him the Witness.</p>
+    <ul>
+      <li><b>He chooses.</b> Only the sinful. If you are here, he chose you too.</li>
+      <li><b>He locks you in.</b> Every new world you create is this same world. You can't leave without coming back here.</li>
+      <li><b>He watches.</b> He doesn't attack, speak or help. He has only been seen from the corner of the eye: turn around and he is gone.</li>
+      <li><b>He comes closer.</b> A little every night. The lighthouse keeper first saw him on a hill, then right by the shore.</li>
+      <li><b>He keeps records.</b> The goals of those who died before you are his records. They open with the advancements key.</li>
+      <li><b>He takes.</b> The author of the note and the lighthouse keeper never got out. He scattered their papers across the world for you to find.</li>
+    </ul>
+    <p>There is only one way out: complete everything he wrote down. Then he will speak for himself.</p>
+  </div></div>
+</section>
+
+<section id="e-anticheat" data-s>
+  <div class="crumb">TECHNICAL / ANTI-CHEAT</div>
+  <h2>Anti-cheat</h2>
+  <h3>Mods</h3>
+  <p>The mod only lets you play with the allowed mods list. With any other mod you get a «Forbidden mods» screen naming it, and servers kick you.</p>
+  <h3>World mark</h3>
+  <p>Every world is either <code>CLEAN</code> or <code>TAINTED</code>, shown in <kbd>F3</kbd>. The <code>TAINTED</code> mark can't be removed.</p>
+  <table><thead><tr><th>Sets the mark</th><th>Doesn't set the mark</th></tr></thead><tbody>
+    <tr><td>Creative or spectator (except hardcore death)</td><td>Hardcore death</td></tr>
+    <tr><td>Operator commands</td><td>Choosing «Yes» in the ending</td></tr>
+    <tr><td>«Open to LAN» with cheats</td><td>Normal survival play</td></tr>
+    <tr><td>A forbidden mod on a server</td><td></td></tr>
+  </tbody></table>
+  <div class="call"><b>In a marked world</b> the mechanics still work, but mod advancements are no longer granted and the ending won't start.</div>
+</section>
+
+<section id="e-mods" data-s>
+  <div class="crumb">TECHNICAL / COMPATIBLE MODS</div>
+  <h2>Compatible mods</h2>
+  <table><thead><tr><th>Category</th><th>Allowed</th></tr></thead><tbody>
+    <tr><td>Rendering</td><td>Embeddium, Rubidium, Oculus, Entity Culling, More Culling, ImmediatelyFast, Dynamic FPS</td></tr>
+    <tr><td>Memory and startup</td><td>FerriteCore, ModernFix, Memory Leak Fix, AllTheLeaks, Smooth Boot, Saturn, Ksyxis, FastLoad</td></tr>
+    <tr><td>Server</td><td>Canary, Radium, Starlight, Noisium, Connectivity, Spark, Chunky</td></tr>
+    <tr><td>Visuals</td><td>Entity Texture Features, Entity Model Features, Not Enough Animations, 3D Skin Layers</td></tr>
+    <tr><td>Quality of life</td><td>JEI, EMI, Controlling, Searchables, Mouse Tweaks, Catalogue, Configured, Simple Voice Chat</td></tr>
+    <tr><td>Zoom</td><td>Mods that only zoom the view</td></tr>
+    <tr><td>Map</td><td>Only Xaero's Minimap Fair-Play Edition</td></tr>
+  </tbody></table>
+  <p><b>Forbidden:</b> freecam, regular minimaps and world maps, mob and block tooltips (Jade, WTHIT, The One Probe), AppleSkin, Better Advancements, fullbright, dynamic lights, X-ray, Baritone, any mods that add content.</p>
+</section>
+
+<section id="e-mp" data-s>
+  <div class="crumb">TECHNICAL / MULTIPLAYER</div>
+  <h2>Multiplayer</h2>
+  <ul>
+    <li>Advancements are shared. Players who join later get the completed ones on login.</li>
+    <li>Every player gets the note.</li>
+    <li>Everyone sees the ending at once; the first to press a button makes the choice.</li>
+    <li>Hardcore applies to every player.</li>
+  </ul>
+</section>
+
+<section id="e-files" data-s>
+  <div class="crumb">TECHNICAL / FILES</div>
+  <h2>Mod files</h2>
+  <table><thead><tr><th>Path</th><th>What it is</th></tr></thead><tbody>
+    <tr><td class="m">config/extremecore-client.toml</td><td>Timer settings</td></tr>
+    <tr><td class="m">.minecraft/extremecore/disclaimer_seen</td><td>Marks that the disclaimer was shown. Delete it and the screen appears again.</td></tr>
+    <tr><td class="m">.minecraft/extremecore/deleted_worlds.txt</td><td>A log of your deaths across all worlds. Never cleared, even if the world is deleted.</td></tr>
+  </tbody></table>
+</section>
+
+<section id="e-faq" data-s>
+  <div class="crumb">TECHNICAL / FAQ</div>
+  <h2>FAQ</h2>
+  <details><summary>Why won't my world open?</summary><div class="in">You have a mod that isn't on the allowed list. Its name is shown on screen; remove it.</div></details>
+  <details><summary>Why am I not getting advancements?</summary><div class="in">Check <kbd>F3</kbd>. If it says TAINTED, cheats were used in this world and advancements are no longer granted.</div></details>
+  <details><summary>How do I find a stronghold if eyes break?</summary><div class="in">Before breaking, the eye flies toward the stronghold. Throw one at a time and note the direction.</div></details>
+  <details><summary>Why can't I summon the Wither?</summary><div class="in">Kill the dragon first. The Wither can only be built in the Overworld under open sky.</div></details>
+  <details><summary>How do I breed villagers without beds?</summary><div class="in">Just give them food. The mod doesn't need beds.</div></details>
+  <details><summary>Can I turn hardcore off?</summary><div class="in"><span class="sp" style="display:inline-block;min-height:0"><span class="spc">Only by choosing «Yes» in the ending.</span></span></div></details>
+</section>
+
+<section id="e-changes" data-s>
+  <div class="crumb">TECHNICAL / CHANGELOG</div>
+  <h2>Changelog</h2>
+  <div class="log">
+    <div class="v cur"><div class="vh">1.0r5-3<span>latest</span></div><ul>
+      <li>«Disclaimer» screen on first launch. The button appears after 10 seconds.</li>
+      <li>A screen when you come back after dying.</li>
+      <li>Death log <code>deleted_worlds.txt</code> that survives world deletion.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-2</div><ul>
+      <li>New advancement descriptions: First Star, Not a Scratch, Return to Sender, Constellation, Beyond the Last Star.</li>
+      <li>Keeper's letters 1, 7 and 8 rewritten.</li>
+      <li>New credits and new Act V text.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-1</div><ul>
+      <li>Anti-cheat: allowed mods list, CLEAN / TAINTED world mark.</li>
+      <li>Zoom allowed, freecam forbidden, only Xaero's Fair-Play for maps.</li>
+      <li>Timer in the top right corner, <kbd>J</kbd> key, «until next» second line.</li>
+      <li>Client config for the timer.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5</div><ul>
+      <li>Saddle recipe from 1.21.6: 3 leather + iron ingot.</li>
+      <li>Items that vanilla only puts in chests now drop from mobs and are sold by the Wandering Trader.</li>
+      <li>lol tab notifications now match emocleW.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r3-1</div><ul>
+      <li>New Wrath condition: 50 kills with lightning from your own Channeling trident.</li>
+      <li>New note text.</li>
+      <li>All 65 advancements checked: each can be earned in a single hardcore world.</li>
+      <li>Music discs that used to be chest-only are now obtainable.</li>
+      <li>Archaeology gives vanilla loot again.</li>
+      <li>Drowned tridents work like vanilla and can be repaired.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r3</div><ul>
+      <li>Seven sins: Pride, Envy, Wrath, Sloth, Greed, Gluttony, Lust. The emocleW tab now has 51 advancements.</li>
+      <li>Villagers breed without beds.</li>
+      <li>New tab layout, the «Tree».</li>
+      <li>Cicada 3301 replaces The Sea Remembers.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r2</div><ul>
+      <li>A note in your inventory when you first join a world.</li>    </ul></div>
+    <div class="v"><div class="vh">1.0r1-2</div><ul>
+      <li>«Mandala» layout for the emocleW tab, custom lines between advancements.</li>
+      <li>The tab opens centered on Beyond the Last Star.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r1-1</div><ul>
+      <li>8 new advancements: Hollow Earth, Second Chance, Double Catch, Grand Tour, Day 100, One Pixel, Underdressed, Skin and Bones. emocleW now has 44.</li>
+      <li>Mobs freeze during the ending; afterwards you get slow falling and invulnerability until you land.</li>
+      <li>Act headings removed from the credits.</li>
+      <li>Fixed: Beyond the Last Star wasn't granted when advancements came from /advancement grant.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r1<span>first release</span></div><ul>
+      <li>The ending: credits with music and a final choice.</li>
+    </ul></div>
+    <div class="v beta"><div class="vh">1.0-beta.3.x <span class="b">BETA</span></div><ul>
+      <li>Fixed fishing giving no items and no XP.</li>
+      <li>Golden apples and letters from fishing now give XP too.</li>
+    </ul></div>
+    <div class="v beta"><div class="vh">1.0-beta.1.1 <span class="b">BETA</span></div><ul>
+      <li>Custom main menu splashes in dark red.</li>
+      <li>Stripped-down world creation screen: just a name.</li>
+      <li>Beds always explode; the 1-in-a-million chance to sleep is gone.</li>
+      <li>Second tab, lol, with a crying obsidian background.</li>
+      <li>Playtime chains: :) to &lt;3 (5-300 h) and :P to XD (1,000-10,000 h).</li>
+      <li>14 new advancements: Finders Keepers, Amor Fati, Deja Vu, Two of a Kind, Jackpot, Insomnia, Hero of Nothing, Only Friend, Snake Eyes, i love you, Fratricide, Domino, World's End, The Sea Remembers.</li>
+      <li>Zombie weapons drop 1 in 100 with 1 durability and can't be repaired.</li>
+      <li>One in a Million: bedrock from the Warden, 1 in 1,000,000.</li>
+      <li>Keeper's letters are translated and numbered; copies don't count.</li>
+      <li>The Wandering Trader trades again; only villagers are locked.</li>
+      <li>Air bubbles no longer stay on screen on dry land.</li>
+    </ul></div>
+    <div class="v beta"><div class="vh">1.0.0-beta.1 <span class="b">BETA</span></div><ul>
+      <li>First version.</li>
+      <li>3 hearts, 5 hunger icons, stack of 16, shield with 1 durability.</li>
+      <li>Hardcore and Hard difficulty forced in every world.</li>
+      <li>Empty chests, 4 times shorter days, exploding beds.</li>
+      <li>The Wither only after the dragon.</li>
+      <li>35 death screens.</li>
+      <li>Advancements in Russian and English, mob and drop rules.</li>
+    </ul></div>
+  </div>
+  <footer>ExtremeCore 1.0r5-3 · by kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+</section>
+
+</main>
+</div>
+
+<script>
+const T1=[
+ ['emocleW','ьтаволажоп орбоД','center','Войти в мир.'],
+ ['Doubled','Удвоено','center','Получить зачарованное яблоко при двух крафтах золотого яблока подряд.'],
+ ['Beyond the Last Star','За последней звездой','center','Выполнить все остальные 50 достижений вкладки. Запускает концовку.'],
+ ['THE Impossible is impossible','НЕВОЗМОЖНОЕ невозможно','boss','Убить Эндер-дракона.'],
+ ['Not a Scratch','Ни царапины','perfect','Убить Эндер-дракона, не получив урона.'],
+ ['First Star','Первая звезда','boss','Убить Иссушителя.'],
+ ['Return to Sender... Untouched','Вернуть отправителю... без единой царапины','perfect','Убить Иссушителя, не получив урона.'],
+ ['Constellation','Созвездие','boss','16 звёзд Незера в инвентаре одновременно.'],
+ ['Netherite Lighthouse','Незеритовый маяк','boss','Маяк полной мощности на основании из 164 незеритовых блоков.'],
+ ['Silent Treatment','Молчаливый бойкот','perfect','Убить Вардена, не получив урона.'],
+ ['Flawless','Безупречно','perfect','Убить дракона, Иссушителя и Вардена в любом порядке без единого урона от первого удара до последнего убийства.'],
+ [':)',':)','hours','5 часов в мире.'],[':3',':3','hours','10 часов.'],['>:3','>:3','hours','25 часов.'],['>:(','>:(','hours','50 часов.'],
+ [':(',':(','hours','100 часов.'],[':c',':c','hours','150 часов.'],['<c','<c','hours','300 часов.'],['<3','<3','hours','500 часов.'],
+ ['Skullception','Черепное начало','single','16 черепов скелета-иссушителя одновременно.'],
+ ['Head Hunter','Охотник за головами','single','Головы зомби, скелета, крипера, пиглина, череп иссушителя и голова дракона.'],
+ ['Full Discography','Полная дискография','single','Все 16 пластинок.'],
+ ['Catch of the Century','Улов века','single','Выловить книгу с Починкой.'],
+ ["Notch's Pantry",'Кладовая Нотча','single','16 зачарованных золотых яблок одновременно.'],
+ ['Déjà Vu','Дежавю','single','Сердце моря с двух древних стражей подряд.'],
+ ['Two of a Kind','Пара','single','Шаблон незерита с двух брутальных пиглинов подряд.'],
+ ['Jackpot','Джекпот','single','Редкий предмет с трёх брутальных пиглинов подряд.'],
+ ['Insomnia','Бессонница','single','Убить 100 фантомов.'],
+ ['Hero of Nothing','Герой ни для кого','single','Победить в рейде.'],
+ ['Only Friend','Единственный друг','single','Поторговать со странствующим торговцем.'],
+ ['Snake Eyes','Змеиные глаза','single','10 крафтов золотого яблока подряд без зачарованного.'],
+ ['i love you','я тебя люблю','single','Восстановить в сумме 100 сердец.'],
+ ['Fratricide','Братоубийство','single','Быть рядом, когда гаст убивает другого гаста.'],
+ ['Domino','Домино','single','Взрыв крипера убивает 5 мобов, а вы рядом и выжили.'],
+ ['Cicada 3301','Цикада 3301','single','Выловить все 8 писем смотрителя.'],
+ ["World's End",'Край света','single','Дойти до границы мира.'],
+ ['Hollow Earth','Полая земля','single','Добыть 1 000 000 блоков.'],
+ ['Second Chance','Второй шанс','single','Поставить точку возрождения на якоре возрождения.'],
+ ['Double Catch','Двойной улов','single','Два сокровища подряд на рыбалке.'],
+ ['Grand Tour','Большое путешествие','single','Вернуться к точке появления мира после 100 часов в нём.'],
+ ['Day 100','День 100','single','Дожить до 100-го игрового дня.'],
+ ['One Pixel','Один пиксель','single','Остаться с половиной сердца или меньше и выжить.'],
+ ['Underdressed','Не по погоде','single','Убить Иссушителя ночью в грозу, имея 1 сердце или меньше.'],
+ ['Pride','Гордыня','sin','Полный незеритовый комплект с одинаковой отделкой на всех частях.'],
+ ['Envy','Зависть','sin','5 незеритовых мечей с обычных зомби, всего.'],
+ ['Wrath','Гнев','sin','Убить 50 мобов молнией от своего трезубца с Громовержцем.'],
+ ['Sloth','Лень','sin','7 игровых дней подряд не ломать и не ставить блоки, ничего не сажать.'],
+ ['Greed','Алчность','sin','Все 36 слотов инвентаря заняты стаками золотых блоков.'],
+ ['Gluttony','Чревоугодие','sin','Съесть 16 зачарованных золотых яблок за 60 секунд.'],
+ ['Lust','Похоть','sin','100 детёнышей жителей в мире.'],
+ ['Skin and Bones','Кожа да кости','secret','Убить Вардена с пустой шкалой голода.'],
+];
+const T2=[
+ ['lol','лол','center','Выбрать «Нет» в концовке.'],
+ [':P',':P','hours','1 000 часов.'],[':D',':D','hours','3 000 часов.'],[':O',':O','hours','5 000 часов.'],[':V',':V','hours','7 000 часов.'],['XD','XD','hours','10 000 часов.'],
+ ['Doubled Tripled','Удвоено утроено','luck','Пять зачарованных яблок подряд при крафте.'],
+ ['Finders Keepers','Что упало, то пропало','luck','Подобрать оружие, выпавшее из зомби.'],
+ ['Gift from the Deep','Дар глубин','luck','Выловить золотое яблоко.'],
+ ['Not Today','Не сегодня','luck','Щит с прочностью 1 пережил удар. 1 к 10 000.'],
+ ['Treasure!','Сокровище!','luck','Сундук структуры с лутом. 1 к 100 000.'],
+ ['One in a Million','Один на миллион','luck','Бедрок с Вардена. 1 к 1 000 000.'],
+ ['One in a Billion','Один на миллиард','luck','Око Эндера уцелело. 1 к 1 000 000 000.'],
+ ['Amor Fati','Люби свою судьбу','center','Все остальные 64 достижения обеих вкладок.'],
+];
+const DROP=[
+ ['Зачарованное золотое яблоко','Крафт золотого яблока','5%'],['Головы зомби, скелета, крипера, пиглина','Эти мобы','1,11%'],['Череп скелета-иссушителя','Скелет-иссушитель','0,5%'],
+ ['Сердце моря','Древний страж','6,66%'],['Шаблон незерита','Брутальный пиглин','~10%'],['Редкий предмет','Брутальный пиглин','~15%'],
+ ['Оружие (прочность 1)','Зомби','1%'],['Осколки эха 1-3','Варден','100%'],['Бедрок','Варден','1 к 1 000 000'],
+ ['Пластинка Pigstep','Брутальный пиглин','3%'],['Пластинка otherside','Чешуйница','2%'],['Пластинка 5','Варден','5%'],
+ ['Книга «Проворство» III','Варден','12%'],['Отделка «Страж»','Варден','12%'],['Отделка «Тишина»','Варден','10%'],
+ ['Книга «Скорость души» III','Брутальный пиглин','12%'],['Отделка «Рыло»','Брутальный пиглин','12%'],['Узор флага пиглина','Брутальный пиглин','12%'],
+ ['Отделка «Ребро»','Скелет-иссушитель','10%'],['Отделка «Шпиль»','Шалкер','12%'],['Отделка «Векс»','Призыватель','15%'],
+ ['Отделка «Часовой»','Разбойник','10%'],['Отделка «Дюны»','Кадавр','10%'],['Отделка «Берег»','Утопленник','10%'],['Отделка «Глаз»','Чешуйница','10%'],
+];
+const E1=['Join the world.','Get an enchanted apple on two golden apple crafts in a row.','Complete the other 50 advancements of the tab. Starts the ending.',
+ 'Kill the Ender Dragon.','Kill the Ender Dragon without taking damage.','Kill the Wither.','Kill the Wither without taking damage.','16 Nether stars in your inventory at once.','A full power beacon on a base of 164 netherite blocks.','Kill the Warden without taking damage.','Kill the dragon, the Wither and the Warden in any order with no damage from the first hit to the last kill.',
+ '5 hours in the world.','10 hours.','25 hours.','50 hours.','100 hours.','150 hours.','300 hours.','500 hours.',
+ '16 wither skeleton skulls at once.','Zombie, skeleton, creeper and piglin heads, a wither skull and a dragon head.','All 16 music discs.','Fish up a Mending book.','16 enchanted golden apples at once.','Heart of the sea from two elder guardians in a row.','Netherite template from two piglin brutes in a row.','A rare item from three piglin brutes in a row.','Kill 100 phantoms.','Win a raid.','Trade with the Wandering Trader.','10 golden apple crafts in a row without an enchanted one.','Restore 100 hearts in total.','Be nearby when a ghast kills another ghast.','A creeper explosion kills 5 mobs while you are nearby and survive.','Fish up all 8 keeper letters.','Reach the world border.','Mine 1,000,000 blocks.','Set your spawn on a respawn anchor.','Two treasures in a row while fishing.','Return to world spawn after 100 hours in the world.','Survive to in-game day 100.','Drop to half a heart or less and survive.','Kill the Wither at night in a thunderstorm with 1 heart or less.',
+ 'Full netherite armor with the same trim on every piece.','5 netherite swords from regular zombies, in total.','Kill 50 mobs with lightning from your own Channeling trident.','7 in-game days in a row without breaking or placing blocks or planting anything.','All 36 inventory slots filled with stacks of gold blocks.','Eat 16 enchanted golden apples within 60 seconds.','100 baby villagers in the world.',
+ 'Kill the Warden with an empty hunger bar.'];
+const E2=['Choose «No» in the ending.','1,000 hours.','3,000 hours.','5,000 hours.','7,000 hours.','10,000 hours.','Five enchanted apples in a row when crafting.','Pick up a weapon dropped by a zombie.','Fish up a golden apple.','A shield with durability 1 survives a hit. 1 in 10,000.','A structure chest with loot. 1 in 100,000.','Bedrock from the Warden. 1 in 1,000,000.','An Eye of Ender survives. 1 in 1,000,000,000.','All other 64 advancements of both tabs.'];
+const EDROP=[['Enchanted golden apple','Golden apple craft'],['Zombie, skeleton, creeper, piglin heads','These mobs'],['Wither skeleton skull','Wither skeleton'],
+ ['Heart of the sea','Elder guardian'],['Netherite upgrade template','Piglin brute'],['Rare item','Piglin brute'],
+ ['Weapon (durability 1)','Zombie'],['Echo shards 1-3','Warden'],['Bedrock','Warden'],
+ ['Disc Pigstep','Piglin brute'],['Disc otherside','Silverfish'],['Disc 5','Warden'],
+ ['Swift Sneak III book','Warden'],['Ward trim','Warden'],['Silence trim','Warden'],
+ ['Soul Speed III book','Piglin brute'],['Snout trim','Piglin brute'],['Piglin banner pattern','Piglin brute'],
+ ['Rib trim','Wither skeleton'],['Spire trim','Shulker'],['Vex trim','Evoker'],
+ ['Sentry trim','Pillager'],['Dune trim','Husk'],['Coast trim','Drowned'],['Eye trim','Silverfish']];
+const GN={center:'Центр',boss:'Боссы',perfect:'Без урона',hours:'Часы',single:'Одиночные',sin:'Грехи',secret:'Секрет',luck:'Удача'};
+const GE={center:'Center',boss:'Bosses',perfect:'No damage',hours:'Hours',single:'Single',sin:'Sins',secret:'Secret',luck:'Luck'};
+const row=r=>`<tr><td>${r[0]}<small>${r[1]}</small></td><td><span class="tag t-${r[2]}">${GN[r[2]]}</span></td><td>${r[3]}</td></tr>`;
+const rowE=(r,i,E)=>`<tr><td>${r[0]}</td><td><span class="tag t-${r[2]}">${GE[r[2]]}</span></td><td>${E[i]}</td></tr>`;
+const FK=['all','center','boss','perfect','hours','single','sin','secret'];
+function table1(qId,fId,cId,tId,labels,render,countTxt){
+  let g='all';const qi=document.getElementById(qId),f=document.getElementById(fId);
+  const draw=()=>{const q=qi.value.trim().toLowerCase();const d=T1.map((r,i)=>[r,i]).filter(([r,i])=>(g==='all'||r[2]===g)&&(!q||(r.join(' ')+' '+E1[i]).toLowerCase().includes(q)));document.querySelector('#'+tId+' tbody').innerHTML=d.map(([r,i])=>render(r,i)).join('');document.getElementById(cId).textContent=countTxt(d.length,T1.length)};
+  FK.forEach((k,j)=>{const b=document.createElement('button');b.textContent=labels[j];if(k==='all')b.classList.add('on');b.onclick=()=>{g=k;f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};f.appendChild(b)});
+  qi.oninput=draw;draw();
+}
+table1('q1','f1','c1','t1',['Все','Центр','Боссы','Без урона','Часы','Одиночные','Грехи','Секрет'],r=>row(r),(a,b)=>`Показано ${a} из ${b}`);
+table1('eq1','ef1','ec1','et1',['All','Center','Bosses','No damage','Hours','Single','Sins','Secret'],(r,i)=>rowE(r,i,E1),(a,b)=>`Showing ${a} of ${b}`);
+document.querySelector('#t2 tbody').innerHTML=T2.map(row).join('');
+document.querySelector('#et2 tbody').innerHTML=T2.map((r,i)=>rowE(r,i,E2)).join('');
+document.querySelector('#tdrop tbody').innerHTML=DROP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
+document.querySelector('#edrop tbody').innerHTML=DROP.map((r,i)=>`<tr><td>${EDROP[i][0]}</td><td>${EDROP[i][1]}</td><td class="m">${r[2].replace(/(\d) (\d)/g,'$1,$2').replace(/(\d),(\d+%)/,'$1.$2').replace(' к ',' in ')}</td></tr>`).join('');
+document.querySelectorAll('.sp').forEach(e=>e.addEventListener('click',()=>e.classList.add('open')));
+document.getElementById('allsp').onchange=e=>document.body.classList.toggle('allsp',e.target.checked);
+const q=document.getElementById('q'),secs=[...document.querySelectorAll('[data-s]')],links=[...document.querySelectorAll('nav a')];
+q.oninput=()=>{const v=q.value.trim().toLowerCase();secs.forEach(s=>s.classList.toggle('hide',!!v&&!s.textContent.toLowerCase().includes(v)));links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));a.classList.toggle('hide',s.classList.contains('hide'))})};
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-25% 0px -70% 0px'});
+secs.forEach(s=>io.observe(s));
+const pair=id=>id.startsWith('e-')?id.slice(2):'e-'+id;
+function setLang(l,keep){
+  const was=document.body.classList.contains('en')?'en':'ru';
+  document.body.classList.toggle('en',l==='en');document.documentElement.lang=l;
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  q.placeholder=l==='en'?'Search the docs':'Поиск по документации';
+  document.title=l==='en'?'ExtremeCore Documentation':'ExtremeCore Документация';
+  try{localStorage.setItem('ec-lang',l)}catch(e){}
+  const h=location.hash.slice(1);
+  if(!keep&&h&&was!==l){const t=document.getElementById(pair(h));if(t){history.replaceState(null,'','#'+t.id);t.scrollIntoView()}}
+  q.oninput();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+let L=new URLSearchParams(location.search).get('lang');
+if(!L){try{L=localStorage.getItem('ec-lang')}catch(e){}}
+if(!L)L=(navigator.language||'ru').toLowerCase().startsWith('ru')?'ru':'en';
+if(location.hash.startsWith('#e-'))L='en';
+setLang(L,true);
+</script>
+</body>
+</html>
