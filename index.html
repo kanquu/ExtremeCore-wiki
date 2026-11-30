@@ -166,7 +166,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   </div>
   <div class="call"><b>Главное.</b> Кровать взрывается. Сундуки в структурах пустые. Жители не торгуют. Здоровье само не восстанавливается. Каждая смерть окончательна.</div>
   <a class="dl big" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg>Скачать на Modrinth</a>
-  <div class="lb"><div class="ic">🏆</div><p><b>Лидерборд.</b> Общая таблица забегов: кто сейчас жив и сколько держится, кто дошёл до концовки, кто и как погиб. Мод отправляет туда результаты, только если вы согласились при первом запуске. Читерские миры не попадают.</p><a class="dl ghost" href="leaderboard.html">Открыть</a></div>
+  <div class="lb"><div class="ic">🏆</div><p><b>Лидерборд.</b> Общая таблица забегов: кто сейчас жив и сколько держится, кто дошёл до концовки, кто и как погиб. Мод отправляет туда результаты автоматически, выключить можно в настройках мода. Читерские миры не попадают.</p><a class="dl ghost" href="leaderboard.html">Открыть</a></div>
 </section>
 
 <section id="install" data-s>
@@ -184,7 +184,6 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
     <li>Ставьте рядом только разрешённые моды (<a href="#mods">список</a>). С любым другим модом мир не откроется.</li>
     <li>Создайте новый мир. Хардкор и Сложная сложность включаются сами.</li>
   </ol>
-  <div class="call info"><b>Первый запуск.</b> Перед главным меню один раз появляется экран «Отказ от ответственности». Его нельзя пропустить, кнопка появится через 10 секунд.</div>
 </section>
 
 <section id="start" data-s>
@@ -213,8 +212,8 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <h3>Таймер</h3>
   <p>В правом верхнем углу показано время в мире, а под ним сколько осталось до следующего достижения за часы. Таймер скрывается при <kbd>F1</kbd>, при <kbd>F3</kbd> и во время титров.</p>
   <h3>Настройки</h3>
-  <p><b>Моды → ExtremeCore → Конфиг.</b> Только внешний вид таймера:</p>
-  <ul><li>вкл/выкл;</li><li>угол экрана;</li><li>вторая строка;</li><li>размер.</li></ul>
+  <p><b>Моды → ExtremeCore → Конфиг.</b></p>
+  <ul><li>таймер: вкл/выкл, угол экрана, вторая строка, размер;</li><li>статус в Discord: вкл/выкл;</li><li>таблица лидеров: отправлять результаты или нет.</li></ul>
   <p>Громкость музыки титров меняется ванильным ползунком «Музыка». Влиять на сложность настройками нельзя.</p>
 </section>
 
@@ -469,9 +468,8 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <div class="crumb">ТЕХНИЧЕСКОЕ / ФАЙЛЫ</div>
   <h2>Файлы мода</h2>
   <table><thead><tr><th>Путь</th><th>Что это</th></tr></thead><tbody>
-    <tr><td class="m">config/extremecore-client.toml</td><td>Настройки таймера</td></tr>
-    <tr><td class="m">.minecraft/extremecore/disclaimer_seen</td><td>Отметка, что отказ от ответственности уже показан. Удалите файл, и экран появится снова.</td></tr>
-    <tr><td class="m">.minecraft/extremecore/deleted_worlds.txt</td><td>Журнал ваших смертей во всех мирах. Не очищается, даже если мир удалён.</td></tr>
+    <tr><td class="m">config/extremecore-client.toml</td><td>Настройки таймера, статуса в Discord и таблицы лидеров</td></tr>
+    <tr><td class="m">.minecraft/extremecore/lb_queue.json</td><td>Результаты, которые ещё не отправлены в таблицу лидеров (например, без интернета)</td></tr>
   </tbody></table>
 </section>
 
@@ -491,9 +489,8 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <h2>Изменения</h2>
   <div class="log">
     <div class="v cur"><div class="vh">1.0r5-3<span>последняя версия</span></div><ul>
-      <li>Экран «Отказ от ответственности» при первом запуске. Кнопка появляется через 10 секунд.</li>
-      <li>Экран при возвращении после смертей.</li>
-      <li>Журнал смертей <code>deleted_worlds.txt</code>, который переживает удаление мира.</li>
+      <li>Статус в Discord: достижения, игровой день, измерение, размер группы и время в мире.</li>
+      <li>Таблица лидеров на сайте. Выключается в настройках мода.</li>
     </ul></div>
     <div class="v"><div class="vh">1.0r5-2</div><ul>
       <li>Новые описания достижений: First Star, Not a Scratch, Return to Sender, Constellation, Beyond the Last Star.</li>
@@ -586,7 +583,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   </div>
   <div class="call"><b>The short version.</b> Beds explode. Structure chests are empty. Villagers don't trade. Health doesn't regenerate. Every death is final.</div>
   <a class="dl big" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg>Download on Modrinth</a>
-  <div class="lb"><div class="ic">🏆</div><p><b>Leaderboard.</b> A shared table of runs: who is alive and for how long, who reached the ending, who died and how. The mod only sends results if you agreed on first launch. Cheated worlds never make it in.</p><a class="dl ghost" href="leaderboard.html">Open</a></div>
+  <div class="lb"><div class="ic">🏆</div><p><b>Leaderboard.</b> A shared table of runs: who is alive and for how long, who reached the ending, who died and how. The mod sends results automatically; you can turn it off in the mod settings. Cheated worlds never make it in.</p><a class="dl ghost" href="leaderboard.html">Open</a></div>
 </section>
 
 <section id="e-install" data-s>
@@ -604,7 +601,6 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
     <li>Only use allowed mods alongside it (<a href="#e-mods">list</a>). With any other mod the world won't open.</li>
     <li>Create a new world. Hardcore and Hard difficulty are turned on automatically.</li>
   </ol>
-  <div class="call info"><b>First launch.</b> A «Disclaimer» screen appears once before the main menu. It can't be skipped; the button appears after 10 seconds.</div>
 </section>
 
 <section id="e-start" data-s>
@@ -633,8 +629,8 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <h3>Timer</h3>
   <p>The top right corner shows time spent in the world, and below it how long until the next hours advancement. The timer hides with <kbd>F1</kbd>, with <kbd>F3</kbd> and during the credits.</p>
   <h3>Settings</h3>
-  <p><b>Mods → ExtremeCore → Config.</b> Timer appearance only:</p>
-  <ul><li>on/off;</li><li>screen corner;</li><li>second line;</li><li>size.</li></ul>
+  <p><b>Mods → ExtremeCore → Config.</b></p>
+  <ul><li>timer: on/off, screen corner, second line, size;</li><li>Discord status: on/off;</li><li>leaderboard: send results or not.</li></ul>
   <p>Credits music volume follows the vanilla «Music» slider. Settings can't change the difficulty.</p>
 </section>
 
@@ -889,9 +885,8 @@ No one will notice by first light.</p>
   <div class="crumb">TECHNICAL / FILES</div>
   <h2>Mod files</h2>
   <table><thead><tr><th>Path</th><th>What it is</th></tr></thead><tbody>
-    <tr><td class="m">config/extremecore-client.toml</td><td>Timer settings</td></tr>
-    <tr><td class="m">.minecraft/extremecore/disclaimer_seen</td><td>Marks that the disclaimer was shown. Delete it and the screen appears again.</td></tr>
-    <tr><td class="m">.minecraft/extremecore/deleted_worlds.txt</td><td>A log of your deaths across all worlds. Never cleared, even if the world is deleted.</td></tr>
+    <tr><td class="m">config/extremecore-client.toml</td><td>Timer, Discord status and leaderboard settings</td></tr>
+    <tr><td class="m">.minecraft/extremecore/lb_queue.json</td><td>Results not yet sent to the leaderboard (for example, while offline)</td></tr>
   </tbody></table>
 </section>
 
@@ -911,9 +906,8 @@ No one will notice by first light.</p>
   <h2>Changelog</h2>
   <div class="log">
     <div class="v cur"><div class="vh">1.0r5-3<span>latest</span></div><ul>
-      <li>«Disclaimer» screen on first launch. The button appears after 10 seconds.</li>
-      <li>A screen when you come back after dying.</li>
-      <li>Death log <code>deleted_worlds.txt</code> that survives world deletion.</li>
+      <li>Discord status: advancements, in-game day, dimension, party size and time in world.</li>
+      <li>Leaderboard on the website. Can be turned off in the mod settings.</li>
     </ul></div>
     <div class="v"><div class="vh">1.0r5-2</div><ul>
       <li>New advancement descriptions: First Star, Not a Scratch, Return to Sender, Constellation, Beyond the Last Star.</li>
