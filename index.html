@@ -115,7 +115,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
 <body>
 <div class="top">
   <div class="logo">Extreme<b>Core</b></div>
-  <span class="badge">1.0r5-3 · Forge 1.20.1</span>
+  <span class="badge">1.0r5-4 · Forge 1.20.1</span>
   <input id="q" placeholder="Поиск по документации">
   <label><input type="checkbox" id="allsp"> <span class="ru">Спойлеры</span><span class="en">Spoilers</span></label>
   <div class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
@@ -208,12 +208,13 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <table><thead><tr><th>Клавиша</th><th>Действие</th></tr></thead><tbody>
     <tr><td><kbd>L</kbd></td><td>Достижения. Вкладка открывается по центру на Beyond the Last Star.</td></tr>
     <tr><td><kbd>J</kbd></td><td>Показать или скрыть таймер.</td></tr>
+    <tr><td><kbd>K</kbd></td><td>Статистика мода: время, день и прогресс по достижениям. Также кнопка «Статистика мода» в меню паузы.</td></tr>
   </tbody></table>
   <h3>Таймер</h3>
   <p>В правом верхнем углу показано время в мире, а под ним сколько осталось до следующего достижения за часы. Таймер скрывается при <kbd>F1</kbd>, при <kbd>F3</kbd> и во время титров.</p>
   <h3>Настройки</h3>
   <p><b>Моды → ExtremeCore → Конфиг.</b></p>
-  <ul><li>таймер: вкл/выкл, угол экрана, вторая строка, размер;</li><li>статус в Discord: вкл/выкл;</li><li>таблица лидеров: отправлять результаты или нет.</li></ul>
+  <ul><li>таймер: вкл/выкл, угол экрана, вторая строка, размер;</li><li>статус в Discord: вкл/выкл;</li><li>таблица лидеров: отправлять результаты или нет;</li><li>проверка обновлений: вкл/выкл.</li></ul>
   <p>Громкость музыки титров меняется ванильным ползунком «Музыка». Влиять на сложность настройками нельзя.</p>
 </section>
 
@@ -488,9 +489,12 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <div class="crumb">ТЕХНИЧЕСКОЕ / ИЗМЕНЕНИЯ</div>
   <h2>Изменения</h2>
   <div class="log">
-    <div class="v cur"><div class="vh">1.0r5-3<span>последняя версия</span></div><ul>
+    <div class="v cur"><div class="vh">1.0r5-4<span>последняя версия</span></div><ul>
       <li>Статус в Discord: достижения, игровой день, измерение, размер группы и время в мире.</li>
       <li>Таблица лидеров на сайте. Выключается в настройках мода.</li>
+      <li>Экран статистики на <kbd>K</kbd> или кнопкой в меню паузы: прогресс по всем достижениям со счётчиком.</li>
+      <li>Уведомление о новой версии в главном меню и в чате.</li>
+      <li>Версия мода в левом верхнем углу главного меню.</li>
     </ul></div>
     <div class="v"><div class="vh">1.0r5-2</div><ul>
       <li>Новые описания достижений: First Star, Not a Scratch, Return to Sender, Constellation, Beyond the Last Star.</li>
@@ -564,7 +568,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
       <li>Достижения на русском и английском, правила мобов и дропа.</li>
     </ul></div>
   </div>
-  <footer>ExtremeCore 1.0r5-3 · автор kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+  <footer>ExtremeCore 1.0r5-4 · автор kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
 </section>
 
 </main>
@@ -625,12 +629,13 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody>
     <tr><td><kbd>L</kbd></td><td>Advancements. The tab opens centered on Beyond the Last Star.</td></tr>
     <tr><td><kbd>J</kbd></td><td>Show or hide the timer.</td></tr>
+    <tr><td><kbd>K</kbd></td><td>Mod statistics: time, day and advancement progress. Also a «Mod statistics» button in the pause menu.</td></tr>
   </tbody></table>
   <h3>Timer</h3>
   <p>The top right corner shows time spent in the world, and below it how long until the next hours advancement. The timer hides with <kbd>F1</kbd>, with <kbd>F3</kbd> and during the credits.</p>
   <h3>Settings</h3>
   <p><b>Mods → ExtremeCore → Config.</b></p>
-  <ul><li>timer: on/off, screen corner, second line, size;</li><li>Discord status: on/off;</li><li>leaderboard: send results or not.</li></ul>
+  <ul><li>timer: on/off, screen corner, second line, size;</li><li>Discord status: on/off;</li><li>leaderboard: send results or not;</li><li>update check: on/off.</li></ul>
   <p>Credits music volume follows the vanilla «Music» slider. Settings can't change the difficulty.</p>
 </section>
 
@@ -905,9 +910,12 @@ No one will notice by first light.</p>
   <div class="crumb">TECHNICAL / CHANGELOG</div>
   <h2>Changelog</h2>
   <div class="log">
-    <div class="v cur"><div class="vh">1.0r5-3<span>latest</span></div><ul>
+    <div class="v cur"><div class="vh">1.0r5-4<span>latest</span></div><ul>
       <li>Discord status: advancements, in-game day, dimension, party size and time in world.</li>
       <li>Leaderboard on the website. Can be turned off in the mod settings.</li>
+      <li>Statistics screen on <kbd>K</kbd> or from the pause menu: progress for every advancement with a counter.</li>
+      <li>New version notice in the main menu and in chat.</li>
+      <li>Mod version in the top left corner of the main menu.</li>
     </ul></div>
     <div class="v"><div class="vh">1.0r5-2</div><ul>
       <li>New advancement descriptions: First Star, Not a Scratch, Return to Sender, Constellation, Beyond the Last Star.</li>
@@ -981,7 +989,7 @@ No one will notice by first light.</p>
       <li>Advancements in Russian and English, mob and drop rules.</li>
     </ul></div>
   </div>
-  <footer>ExtremeCore 1.0r5-3 · by kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+  <footer>ExtremeCore 1.0r5-4 · by kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
 </section>
 
 </main>
