@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExtremeCore Лидерборд</title>
+<meta name="description" content="Таблица лидеров ExtremeCore: живые и завершённые забеги. ExtremeCore leaderboard.">
+<meta name="theme-color" content="#b3302b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ExtremeCore">
+<meta property="og:title" content="ExtremeCore · Лидерборд">
+<meta property="og:description" content="Кто держится дольше всех. Кто уже нет.">
+<meta property="og:image" content="https://kanquu.github.io/ExtremeCore-wiki/icon.png">
+<meta property="og:url" content="https://kanquu.github.io/ExtremeCore-wiki/leaderboard.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{--bg:#0b0b0d;--panel:#141418;--panel2:#1a1a1f;--line:#25252c;--text:#e4dfd3;--muted:#8c867a;--dim:#5d584f;--red:#b3302b;--red2:#3a1210;--gold:#c9a55a;--green:#86b07f;--violet:#a68ad6;--blue:#6f97c9;
+--sans:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:Consolas,"Cascadia Mono","SF Mono",ui-monospace,monospace;--serif:"Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+body.en .ru,body:not(.en) .en{display:none!important}
+.top{position:sticky;top:0;z-index:5;height:54px;display:flex;align-items:center;gap:16px;padding:0 22px;background:rgba(11,11,13,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:21px;white-space:nowrap;color:var(--text)}.logo b{color:var(--red);font-weight:400}.logo:hover{text-decoration:none}
+.badge{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 8px}
+.sp1{margin-left:auto}
+.top .lnk{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.lang{display:flex;border:1px solid var(--line)}
+.lang button{font-family:var(--mono);font-size:11.5px;background:transparent;color:var(--muted);border:0;padding:5px 9px;cursor:pointer}
+.lang button.on{background:var(--red);color:#fff}
+.dl{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;font-family:var(--mono);font-size:12px;padding:7px 13px;border:1px solid #d0473f;white-space:nowrap}
+.dl:hover{background:#c73a34;text-decoration:none}
+main{max-width:1080px;margin:0 auto;padding:34px 24px 110px}
+.crumb{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,64px);line-height:1;margin:6px 0 10px;letter-spacing:-.02em}
+.lead{font-size:17px;color:#cbc5b8;max-width:640px;margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 26px}
+.stats div{background:var(--panel);padding:14px 16px}.stats .n{font-family:var(--serif);font-size:36px;line-height:1}.stats .l{font-size:12px;color:var(--muted);margin-top:5px}
+.stats .live .n{color:var(--green)}.stats .dead .n{color:#e08b85}.stats .fin .n{color:var(--gold)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:0;flex-wrap:wrap}
+.tabs button{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;padding:10px 16px;cursor:pointer;margin-bottom:-1px}
+.tabs button.on{color:var(--text);border-bottom-color:var(--red)}
+.tabs button .c{color:var(--dim);margin-left:6px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 6px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-top:0}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:720px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--panel)}
+td.r{font-family:var(--mono);color:var(--dim);width:42px}
+tr.p1 td.r{color:var(--gold)}tr.p2 td.r{color:#c9c2b4}tr.p3 td.r{color:#b07a4f}
+td.nick{font-weight:600}
+td.nick small{display:block;font-weight:400;color:var(--dim);font-family:var(--mono);font-size:11px}
+td.m{font-family:var(--mono);font-size:13px}
+.bar{display:inline-block;vertical-align:middle;width:70px;height:5px;background:var(--panel2);margin-left:8px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+.lol{font-family:var(--mono);font-size:11px;color:var(--violet);margin-left:6px}
+.st{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;padding:2px 7px;border:1px solid var(--line)}
+.st.alive{color:var(--green);border-color:#2a4027}.st.dead{color:#e08b85;border-color:#55211e}
+.st.finished_yes{color:var(--gold);border-color:#4f4120}.st.finished_no{color:var(--violet);border-color:#3a2c55}
+.cause{white-space:normal;min-width:180px;color:#cfc9bc;font-size:13.5px}
+.grp{font-family:var(--mono);font-size:11px;color:var(--blue);margin-left:6px}
+.empty{padding:34px 16px;text-align:center;color:var(--muted);font-family:var(--serif);font-style:italic;font-size:17px;border:1px solid var(--line);border-top:0}
+.err{border:1px solid var(--line);border-left:3px solid var(--red);background:var(--panel);padding:12px 16px;margin:14px 0;font-size:14px}
+.foot{color:var(--dim);font-size:12px;margin-top:18px;display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:700px){.top .lnk,.badge{display:none}main{padding:24px 14px 100px}}
+@media print{.top,.tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="logo" href="index.html">Extreme<b>Core</b></a>
+  <span class="badge"><span class="ru">Лидерборд</span><span class="en">Leaderboard</span></span>
+  <span class="sp1"></span>
+  <a class="lnk" href="index.html"><span class="ru">Документация</span><span class="en">Docs</span></a>
+  <div class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+  <a class="dl" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><span class="ru">Скачать</span><span class="en">Download</span></a>
+</div>
+
+<main>
+  <div class="crumb ru">EXTREMECORE / ЛИДЕРБОРД</div><div class="crumb en">EXTREMECORE / LEADERBOARD</div>
+  <h1 class="ru">Кто ещё держится</h1><h1 class="en">Who's still standing</h1>
+  <p class="lead ru">Забеги игроков, которые разрешили отправлять результаты. Читерские миры сюда не попадают.</p>
+  <p class="lead en">Runs from players who opted in to share their results. Cheated worlds never make it here.</p>
+
+  <div class="stats">
+    <div class="live"><div class="n" id="s-alive">-</div><div class="l ru">живы сейчас</div><div class="l en">alive right now</div></div>
+    <div class="dead"><div class="n" id="s-deaths">-</div><div class="l ru">смертей всего</div><div class="l en">total deaths</div></div>
+    <div class="fin"><div class="n" id="s-fin">-</div><div class="l ru">дошли до концовки</div><div class="l en">reached the ending</div></div>
+    <div><div class="n" id="s-runs">-</div><div class="l ru">забегов всего</div><div class="l en">runs in total</div></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="alive" class="on"><span class="ru">Живые</span><span class="en">Alive</span><span class="c" id="c-alive"></span></button>
+    <button data-t="done"><span class="ru">Завершённые</span><span class="en">Finished</span><span class="c" id="c-done"></span></button>
+    <button data-t="recent"><span class="ru">Последние смерти</span><span class="en">Recent deaths</span><span class="c" id="c-recent"></span></button>
+  </div>
+  <div id="err"></div>
+  <div id="out"></div>
+  <p class="note" id="note"></p>
+
+  <div class="foot">
+    <span id="upd"></span>
+    <span>ExtremeCore · <span class="ru">автор</span><span class="en">by</span> kanquu</span>
+    <a href="index.html"><span class="ru">Документация</span><span class="en">Docs</span></a>
+  </div>
+</main>
+
+<script>
+const API='https://extremecore-lb.kanquu.workers.dev/api/leaderboard';
+let DATA=null,TAB='alive',L='ru';
+const T={
+ ru:{nick:'Игрок',adv:'Достижения',day:'День',time:'Время в мире',status:'Статус',cause:'Как погиб',seen:'Был в игре',ended:'Когда',
+  alive:'Жив',dead:'Погиб',finished_yes:'Стал смертным',finished_no:'Пошёл на 101%',
+  empty_alive:'Сейчас никто не держится.',empty_done:'Пока никто не закончил. Ни так, ни иначе.',empty_recent:'Пока никто не умер. Это ненадолго.',
+  note_alive:'Живые забеги пропадают из таблицы, если в мир не заходили больше 7 дней, и возвращаются при следующем заходе.',
+  note_done:'Сначала дошедшие до концовки, потом по достижениям и дням.',note_recent:'20 последних смертей.',
+  err:'Не удалось загрузить таблицу. Попробуйте обновить страницу чуть позже.',upd:'Обновлено',h:'ч',m:'мин',ago:'назад',now:'только что',d:'д',grp:'в группе'},
+ en:{nick:'Player',adv:'Advancements',day:'Day',time:'Time in world',status:'Status',cause:'How they died',seen:'Last played',ended:'When',
+  alive:'Alive',dead:'Dead',finished_yes:'Became mortal',finished_no:'Went for 101%',
+  empty_alive:'Nobody is holding on right now.',empty_done:'Nobody has finished yet. One way or the other.',empty_recent:'Nobody has died yet. Give it time.',
+  note_alive:'Alive runs disappear after 7 days without playing and come back on the next session.',
+  note_done:'Runs that reached the ending first, then by advancements and days.',note_recent:'The last 20 deaths.',
+  err:'Could not load the leaderboard. Try refreshing a bit later.',upd:'Updated',h:'h',m:'min',ago:'ago',now:'just now',d:'d',grp:'party'}
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime=ms=>{const t=T[L];const mins=Math.floor((ms||0)/60000);const h=Math.floor(mins/60),m=mins%60;return h?`${h} ${t.h} ${m} ${t.m}`:`${m} ${t.m}`};
+const ago=(ts,now)=>{const t=T[L];const s=Math.max(0,Math.floor((now-ts)/1000));if(s<90)return t.now;const m=Math.floor(s/60);if(m<60)return `${m} ${t.m} ${t.ago}`;const h=Math.floor(m/60);if(h<48)return `${h} ${t.h} ${t.ago}`;return `${Math.floor(h/24)} ${t.d} ${t.ago}`};
+function advCell(r){
+  const pct=r.adv_total?Math.round(r.adv/r.adv_total*100):0;
+  const lol=r.lol>0?`<span class="lol">lol ${r.lol}/${r.lol_total}</span>`:'';
+  return `<td class="m">${r.adv}/${r.adv_total}<span class="bar"><i style="width:${pct}%"></i></span>${lol}</td>`;
+}
+function nickCell(r){
+  const g=r.players>1?`<span class="grp">· ${T[L].grp} ${r.players}</span>`:'';
+  return `<td class="nick">${esc(r.nick)}${g}<small>${esc(r.version||'')}</small></td>`;
+}
+function render(){
+  const out=document.getElementById('out'),note=document.getElementById('note'),t=T[L];
+  if(!DATA){out.innerHTML='';note.textContent='';return}
+  const rows=DATA[TAB]||[],now=DATA.now||Date.now();
+  note.textContent=t['note_'+TAB];
+  if(!rows.length){out.innerHTML=`<div class="empty">${t['empty_'+TAB]}</div>`;return}
+  let head,body;
+  if(TAB==='alive'){
+    head=`<th>#</th><th>${t.nick}</th><th>${t.adv}</th><th>${t.day}</th><th>${t.time}</th><th>${t.seen}</th>`;
+    body=rows.map((r,i)=>`<tr class="p${i+1}"><td class="r">${i+1}</td>${nickCell(r)}${advCell(r)}<td class="m">${r.day}</td><td class="m">${fmtTime(r.playtime)}</td><td class="m">${ago(r.updated,now)}</td></tr>`).join('');
+  }else{
+    head=`<th>#</th><th>${t.nick}</th><th>${t.status}</th><th>${t.adv}</th><th>${t.day}</th><th>${t.time}</th><th>${t.cause}</th><th>${t.ended}</th>`;
+    body=rows.map((r,i)=>`<tr class="${TAB==='done'?'p'+(i+1):''}"><td class="r">${i+1}</td>${nickCell(r)}<td><span class="st ${esc(r.status)}">${t[r.status]||esc(r.status)}</span></td>${advCell(r)}<td class="m">${r.day}</td><td class="m">${fmtTime(r.playtime)}</td><td class="cause">${r.status==='dead'?esc(r.cause||'-'):'-'}</td><td class="m">${ago(r.updated,now)}</td></tr>`).join('');
+  }
+  out.innerHTML=`<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function stats(){
+  if(!DATA)return;
+  const s=DATA.stats||{};
+  document.getElementById('s-alive').textContent=(DATA.alive||[]).length;
+  document.getElementById('s-deaths').textContent=s.deaths||0;
+  document.getElementById('s-fin').textContent=s.finished||0;
+  document.getElementById('s-runs').textContent=s.runs||0;
+  ['alive','done','recent'].forEach(k=>document.getElementById('c-'+k).textContent=(DATA[k]||[]).length);
+  const d=new Date(DATA.now||Date.now());
+  document.getElementById('upd').textContent=`${T[L].upd}: ${d.toLocaleTimeString(L==='en'?'en-GB':'ru-RU',{hour:'2-digit',minute:'2-digit'})}`;
+}
+async function load(){
+  const e=document.getElementById('err');
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    DATA=await r.json();e.innerHTML='';
+  }catch(x){if(!DATA)e.innerHTML=`<div class="err">${T[L].err}</div>`}
+  stats();render();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+function setLang(l){
+  L=l;document.body.classList.toggle('en',l==='en');document.documentElement.lang=l;
+  document.title=l==='en'?'ExtremeCore Leaderboard':'ExtremeCore Лидерборд';
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  try{localStorage.setItem('ec-lang',l)}catch(e){}
+  const e=document.getElementById('err');if(e.innerHTML)e.innerHTML=`<div class="err">${T[L].err}</div>`;
+  stats();render();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+let q=new URLSearchParams(location.search).get('lang');
+if(!q){try{q=localStorage.getItem('ec-lang')}catch(e){}}
+if(!q)q=(navigator.language||'ru').toLowerCase().startsWith('ru')?'ru':'en';
+setLang(q);load();setInterval(load,60000);
+</script>
+</body>
+</html>

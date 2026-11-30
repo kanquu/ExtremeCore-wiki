@@ -10,7 +10,8 @@
 <meta property="og:site_name" content="ExtremeCore">
 <meta property="og:title" content="ExtremeCore · Документация">
 <meta property="og:description" content="3 сердца. 1 жизнь. 51 достижение до концовки. Хардкорный мод для Minecraft 1.20.1 на Forge.">
-<meta property="og:image" content="icon.png">
+<meta property="og:image" content="https://kanquu.github.io/ExtremeCore-wiki/icon.png">
+<meta property="og:url" content="https://kanquu.github.io/ExtremeCore-wiki/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -91,6 +92,14 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
 .dl:hover{background:#c73a34;text-decoration:none}
 .dl svg{width:14px;height:14px}
 .dl.big{font-size:13.5px;padding:10px 18px;margin:4px 0 6px}
+.dl.ghost{background:transparent;color:var(--gold);border-color:#4f4120}
+.dl.ghost:hover{background:rgba(201,165,90,.1)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lb{display:flex;gap:16px;align-items:center;border:1px solid #4f4120;background:linear-gradient(90deg,rgba(201,165,90,.08),transparent);padding:14px 18px;margin:16px 0 4px;max-width:820px}
+.lb .ic{font-size:26px;line-height:1}
+.lb p{margin:0;font-size:14px;color:#d0cabd}.lb b{color:#f0ebe0}
+.lb .dl{margin-left:auto}
+@media(max-width:640px){.lb{flex-wrap:wrap}.lb .dl{margin-left:0}}
 .log{border-left:1px solid var(--line);margin:10px 0 0 6px;padding-left:20px;max-width:800px}
 .log .v{position:relative;margin:0 0 18px}
 .log .v::before{content:"";position:absolute;left:-26px;top:7px;width:11px;height:11px;background:var(--bg);border:2px solid var(--red)}
@@ -110,6 +119,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <input id="q" placeholder="Поиск по документации">
   <label><input type="checkbox" id="allsp"> <span class="ru">Спойлеры</span><span class="en">Spoilers</span></label>
   <div class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+  <a class="dl ghost" href="leaderboard.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14V8M8 14V3M13 14V6"/></svg><span class="ru">Лидерборд</span><span class="en">Leaderboard</span></a>
   <a class="dl" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg><span class="ru">Скачать</span><span class="en">Download</span></a>
 </div>
 <div class="wrap">
@@ -156,6 +166,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   </div>
   <div class="call"><b>Главное.</b> Кровать взрывается. Сундуки в структурах пустые. Жители не торгуют. Здоровье само не восстанавливается. Каждая смерть окончательна.</div>
   <a class="dl big" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg>Скачать на Modrinth</a>
+  <div class="lb"><div class="ic">🏆</div><p><b>Лидерборд.</b> Общая таблица забегов: кто сейчас жив и сколько держится, кто дошёл до концовки, кто и как погиб. Мод отправляет туда результаты, только если вы согласились при первом запуске. Читерские миры не попадают.</p><a class="dl ghost" href="leaderboard.html">Открыть</a></div>
 </section>
 
 <section id="install" data-s>
@@ -575,6 +586,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   </div>
   <div class="call"><b>The short version.</b> Beds explode. Structure chests are empty. Villagers don't trade. Health doesn't regenerate. Every death is final.</div>
   <a class="dl big" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v9M4 7l4 4 4-4M2 14h12"/></svg>Download on Modrinth</a>
+  <div class="lb"><div class="ic">🏆</div><p><b>Leaderboard.</b> A shared table of runs: who is alive and for how long, who reached the ending, who died and how. The mod only sends results if you agreed on first launch. Cheated worlds never make it in.</p><a class="dl ghost" href="leaderboard.html">Open</a></div>
 </section>
 
 <section id="e-install" data-s>
