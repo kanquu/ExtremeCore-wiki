@@ -113,19 +113,22 @@ td.m{font-family:var(--mono);font-size:13px}
 const API='https://extremecore-lb.kanquu.workers.dev/api/leaderboard';
 let DATA=null,TAB='alive',L='ru';
 const T={
- ru:{nick:'Игрок',adv:'Достижения',day:'День',time:'Время в мире',status:'Статус',cause:'Как погиб',seen:'Был в игре',ended:'Когда',
+ ru:{nick:'Игрок',adv:'Достижения',day:'День',time:'Время в мире',status:'Статус',cause:'От чего',seen:'Был в игре',ended:'Когда',
   alive:'Жив',dead:'Погиб',finished_yes:'Стал смертным',finished_no:'Пошёл на 101%',
   empty_alive:'Сейчас никто не держится.',empty_done:'Пока никто не закончил. Ни так, ни иначе.',empty_recent:'Пока никто не умер. Это ненадолго.',
   note_alive:'Живые забеги пропадают из таблицы, если в мир не заходили больше 7 дней, и возвращаются при следующем заходе.',
   note_done:'Сначала дошедшие до концовки, потом по достижениям и дням.',note_recent:'20 последних смертей.',
   err:'Не удалось загрузить таблицу. Попробуйте обновить страницу чуть позже.',upd:'Обновлено',h:'ч',m:'мин',ago:'назад',now:'только что',d:'д',grp:'в группе'},
- en:{nick:'Player',adv:'Advancements',day:'Day',time:'Time in world',status:'Status',cause:'How they died',seen:'Last played',ended:'When',
+ en:{nick:'Player',adv:'Advancements',day:'Day',time:'Time in world',status:'Status',cause:'Killed by',seen:'Last played',ended:'When',
   alive:'Alive',dead:'Dead',finished_yes:'Became mortal',finished_no:'Went for 101%',
   empty_alive:'Nobody is holding on right now.',empty_done:'Nobody has finished yet. One way or the other.',empty_recent:'Nobody has died yet. Give it time.',
   note_alive:'Alive runs disappear after 7 days without playing and come back on the next session.',
   note_done:'Runs that reached the ending first, then by advancements and days.',note_recent:'The last 20 deaths.',
   err:'Could not load the leaderboard. Try refreshing a bit later.',upd:'Updated',h:'h',m:'min',ago:'ago',now:'just now',d:'d',grp:'party'}
 };
+// Причины смерти от воркера приходят на английском, в RU переводим
+const CAUSE_RU={'Zombie':'Зомби','Husk':'Кадавр','Drowned':'Утопленник','Skeleton':'Скелет','Stray':'Зимогор','Creeper':'Крипер','Spider':'Паук','Cave spider':'Пещерный паук','Enderman':'Эндермен','Warden':'Хранитель','Witch':'Ведьма','Phantom':'Фантом','Dolphin':'Дельфин','Blaze':'Ифрит','Ghast':'Гаст','Piglin':'Пиглин','Piglin brute':'Пиглин-громила','Zombified piglin':'Зомби-пиглин','Hoglin':'Хоглин','Zoglin':'Зоглин','Wither skeleton':'Скелет-иссушитель','Wither':'Иссушитель','Ender dragon':'Эндер-дракон','Slime':'Слизень','Magma cube':'Магмовый куб','Silverfish':'Чешуйница','Endermite':'Эндермит','Guardian':'Страж','Elder guardian':'Древний страж','Pillager':'Разбойник','Vindicator':'Поборник','Evoker':'Заклинатель','Vex':'Вредина','Ravager':'Разоритель','Shulker':'Шалкер','Bee':'Пчела','Wolf':'Волк','Iron golem':'Железный голем','Polar bear':'Белый медведь','Llama':'Лама','Goat':'Коза','Pufferfish':'Иглобрюх','Player':'Игрок','Fall':'Падение','Lava':'Лава','Fire':'Огонь','Drowning':'Утонул','Starvation':'Голод','Bed explosion':'Взрыв кровати','Explosion':'Взрыв','Freezing':'Замёрз','Lightning':'Молния','Cactus':'Кактус','Berry bush':'Ягодный куст','The void':'Пустота','Suffocation':'Удушье','Wall':'Стена','Poison':'Отравление','Wither effect':'Иссушение','Unknown':'Неизвестно'};
+const causeText=c=>L==='ru'&&CAUSE_RU[c]?CAUSE_RU[c]:c;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtTime=ms=>{const t=T[L];const mins=Math.floor((ms||0)/60000);const h=Math.floor(mins/60),m=mins%60;return h?`${h} ${t.h} ${m} ${t.m}`:`${m} ${t.m}`};
 const ago=(ts,now)=>{const t=T[L];const s=Math.max(0,Math.floor((now-ts)/1000));if(s<90)return t.now;const m=Math.floor(s/60);if(m<60)return `${m} ${t.m} ${t.ago}`;const h=Math.floor(m/60);if(h<48)return `${h} ${t.h} ${t.ago}`;return `${Math.floor(h/24)} ${t.d} ${t.ago}`};
@@ -150,7 +153,7 @@ function render(){
     body=rows.map((r,i)=>`<tr class="p${i+1}"><td class="r">${i+1}</td>${nickCell(r)}${advCell(r)}<td class="m">${r.day}</td><td class="m">${fmtTime(r.playtime)}</td><td class="m">${ago(r.updated,now)}</td></tr>`).join('');
   }else{
     head=`<th>#</th><th>${t.nick}</th><th>${t.status}</th><th>${t.adv}</th><th>${t.day}</th><th>${t.time}</th><th>${t.cause}</th><th>${t.ended}</th>`;
-    body=rows.map((r,i)=>`<tr class="${TAB==='done'?'p'+(i+1):''}"><td class="r">${i+1}</td>${nickCell(r)}<td><span class="st ${esc(r.status)}">${t[r.status]||esc(r.status)}</span></td>${advCell(r)}<td class="m">${r.day}</td><td class="m">${fmtTime(r.playtime)}</td><td class="cause">${r.status==='dead'?esc(r.cause||'-'):'-'}</td><td class="m">${ago(r.updated,now)}</td></tr>`).join('');
+    body=rows.map((r,i)=>`<tr class="${TAB==='done'?'p'+(i+1):''}"><td class="r">${i+1}</td>${nickCell(r)}<td><span class="st ${esc(r.status)}">${t[r.status]||esc(r.status)}</span></td>${advCell(r)}<td class="m">${r.day}</td><td class="m">${fmtTime(r.playtime)}</td><td class="cause">${r.status==='dead'?esc(causeText(r.cause)||'-'):'-'}</td><td class="m">${ago(r.updated,now)}</td></tr>`).join('');
   }
   out.innerHTML=`<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
