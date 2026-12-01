@@ -144,7 +144,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
 <body>
 <div class="top">
   <div class="logo">Extreme<b>Core</b></div>
-  <span class="badge">1.0r5-4 · Forge 1.20.1</span>
+  <span class="badge">1.0r5-5 · Forge 1.20.1</span>
   <input id="q" placeholder="Поиск по документации">
   <label><input type="checkbox" id="allsp"> <span class="ru">Спойлеры</span><span class="en">Spoilers</span></label>
   <div class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
@@ -243,7 +243,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <p>В правом верхнем углу показано время в мире, а под ним сколько осталось до следующего достижения за часы. Таймер скрывается при <kbd>F1</kbd>, при <kbd>F3</kbd> и во время титров.</p>
   <h3>Настройки</h3>
   <p><b>Моды → ExtremeCore → Конфиг.</b></p>
-  <ul><li>таймер: вкл/выкл, угол экрана, вторая строка, размер;</li><li>статус в Discord: вкл/выкл;</li><li>таблица лидеров: отправлять результаты или нет;</li><li>проверка обновлений: вкл/выкл.</li></ul>
+  <ul><li>таймер: вкл/выкл, угол экрана, вторая строка, размер;</li><li>статус в Discord: вкл/выкл;</li><li>таблица лидеров: отправлять результаты или нет;</li><li>проверка обновлений: вкл/выкл;</li><li>сообщения от автора: вкл/выкл.</li></ul>
   <p>Громкость музыки титров меняется ванильным ползунком «Музыка». Влиять на сложность настройками нельзя.</p>
 </section>
 
@@ -518,7 +518,13 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <div class="crumb">ТЕХНИЧЕСКОЕ / ИЗМЕНЕНИЯ</div>
   <h2>Изменения</h2>
   <div class="log">
-    <div class="v cur"><div class="vh">1.0r5-4<span>последняя версия</span></div><ul>
+    <div class="v cur"><div class="vh">1.0r5-5<span>последняя версия</span></div><ul>
+      <li>Сообщения от автора в главном меню вместо жёлтого сплэша. Меняются прямо на открытом меню, выключаются в настройках.</li>
+      <li>Проверка обновлений смотрит на дату выхода версии, а не на номер.</li>
+      <li>Исправлено: в таблице лидеров вместо причины смерти было просто «died».</li>
+      <li>В таблице лидеров видно, от кого или от чего погиб игрок.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-4</div><ul>
       <li>Статус в Discord: достижения, игровой день, измерение, размер группы и время в мире.</li>
       <li>Таблица лидеров на сайте. Выключается в настройках мода.</li>
       <li>Экран статистики на <kbd>K</kbd> или кнопкой в меню паузы: прогресс по всем достижениям со счётчиком.</li>
@@ -597,7 +603,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
       <li>Достижения на русском и английском, правила мобов и дропа.</li>
     </ul></div>
   </div>
-  <footer>ExtremeCore 1.0r5-4 · автор kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+  <footer>ExtremeCore 1.0r5-5 · автор kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
 </section>
 
 </main>
@@ -664,7 +670,7 @@ body.en .sp:not(.open)::after{content:"Spoiler. Click to reveal"}
   <p>The top right corner shows time spent in the world, and below it how long until the next hours advancement. The timer hides with <kbd>F1</kbd>, with <kbd>F3</kbd> and during the credits.</p>
   <h3>Settings</h3>
   <p><b>Mods → ExtremeCore → Config.</b></p>
-  <ul><li>timer: on/off, screen corner, second line, size;</li><li>Discord status: on/off;</li><li>leaderboard: send results or not;</li><li>update check: on/off.</li></ul>
+  <ul><li>timer: on/off, screen corner, second line, size;</li><li>Discord status: on/off;</li><li>leaderboard: send results or not;</li><li>update check: on/off;</li><li>messages from the author: on/off.</li></ul>
   <p>Credits music volume follows the vanilla «Music» slider. Settings can't change the difficulty.</p>
 </section>
 
@@ -939,7 +945,13 @@ No one will notice by first light.</p>
   <div class="crumb">TECHNICAL / CHANGELOG</div>
   <h2>Changelog</h2>
   <div class="log">
-    <div class="v cur"><div class="vh">1.0r5-4<span>latest</span></div><ul>
+    <div class="v cur"><div class="vh">1.0r5-5<span>latest</span></div><ul>
+      <li>Messages from the author in the main menu instead of the yellow splash. They update right on the open menu and can be turned off in the settings.</li>
+      <li>The update check now looks at the release date, not the version number.</li>
+      <li>Fixed: the leaderboard showed just «died» instead of the cause of death.</li>
+      <li>The leaderboard shows who or what killed the player.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-4</div><ul>
       <li>Discord status: advancements, in-game day, dimension, party size and time in world.</li>
       <li>Leaderboard on the website. Can be turned off in the mod settings.</li>
       <li>Statistics screen on <kbd>K</kbd> or from the pause menu: progress for every advancement with a counter.</li>
@@ -1018,7 +1030,7 @@ No one will notice by first light.</p>
       <li>Advancements in Russian and English, mob and drop rules.</li>
     </ul></div>
   </div>
-  <footer>ExtremeCore 1.0r5-4 · by kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+  <footer>ExtremeCore 1.0r5-5 · by kanquu · <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
 </section>
 
 </main>
