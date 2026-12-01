@@ -15,6 +15,35 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+/* Телефоны */
+@media(max-width:900px){
+  html{scroll-padding-top:64px}
+  body{font-size:15.5px}
+  .top{position:relative;height:auto;flex-wrap:wrap;gap:8px 10px;padding:10px 14px}
+  .top .badge,.top .dl.ghost{display:none}
+  .top .logo{font-size:19px;margin-right:auto}
+  .top #q{order:10;flex:1 1 100%;width:100%;margin:0;font-size:16px}
+  .top .dl{padding:6px 11px;font-size:11.5px}
+  .top .dl svg{display:none}
+  .wrap{display:block}
+  nav{position:sticky;top:0;z-index:4;height:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);background:rgba(15,15,18,.97);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav .g{display:none}
+  nav a{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);padding:5px 11px;font-size:13px}
+  nav a.on{border-color:var(--red);background:rgba(179,48,43,.18)}
+  main{padding:18px 14px 90px}
+  h1{font-size:40px}
+  h2{font-size:25px}
+  .lead{font-size:16px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13.5px}
+  th,td{padding:7px 8px}
+  td.m{white-space:normal}
+  .grid4 .n{font-size:28px}
+  .cards{grid-template-columns:1fr}
+  .dl.big{display:flex;justify-content:center}
+  .sp:not(.open)::after{white-space:normal;text-align:center;max-width:90%}
+  .letter{padding-left:10px}
+}
 <style>
 :root{
   --bg:#0b0b0d;--side:#0f0f12;--panel:#141418;--panel2:#1a1a1f;--line:#25252c;--text:#e4dfd3;--muted:#8c867a;--dim:#5d584f;
