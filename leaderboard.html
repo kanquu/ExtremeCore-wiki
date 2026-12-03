@@ -26,6 +26,7 @@ a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);tex
 a:hover{color:var(--red)}
 b{color:var(--hi)}
 body.en .ru,body:not(.en) .en{display:none!important}
+
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:12px 28px;background:var(--bg);border-bottom:1px solid var(--line)}
 .logo{font-weight:700;font-size:16px;color:var(--hi);text-decoration:none}
 .logo:hover{color:var(--hi)}
@@ -35,26 +36,35 @@ body.en .ru,body:not(.en) .en{display:none!important}
 .lang button.on{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
 .top .dlt{background:var(--red);color:#fff;text-decoration:none;padding:4px 12px;font-weight:500;white-space:nowrap}
 .top .dlt:hover{background:#d8443a;color:#fff}
+
 main{max-width:960px;margin:0 auto;padding:40px 28px 140px}
 h1{font-size:clamp(36px,5.5vw,56px);font-weight:700;line-height:1;margin:0 0 16px;color:var(--hi);letter-spacing:-.03em}
 .lead{font-size:15.5px;max-width:64ch;margin:0 0 36px}
+
+/* онлайн и смерти */
 .hero{text-align:center;padding:10px 0 40px;margin:0 0 34px;border-bottom:1px solid var(--line)}
 .on-n{font-size:clamp(72px,12vw,120px);font-weight:700;line-height:1;color:var(--hi);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .on-n.zero{color:var(--dim)}
 .cap{color:var(--mute);margin:8px 0 0}
+.cap b{font-weight:400}
 .odo{display:flex;justify-content:center;gap:8px;margin:40px 0 0;font-size:clamp(38px,7vw,64px);font-weight:700;line-height:1}
-.cube{position:relative;width:.95em;height:1.25em;overflow:hidden;border:1px solid var(--dim);transition:border-color 1.6s}
+.cube{position:relative;width:.95em;height:1.25em;overflow:hidden;border:1px solid var(--dim)}
 .cube.g{margin-left:.3em}
 .strip{display:flex;flex-direction:column;transition:transform 1.3s cubic-bezier(.2,.85,.2,1)}
-.strip i{font-style:normal;height:1.25em;flex:0 0 1.25em;display:flex;align-items:center;justify-content:center;color:var(--hi);transition:color 1.6s}
+.strip i{font-style:normal;height:1.25em;flex:0 0 1.25em;display:flex;align-items:center;justify-content:center;color:var(--hi)}
 .cube.hit{border-color:var(--red)}
 .cube.hit .strip i{color:var(--red)}
+.cube .strip i{transition:color 1.6s}
+.cube{transition:border-color 1.6s}
 .dead-cap{color:var(--mute);margin:12px 0 0}
 .demo{color:var(--dim);margin:14px 0 0}
 @media(max-width:520px){.odo{gap:5px}.cube.g{margin-left:.15em}}
-@media(prefers-reduced-motion:reduce){.strip,.cube,.strip i{transition:none}}
+@media(prefers-reduced-motion:reduce){.strip,.cube,.cube .strip i{transition:none}}
+
+/* сводка одной строкой */
 .sum{margin:0 0 26px;color:var(--mute)}
 .sum b{font-weight:700}
+
 .tabs{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 6px}
 .tabs button{font:inherit;background:none;border:0;padding:0;color:var(--mute);cursor:pointer}
 .tabs button:hover{color:var(--hi)}
@@ -69,9 +79,11 @@ td.r{color:var(--dim);width:36px}
 tr.p1 td.r{color:var(--red)}
 td.nick{color:var(--hi)}
 td.nick small{display:block;color:var(--dim)}
-.grp,.lol{color:var(--mute)}
+.grp{color:var(--mute)}
+.lol{color:var(--mute)}
 .st-alive{color:var(--fg)}.st-dead{color:var(--red)}.st-finished_yes,.st-finished_no{color:var(--hi)}
 td.cause{white-space:normal;min-width:160px}
+tr.wit td,tr.wit td.nick,tr.wit .lol{color:var(--red)}tr.wit td.nick small{color:var(--dim)}tr.wit{user-select:none;cursor:default}
 .empty{padding:30px 0;color:var(--mute);font-style:italic}
 .err{color:var(--fg);margin:10px 0}
 .err::before{content:"! ";color:var(--red);font-weight:700}
@@ -89,10 +101,12 @@ footer{color:var(--dim);margin-top:30px}
   <span class="lang"><button data-l="ru">ru</button>/<button data-l="en">en</button></span>
   <a class="dlt" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><span class="ru">скачать</span><span class="en">download</span></a>
 </div>
+
 <main>
   <h1 class="ru">Кто ещё держится</h1><h1 class="en">Who's still standing</h1>
   <p class="lead ru">Забеги всех, кто играет с модом. Читерские миры сюда не попадают. Не хотите в таблицу, выключите её в настройках мода.</p>
   <p class="lead en">Runs from everyone playing the mod. Cheated worlds never make it here. Don't want to be listed? Turn it off in the mod settings.</p>
+
   <div class="hero">
     <div class="on-n zero" id="on-n">0</div>
     <p class="cap" id="on-l"></p>
@@ -100,7 +114,9 @@ footer{color:var(--dim);margin-top:30px}
     <p class="dead-cap" id="dead-s"></p>
     <p class="demo" id="demo" hidden>[ demo ]</p>
   </div>
+
   <p class="sum" id="sum"></p>
+
   <div class="tabs" id="tabs">
     <button data-t="alive" class="on"><span class="ru">живые</span><span class="en">alive</span> <span class="c" id="c-alive"></span></button>
     <button data-t="done"><span class="ru">завершённые</span><span class="en">finished</span> <span class="c" id="c-done"></span></button>
@@ -109,8 +125,10 @@ footer{color:var(--dim);margin-top:30px}
   <p class="note" id="note"></p>
   <div id="err"></div>
   <div id="out"></div>
+
   <footer><span id="upd"></span> / ExtremeCore / <span class="ru">автор</span><span class="en">by</span> kanquu / <a href="index.html"><span class="ru">документация</span><span class="en">docs</span></a></footer>
 </main>
+
 <script>
 const BASE='https://extremecore-lb.kanquu.workers.dev';
 const API=BASE+'/api/leaderboard',API_ON=BASE+'/api/online';
@@ -122,8 +140,9 @@ const T={
   note_alive:'Забег пропадает, если в мир не заходили 7 дней, и возвращается при следующем заходе.',
   note_done:'Сначала дошедшие до концовки, потом по достижениям и дням.',note_recent:'20 последних смертей.',
   err:'Не удалось загрузить таблицу. Попробуйте обновить страницу чуть позже.',upd:'обновлено',h:'ч',m:'мин',ago:'назад',now:'только что',d:'д',grp:'группа',
-  on0:'сейчас никто не играет. Свидетель скучает.',on1:'сейчас играет один. Свидетель смотрит только на него.',onN:'сейчас в игре. Свидетель смотрит на каждого.',
+  on0:'сейчас никто не играет. Свидетель скучает.',on1:'сейчас играет один. Свидетель смотрит только на него.',onN:()=>'сейчас в игре. Свидетель смотрит на каждого.',
   deadcap:'погибло игроков. Каждый думал, что справится.',
+  wit:'Свидетель',witseen:'сейчас',witst:'смотрит',witwhen:'всегда',
   sum:(a,d,f,r)=>`Живы <b>${a}</b>. Смертей <b>${d}</b>. Дошли до концовки <b>${f}</b>. Забегов всего <b>${r}</b>.`},
  en:{nick:'Player',adv:'Advancements',day:'Day',time:'Time in world',status:'Status',cause:'Killed by',seen:'Last played',ended:'When',
   alive:'alive',dead:'dead',finished_yes:'became mortal',finished_no:'went for 101%',
@@ -131,8 +150,9 @@ const T={
   note_alive:'A run disappears after 7 days without playing and comes back on the next session.',
   note_done:'Runs that reached the ending first, then by advancements and days.',note_recent:'The last 20 deaths.',
   err:'Could not load the leaderboard. Try refreshing a bit later.',upd:'updated',h:'h',m:'min',ago:'ago',now:'just now',d:'d',grp:'party',
-  on0:'nobody is playing. The Witness is bored.',on1:'one player online. The Witness is watching only them.',onN:'playing now. The Witness is watching every one of them.',
+  on0:'nobody is playing. The Witness is bored.',on1:'one player online. The Witness is watching only them.',onN:()=>'playing now. The Witness is watching every one of them.',
   deadcap:'players lost. Every one of them thought they would make it.',
+  wit:'The Witness',witseen:'now',witst:'watching',witwhen:'always',
   sum:(a,d,f,r)=>`Alive <b>${a}</b>. Deaths <b>${d}</b>. Reached the ending <b>${f}</b>. Runs in total <b>${r}</b>.`}
 };
 const CAUSE_RU={'Zombie':'Зомби','Husk':'Кадавр','Drowned':'Утопленник','Skeleton':'Скелет','Stray':'Зимогор','Creeper':'Крипер','Spider':'Паук','Cave spider':'Пещерный паук','Enderman':'Эндермен','Warden':'Хранитель','Witch':'Ведьма','Phantom':'Фантом','Dolphin':'Дельфин','Blaze':'Ифрит','Ghast':'Гаст','Piglin':'Пиглин','Piglin brute':'Пиглин-громила','Zombified piglin':'Зомби-пиглин','Hoglin':'Хоглин','Zoglin':'Зоглин','Wither skeleton':'Скелет-иссушитель','Wither':'Иссушитель','Ender dragon':'Эндер-дракон','Slime':'Слизень','Magma cube':'Магмовый куб','Silverfish':'Чешуйница','Endermite':'Эндермит','Guardian':'Страж','Elder guardian':'Древний страж','Pillager':'Разбойник','Vindicator':'Поборник','Evoker':'Заклинатель','Vex':'Вредина','Ravager':'Разоритель','Shulker':'Шалкер','Bee':'Пчела','Wolf':'Волк','Iron golem':'Железный голем','Polar bear':'Белый медведь','Llama':'Лама','Goat':'Коза','Pufferfish':'Иглобрюх','Player':'Игрок','Fall':'Падение','Lava':'Лава','Fire':'Огонь','Drowning':'Утонул','Starvation':'Голод','Bed explosion':'Взрыв кровати','Explosion':'Взрыв','Freezing':'Замёрз','Lightning':'Молния','Cactus':'Кактус','Berry bush':'Ягодный куст','The void':'Пустота','Suffocation':'Удушье','Wall':'Стена','Poison':'Отравление','Wither effect':'Иссушение','Unknown':'Неизвестно'};
@@ -142,19 +162,25 @@ const fmtTime=ms=>{const t=T[L];const mins=Math.floor((ms||0)/60000);const h=Mat
 const ago=(ts,now)=>{const t=T[L];const s=Math.max(0,Math.floor((now-ts)/1000));if(s<90)return t.now;const m=Math.floor(s/60);if(m<60)return `${m} ${t.m} ${t.ago}`;const h=Math.floor(m/60);if(h<48)return `${h} ${t.h} ${t.ago}`;return `${Math.floor(h/24)} ${t.d} ${t.ago}`};
 const advCell=r=>`<td>${r.adv}/${r.adv_total}${r.lol>0?` <span class="lol">+ lol ${r.lol}/${r.lol_total}</span>`:''}</td>`;
 const nickCell=r=>`<td class="nick">${esc(r.nick)}${r.players>1?` <span class="grp">(${T[L].grp} ${r.players})</span>`:''}<small>${esc(r.version||'')}</small></td>`;
+// он приходит с полуночи до трёх. ?witness - показать в любое время
+const witnessHour=()=>new Date().getHours()<3||/[?&]witness/.test(location.search);
 function render(){
   const out=document.getElementById('out'),note=document.getElementById('note'),t=T[L];
   if(!DATA){out.innerHTML='';note.textContent='';return}
   const rows=DATA[TAB]||[],now=DATA.now||Date.now();
+  const w=witnessHour()&&TAB!=='recent',o=w?1:0;
   note.textContent=t['note_'+TAB];
-  if(!rows.length){out.innerHTML=`<p class="empty">${t['empty_'+TAB]}</p>`;return}
+  if(!rows.length&&!w){out.innerHTML=`<p class="empty">${t['empty_'+TAB]}</p>`;return}
+  const wAdv=`<td>51/51 <span class="lol">+ lol 14/14</span></td>`,wNick=`<td class="nick">${t.wit}<small>-</small></td>`;
   let head,body;
   if(TAB==='alive'){
     head=`<th>#</th><th>${t.nick}</th><th>${t.adv}</th><th>${t.day}</th><th>${t.time}</th><th>${t.seen}</th>`;
-    body=rows.map((r,i)=>`<tr class="p${i+1}"><td class="r">${i+1}</td>${nickCell(r)}${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
+    body=(w?`<tr class="p1 wit"><td class="r">1</td>${wNick}${wAdv}<td>∞</td><td>∞</td><td>${t.witseen}</td></tr>`:'')+
+      rows.map((r,i)=>`<tr class="p${i+1+o}"><td class="r">${i+1+o}</td>${nickCell(r)}${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
   }else{
     head=`<th>#</th><th>${t.nick}</th><th>${t.status}</th><th>${t.adv}</th><th>${t.day}</th><th>${t.time}</th><th>${t.cause}</th><th>${t.ended}</th>`;
-    body=rows.map((r,i)=>`<tr class="${TAB==='done'?'p'+(i+1):''}"><td class="r">${i+1}</td>${nickCell(r)}<td class="st-${esc(r.status)}">${t[r.status]||esc(r.status)}</td>${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td class="cause">${r.status==='dead'?esc(causeText(r.cause)||'-'):'-'}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
+    body=(w?`<tr class="p1 wit"><td class="r">1</td>${wNick}<td>${t.witst}</td>${wAdv}<td>∞</td><td>∞</td><td class="cause">-</td><td>${t.witwhen}</td></tr>`:'')+
+      rows.map((r,i)=>`<tr class="${TAB==='done'?'p'+(i+1+o):''}"><td class="r">${i+1+o}</td>${nickCell(r)}<td class="st-${esc(r.status)}">${t[r.status]||esc(r.status)}</td>${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td class="cause">${r.status==='dead'?esc(causeText(r.cause)||'-'):'-'}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
   }
   out.innerHTML=`<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
@@ -172,7 +198,9 @@ async function load(){
   catch(x){if(!DATA)e.innerHTML=`<p class="err">${T[L].err}</p>`}
   stats();render();
 }
-let ON=null,shownOn=0,rafOn=0;
+
+/* онлайн и смерти */
+let ON=null,shownOn=0,rafOn=0,lastRev=null;
 const onN=document.getElementById('on-n'),odoEl=document.getElementById('odo');
 function tweenOn(to){
   cancelAnimationFrame(rafOn);
@@ -201,13 +229,13 @@ function hero(){
   if(!ON)return;
   const n=ON.online|0,t=T[L];
   tweenOn(n);onN.classList.toggle('zero',n===0);
-  document.getElementById('on-l').textContent=n===0?t.on0:n===1?t.on1:t.onN;
+  document.getElementById('on-l').textContent=n===0?t.on0:n===1?t.on1:t.onN(n);
   document.getElementById('dead-s').textContent=t.deadcap;
   odo(ON.deaths|0);
 }
 const isLive=/github\.io$/.test(location.hostname);
 async function loadOnline(){
-  try{const r=await fetch(API_ON,{cache:'no-store'});if(!r.ok)throw 0;ON=await r.json()}
+  try{const r=await fetch(API_ON,{cache:'no-store'});if(!r.ok)throw 0;ON=await r.json();if(ON.rev&&ON.rev!==lastRev){if(lastRev!==null)load();lastRev=ON.rev}}
   catch(x){
     if(!isLive){
       document.getElementById('demo').hidden=false;
@@ -216,6 +244,7 @@ async function loadOnline(){
   }
   hero();
 }
+
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
 function setLang(l){
   L=l;document.body.classList.toggle('en',l==='en');document.documentElement.lang=l;
@@ -232,6 +261,22 @@ if(!q)q=(navigator.language||'ru').toLowerCase().startsWith('ru')?'ru':'en';
 setLang(q);load();loadOnline();
 setInterval(load,60000);
 setInterval(loadOnline,isLive?10000:4000);
+
+/* ↑↑↓↓←→←→BA: emocleW */
+(()=>{const KC=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'],ALT={'и':'b','ф':'a'};
+let p=0,on=false,orig=new Map(),mo;
+const skip=n=>{const e=n.parentElement;return !e||/^(SCRIPT|STYLE|TEXTAREA)$/.test(e.tagName)||e.closest('#egg')};
+const rev=n=>{if(orig.has(n)||skip(n)||!n.data.trim())return;orig.set(n,n.data);n.data=[...n.data].reverse().join('')};
+const walk=r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())rev(n)};
+function flip(){on=!on;
+  if(on){document.body.style.direction='rtl';walk(document.body);
+    mo=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===3?rev(n):n.nodeType===1&&walk(n))));
+    mo.observe(document.body,{childList:true,subtree:true})}
+  else{mo.disconnect();document.body.style.direction='';orig.forEach((v,n)=>{n.data=v});orig.clear()}}
+document.addEventListener('keydown',e=>{const eg=document.getElementById('egg');if(eg&&eg.classList.contains('on'))return;
+  let k=e.key.toLowerCase();k=ALT[k]||k;
+  if(k===KC[p]){p++;if(p===KC.length){p=0;flip()}}else if(!(k==='arrowup'&&p===2))p=k===KC[0]?1:0});
+})();
 </script>
 </body>
 </html>
