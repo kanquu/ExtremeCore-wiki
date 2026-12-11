@@ -105,6 +105,14 @@ tr.sel td.r{color:var(--red);box-shadow:inset 2px 0 0 var(--red)}
 td.r{padding-left:6px}
 
 /* ===== страница игрока ===== */
+// новейшая версия берётся с Modrinth: всё, что ниже неё, = «старая версия»
+let LATEST=null;
+const vnum=v=>(String(v||'').match(/\d+/g)||[]).map(Number);
+const isOld=v=>{if(!LATEST||!v)return false;const a=vnum(v),b=vnum(LATEST);
+  for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x<y}return false};
+fetch('https://api.modrinth.com/v2/project/extremecore/version').then(r=>r.ok?r.json():[]).then(vs=>{
+  const v=(vs.find(x=>x.version_type==='release')||vs[0]||{}).version_number;if(!v)return;LATEST=v;
+  if(SEL){const c=PC.get(SEL);if(c)drawPlayer(SEL,c.d)}}).catch(()=>{});
 :root{--pw:430px;--ease:cubic-bezier(.2,.8,.2,1)}
 .stage{transition:padding-left .5s var(--ease)}
 body.pp .stage{padding-left:var(--pw)}
@@ -345,7 +353,7 @@ function drawPlayer(n,P){
   if(P.m111||wit)chips.push('<span class="chip red">111%</span>');
   if(cur.players>1)chips.push(`<span class="chip">${t.grp} ${cur.players}</span>`);
   if(cur.version)chips.push(`<span class="chip">${esc(cur.version)}</span>`);
-  if(/^1\.0/.test(cur.version||''))chips.push(`<span class="chip">${p.old}</span>`);
+  if(isOld(cur.version))chips.push(`<span class="chip">${p.old}</span>`);
   const cells=(k,on,cls)=>`<div class="cells ${cls||''}">${Array.from({length:k},(_,i)=>`<i class="${i<on?'on':''}" style="animation-delay:${i*12}ms"></i>`).join('')}</div>`;
   const bs=best.status;
   const res=wit&&(bs==='ascended')?p.rAsc:bs==='displaced'?p.rDisp:bs==='erased'?p.rEr:bs==='finished_no'?p.r101(best.lol):bs==='finished_yes'?p.r100:bs==='alive'?p.rAlive:p.rDead(best.day);
