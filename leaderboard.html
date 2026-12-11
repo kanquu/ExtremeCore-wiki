@@ -88,6 +88,72 @@ tr.wit td,tr.wit td.nick,tr.wit .lol{color:var(--red)}tr.wit td.nick small{color
 .err{color:var(--fg);margin:10px 0}
 .err::before{content:"! ";color:var(--red);font-weight:700}
 footer{color:var(--dim);margin-top:30px}
+.st-ascended,.st-erased{color:var(--red)}.st-displaced{color:var(--hi)}
+.ihm{color:var(--red)}tr.wit .ihm{color:var(--red)}
+.cells.ihmc{grid-template-columns:repeat(8,1fr);margin-top:8px}
+.cells.ihmc i{border-color:#2e2140}
+.cells.ihmc i.on{background:transparent;border:2px solid #8a4bd6}
+.m111{color:var(--red);font-size:12px;border:1px solid var(--red);padding:0 4px;margin-left:6px;vertical-align:1px}
+button.nk{font:inherit;color:var(--hi);background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .2s,color .2s}
+button.nk:hover{text-decoration-color:var(--red)}
+tr.wit button.nk{color:var(--red)}
+tr.wit.real{cursor:auto}
+tbody tr td{transition:background .2s}
+tbody tr:hover td{background:#121212}
+tr.sel td{background:#171515!important}
+tr.sel td.r{color:var(--red);box-shadow:inset 2px 0 0 var(--red)}
+td.r{padding-left:6px}
+
+/* ===== страница игрока ===== */
+:root{--pw:430px;--ease:cubic-bezier(.2,.8,.2,1)}
+.stage{transition:padding-left .5s var(--ease)}
+body.pp .stage{padding-left:var(--pw)}
+#pp{position:fixed;top:var(--th,51px);left:0;bottom:0;width:var(--pw);background:#090909;border-right:1px solid var(--line);overflow-y:auto;padding:26px 30px 90px;transform:translateX(-101%);transition:transform .5s var(--ease);z-index:4;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+body.pp #pp{transform:none}
+#pp .x{position:sticky;top:0;float:right;font:inherit;font-size:13px;background:#090909;border:1px solid var(--dim);color:var(--mute);padding:2px 9px;cursor:pointer}
+#pp .x:hover{border-color:var(--red);color:var(--red)}
+#pp .in{animation:ppIn .35s ease}
+@keyframes ppIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.pp-k{color:var(--dim)}
+.pp-n{font-size:30px;font-weight:700;color:var(--hi);line-height:1.1;margin:6px 0 12px;word-break:break-all;letter-spacing:-.02em}
+.wit-p .pp-n{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--dim);padding:0 7px;font-size:12.5px;color:var(--mute)}
+.chip.red{border-color:var(--red);color:var(--red)}
+.chip.hi{border-color:var(--fg);color:var(--hi)}
+.quote{font-style:italic;color:var(--mute);margin:18px 0 0;padding-left:12px;border-left:2px solid var(--line)}
+.wit-p .quote{border-left-color:var(--red);color:var(--fg)}
+.blk{margin:28px 0 0}
+.blk h3{font-size:12.5px;font-weight:400;color:var(--dim);margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px;display:flex;justify-content:space-between}
+.kv{display:grid;grid-template-columns:1fr auto;gap:1px 12px}
+.kv>span:nth-child(odd){color:var(--mute)}
+.kv>span:nth-child(even){color:var(--hi);text-align:right}
+.big{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.big b{font-size:42px;line-height:1;letter-spacing:-.03em}
+.big span{color:var(--mute)}
+.cells{display:grid;grid-template-columns:repeat(17,1fr);gap:3px;margin:0 0 6px}
+.cells.lolc{grid-template-columns:repeat(14,1fr);margin-top:8px}
+.cells i{aspect-ratio:1;border:1px solid var(--line);transform:scale(.4);opacity:0;animation:cell .4s var(--ease) forwards}
+.cells i.on{background:var(--fg);border-color:var(--fg)}
+.cells.lolc i.on{background:var(--red);border-color:var(--red)}
+@keyframes cell{to{transform:none;opacity:1}}
+.pcap{color:var(--dim);font-size:12.5px;display:flex;justify-content:space-between}
+.bars .row{display:grid;grid-template-columns:120px 1fr 26px;gap:10px;align-items:center}
+.bars .b{height:5px;background:var(--line)}
+.bars .b i{display:block;height:100%;background:var(--red);width:0;transition:width .8s var(--ease)}
+.bars .n{text-align:right;color:var(--hi)}
+.runs .rw{display:grid;grid-template-columns:70px 1fr auto;gap:0 12px;padding:7px 0;border-bottom:1px dotted #333}
+.runs .rw:last-child{border:0}
+.runs .d{color:var(--dim)}
+.runs .s{color:var(--mute)}
+.runs .s small{display:block;color:var(--dim)}
+.runs .a{text-align:right;color:var(--hi)}
+.runs .rw.best .d{color:var(--red)}
+.empty-p{color:var(--dim);font-style:italic}
+.erased-p .fade{opacity:.35;text-decoration:line-through;text-decoration-color:var(--red)}
+.erased-p .pp-n{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+@media(max-width:900px){body.pp .stage{padding-left:0}#pp{width:100%;top:0;z-index:10;padding:22px 18px 80px}}
+@media(prefers-reduced-motion:reduce){.stage,#pp,.bars .b i{transition:none}.cells i{animation:none;transform:none;opacity:1}}
 @media(max-width:700px){.top{gap:14px;padding:10px 16px}.ver{display:none}main{padding:26px 16px 100px}}
 @media print{.top,.tabs{display:none}.strip{transition:none}}
 </style>
@@ -102,10 +168,12 @@ footer{color:var(--dim);margin-top:30px}
   <a class="dlt" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><span class="ru">скачать</span><span class="en">download</span></a>
 </div>
 
+<aside id="pp" aria-hidden="true"></aside>
+<div class="stage">
 <main>
   <h1 class="ru">Кто ещё держится</h1><h1 class="en">Who's still standing</h1>
-  <p class="lead ru">Забеги всех, кто играет с модом. Читерские миры сюда не попадают. Не хотите в таблицу, выключите её в настройках мода.</p>
-  <p class="lead en">Runs from everyone playing the mod. Cheated worlds never make it here. Don't want to be listed? Turn it off in the mod settings.</p>
+  <p class="lead ru">Забеги всех, кто играет с модом. Читерские миры сюда не попадают. Нажми на ник, чтобы открыть страницу игрока. Не хотите в таблицу, выключите её в настройках мода.</p>
+  <p class="lead en">Runs from everyone playing the mod. Cheated worlds never make it here. Click a name to open the player's page. Don't want to be listed? Turn it off in the mod settings.</p>
 
   <div class="hero">
     <div class="on-n zero" id="on-n">0</div>
@@ -128,6 +196,7 @@ footer{color:var(--dim);margin-top:30px}
 
   <footer><span id="upd"></span> / ExtremeCore / <span class="ru">автор</span><span class="en">by</span> kanquu / <a href="index.html"><span class="ru">документация</span><span class="en">docs</span></a></footer>
 </main>
+</div>
 
 <script>
 const BASE='https://extremecore-lb.kanquu.workers.dev';
@@ -135,7 +204,13 @@ const API=BASE+'/api/leaderboard',API_ON=BASE+'/api/online';
 let DATA=null,TAB='alive',L='ru';
 const T={
  ru:{nick:'Игрок',adv:'Достижения',day:'День',time:'Время в мире',status:'Статус',cause:'От чего',seen:'Был в игре',ended:'Когда',
-  alive:'жив',dead:'погиб',finished_yes:'стал смертным',finished_no:'пошёл на 101%',
+  alive:'жив',dead:'погиб',finished_yes:'стал смертным',finished_no:'пошёл на 101%',ascended:'стал Свидетелем',displaced:'снова смертен',erased:'стёрт',
+  p:{player:'игрок',wit:'свидетель',close:'закрыть ✕',best:'лучший забег',total:'всего',runs:'забегов',deaths:'смертей',played:'времени в игре',first:'первый забег',last:'последний раз в игре',
+   killed:'что убивало',runsL:'забеги',never:'Ещё ни разу не умирал. Пока.',old:'старая версия',loading:'Свидетель вспоминает…',nf:'Свидетель такого не помнит.',
+   res:'итог',daysL:'дней прожито',timeL:'время в мире',day:'день',
+   rAsc:'прошёл 111%',rDisp:'прошёл 111%, вытеснен',rEr:'не успел в 111%, мир удалён',r101:l=>'101%, lol '+l+'/14',r100:'100%',rAlive:'идёт сейчас',rDead:d=>'погиб на дне '+d,
+   q:{asc:'Теперь смотрит он.',disp:'Он смотрел. Теперь смотрят на него.',er:'Его здесь не было.',no:'Сказал «нет». Пошёл дальше. Я жду.',yes:'Сказал «да». Теперь он смертный. Как все.',
+    fast:'Не успел понять, куда попал.',many:n=>`Умирал ${n} раз. Каждый раз возвращался. Мне это нравится.`,close:n=>`Был в ${n} шагах. Я помню.`,alive:'Ещё держится.',dead:'Ещё вернётся.'}},
   empty_alive:'Сейчас никто не держится.',empty_done:'Пока никто не закончил. Ни так, ни иначе.',empty_recent:'Пока никто не умер. Это ненадолго.',
   note_alive:'Забег пропадает, если в мир не заходили 7 дней, и возвращается при следующем заходе.',
   note_done:'Сначала дошедшие до концовки, потом по достижениям и дням.',note_recent:'20 последних смертей.',
@@ -145,7 +220,13 @@ const T={
   wit:'Свидетель',witseen:'сейчас',witst:'смотрит',witwhen:'всегда',
   sum:(a,d,f,r)=>`Живы <b>${a}</b>. Смертей <b>${d}</b>. Дошли до концовки <b>${f}</b>. Забегов всего <b>${r}</b>.`},
  en:{nick:'Player',adv:'Advancements',day:'Day',time:'Time in world',status:'Status',cause:'Killed by',seen:'Last played',ended:'When',
-  alive:'alive',dead:'dead',finished_yes:'became mortal',finished_no:'went for 101%',
+  alive:'alive',dead:'dead',finished_yes:'became mortal',finished_no:'went for 101%',ascended:'became the Witness',displaced:'mortal again',erased:'erased',
+  p:{player:'player',wit:'witness',close:'close ✕',best:'best run',total:'overall',runs:'runs',deaths:'deaths',played:'time played',first:'first run',last:'last played',
+   killed:'what killed them',runsL:'runs',never:'Never died. Yet.',old:'old version',loading:'The Witness is remembering…',nf:'The Witness does not remember them.',
+   res:'result',daysL:'days survived',timeL:'time in world',day:'day',
+   rAsc:'beat 111%',rDisp:'beat 111%, displaced',rEr:'ran out of time in 111%, world deleted',r101:l=>'101%, lol '+l+'/14',r100:'100%',rAlive:'in progress',rDead:d=>'died on day '+d,
+   q:{asc:'Now he watches.',disp:'He watched. Now he is watched.',er:'He was never here.',no:'Said "no". Kept going. I am waiting.',yes:'Said "yes". Mortal now. Like everyone.',
+    fast:'Never understood where he was.',many:n=>`Died ${n} times. Came back every time. I like that.`,close:n=>`Was ${n} steps away. I remember.`,alive:'Still holding on.',dead:'He will be back.'}},
   empty_alive:'Nobody is holding on right now.',empty_done:'Nobody has finished yet. One way or the other.',empty_recent:'Nobody has died yet. Give it time.',
   note_alive:'A run disappears after 7 days without playing and comes back on the next session.',
   note_done:'Runs that reached the ending first, then by advancements and days.',note_recent:'The last 20 deaths.',
@@ -164,29 +245,33 @@ const fixCause=(c,nick)=>{c=String(c??'');const n=String(nick??'');if(!n)return 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtTime=ms=>{const t=T[L];const mins=Math.floor((ms||0)/60000);const h=Math.floor(mins/60),m=mins%60;return h?`${h} ${t.h} ${m} ${t.m}`:`${m} ${t.m}`};
 const ago=(ts,now)=>{const t=T[L];const s=Math.max(0,Math.floor((now-ts)/1000));if(s<90)return t.now;const m=Math.floor(s/60);if(m<60)return `${m} ${t.m} ${t.ago}`;const h=Math.floor(m/60);if(h<48)return `${h} ${t.h} ${t.ago}`;return `${Math.floor(h/24)} ${t.d} ${t.ago}`};
-const advCell=r=>`<td>${r.adv}/${r.adv_total}${r.lol>0?` <span class="lol">+ lol ${r.lol}/${r.lol_total}</span>`:''}</td>`;
-const nickCell=r=>`<td class="nick">${esc(r.nick)}${r.players>1?` <span class="grp">(${T[L].grp} ${r.players})</span>`:''}<small>${esc(r.version||'')}</small></td>`;
+const advCell=r=>`<td>${r.adv}/${r.adv_total}${r.lol>0?` <span class="lol">+ lol ${r.lol}/${r.lol_total}</span>`:''}${r.ihm_total>0?` <span class="ihm">+ IHY ${r.ihm}/${r.ihm_total}</span>`:''}</td>`;
+const nickCell=r=>`<td class="nick"><button class="nk" data-n="${esc(r.nick)}">${esc(r.nick)}</button>${r.m111?'<span class="m111">111%</span>':''}${r.players>1?` <span class="grp">(${T[L].grp} ${r.players})</span>`:''}<small>${esc(r.version||'')}</small></td>`;
 // он приходит с полуночи до трёх. ?witness - показать в любое время
-const witnessHour=()=>new Date().getHours()<3||/[?&]witness/.test(location.search);
+const witnessHour=()=>new Date().getHours()<3||/[?&]witness/.test(location.search)||(!isLive&&!!DEMO);
 function render(){
   const out=document.getElementById('out'),note=document.getElementById('note'),t=T[L];
   if(!DATA){out.innerHTML='';note.textContent='';return}
   const rows=DATA[TAB]||[],now=DATA.now||Date.now();
-  const w=witnessHour()&&TAB!=='recent',o=w?1:0;
+  const w=witnessHour()&&TAB!=='recent',o=w?1:0,W=DATA.witness;
   note.textContent=t['note_'+TAB];
   if(!rows.length&&!w){out.innerHTML=`<p class="empty">${t['empty_'+TAB]}</p>`;return}
-  const wAdv=`<td>51/51 <span class="lol">+ lol 14/14</span></td>`,wNick=`<td class="nick">${t.wit}<small>-</small></td>`;
+  const wAdv=`<td>51/51 <span class="lol">+ lol 14/14</span> <span class="ihm">+ IHY 8/8</span></td>`;
+  // если кто-то прошёл 111%, у Свидетеля появляется имя
+  const wNick=W?`<td class="nick"><button class="nk" data-n="${esc(W.nick)}">${esc(W.nick)}</button><span class="m111">111%</span><small>${esc(W.version||'')}</small></td>`:`<td class="nick">${t.wit}<small>-</small></td>`;
+  const wTr=`<tr class="p1 wit${W?' real':''}"${W?` data-n="${esc(W.nick)}"`:''}>`;
   let head,body;
   if(TAB==='alive'){
     head=`<th>#</th><th>${t.nick}</th><th>${t.adv}</th><th>${t.day}</th><th>${t.time}</th><th>${t.seen}</th>`;
-    body=(w?`<tr class="p1 wit"><td class="r">1</td>${wNick}${wAdv}<td>∞</td><td>∞</td><td>${t.witseen}</td></tr>`:'')+
-      rows.map((r,i)=>`<tr class="p${i+1+o}"><td class="r">${i+1+o}</td>${nickCell(r)}${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
+    body=(w?`${wTr}<td class="r">1</td>${wNick}${wAdv}<td>∞</td><td>∞</td><td>${t.witseen}</td></tr>`:'')+
+      rows.map((r,i)=>`<tr class="p${i+1+o}" data-n="${esc(r.nick)}"><td class="r">${i+1+o}</td>${nickCell(r)}${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
   }else{
     head=`<th>#</th><th>${t.nick}</th><th>${t.status}</th><th>${t.adv}</th><th>${t.day}</th><th>${t.time}</th><th>${t.cause}</th><th>${t.ended}</th>`;
-    body=(w?`<tr class="p1 wit"><td class="r">1</td>${wNick}<td>${t.witst}</td>${wAdv}<td>∞</td><td>∞</td><td class="cause">-</td><td>${t.witwhen}</td></tr>`:'')+
-      rows.map((r,i)=>`<tr class="${TAB==='done'?'p'+(i+1+o):''}"><td class="r">${i+1+o}</td>${nickCell(r)}<td class="st-${esc(r.status)}">${t[r.status]||esc(r.status)}</td>${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td class="cause">${r.status==='dead'?esc(causeText(fixCause(r.cause,r.nick))||'-'):'-'}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
+    body=(w?`${wTr}<td class="r">1</td>${wNick}<td>${t.witst}</td>${wAdv}<td>∞</td><td>∞</td><td class="cause">-</td><td>${t.witwhen}</td></tr>`:'')+
+      rows.map((r,i)=>`<tr class="${TAB==='done'?'p'+(i+1+o):''}" data-n="${esc(r.nick)}"><td class="r">${i+1+o}</td>${nickCell(r)}<td class="st-${esc(r.status)}">${t[r.status]||esc(r.status)}</td>${advCell(r)}<td>${r.day}</td><td>${fmtTime(r.playtime)}</td><td class="cause">${r.status==='dead'?esc(causeText(fixCause(r.cause,r.nick))||'-'):'-'}</td><td>${ago(r.updated,now)}</td></tr>`).join('');
   }
   out.innerHTML=`<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  markSel();
 }
 function stats(){
   if(!DATA)return;
@@ -199,9 +284,117 @@ function stats(){
 async function load(){
   const e=document.getElementById('err');
   try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;DATA=await r.json();e.innerHTML=''}
-  catch(x){if(!DATA)e.innerHTML=`<p class="err">${T[L].err}</p>`}
+  catch(x){if(!isLive&&!DATA){DATA=demoBoard();document.getElementById('demo').hidden=false}else if(!DATA)e.innerHTML=`<p class="err">${T[L].err}</p>`}
   stats();render();
+  // открытая страница игрока тоже обновляется
+  if(SEL){const n=SEL;PC.delete(n);getPlayer(n).then(P=>{if(SEL===n&&P)drawPlayer(n,P)})}
+  else if(!load.did){load.did=1;const h=decodeURIComponent((location.hash.match(/^#p=(.+)/)||[])[1]||'');if(h)openP(h)}
 }
+const API_P=BASE+'/api/player?nick=';
+let SEL=null,PC=new Map();
+const RANK={ascended:4,displaced:4,erased:3,finished_no:2,finished_yes:1};
+const pscore=r=>(RANK[r.status]||0)*1e9+(r.ihm||0)*1e7+(r.adv+(r.lol||0))*1e5+r.day;
+const markSel=()=>document.querySelectorAll('#out tbody tr').forEach(tr=>tr.classList.toggle('sel',!!SEL&&tr.dataset.n===SEL));
+async function getPlayer(n){
+  const c=PC.get(n);if(c&&Date.now()-c.at<30000)return c.d;
+  let d=null;
+  try{const r=await fetch(API_P+encodeURIComponent(n),{cache:'no-store'});if(r.status===404)d={nf:1};else if(r.ok)d=await r.json();else throw 0}
+  catch(x){if(!isLive)d=demoPlayer(n)}
+  if(d)PC.set(n,{d,at:Date.now()});return d;
+}
+function pquote(P,cur,best,deaths){
+  const q=T[L].p.q,s=cur.status;
+  if(P.witness)return q.asc;if(P.m111)return q.disp;if(s==='erased')return q.er;
+  if(s==='finished_no')return q.no;if(s==='finished_yes')return q.yes;
+  if(P.runs.length===1&&deaths===1&&best.playtime<60000)return q.fast;
+  if(deaths>=10)return q.many(deaths);
+  if(best.adv>=35&&!RANK[best.status])return q.close(best.adv_total-best.adv);
+  return s==='alive'?q.alive:q.dead;
+}
+function drawPlayer(n,P){
+  const pp=document.getElementById('pp'),t=T[L],p=t.p;
+  const x=`<button class="x" title="Esc">${p.close}</button>`;
+  if(!P||P.nf||!P.runs||!P.runs.length){pp.className='';pp.innerHTML=x+`<div class="in"><div class="pp-k">${p.player}</div><div class="pp-n">${esc(n)}</div><p class="empty-p">${P?p.nf:p.loading}</p></div>`;pp.querySelector('.x').onclick=closeP;return}
+  const now=P.now||Date.now(),runs=[...P.runs].sort((a,b)=>b.updated-a.updated),cur=runs[0];
+  const best=[...runs].sort((a,b)=>pscore(b)-pscore(a))[0],dead=runs.filter(r=>r.status==='dead');
+  const IH=runs.filter(r=>r.ihm_total>0).sort((a,b)=>(b.ihm||0)-(a.ihm||0))[0];
+  const pt=runs.reduce((s,r)=>s+(r.playtime||0),0),first=runs.reduce((a,r)=>r.started<a.started?r:a,runs[0]);
+  const causes={};dead.forEach(r=>{const c=causeText(fixCause(r.cause,r.nick))||'-';causes[c]=(causes[c]||0)+1});
+  const top=Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,4),max=top[0]?top[0][1]:1;
+  const wit=!!P.witness,er=cur.status==='erased',stK=wit?'ascended':cur.status;
+  const chips=[`<span class="chip ${['dead','erased','ascended'].includes(stK)?'red':stK==='alive'?'':'hi'}">${t[stK]||esc(stK)}</span>`];
+  if(P.m111||wit)chips.push('<span class="chip red">111%</span>');
+  if(cur.players>1)chips.push(`<span class="chip">${t.grp} ${cur.players}</span>`);
+  if(cur.version)chips.push(`<span class="chip">${esc(cur.version)}</span>`);
+  if(/^1\.0/.test(cur.version||''))chips.push(`<span class="chip">${p.old}</span>`);
+  const cells=(k,on,cls)=>`<div class="cells ${cls||''}">${Array.from({length:k},(_,i)=>`<i class="${i<on?'on':''}" style="animation-delay:${i*12}ms"></i>`).join('')}</div>`;
+  const bs=best.status;
+  const res=wit&&(bs==='ascended')?p.rAsc:bs==='displaced'?p.rDisp:bs==='erased'?p.rEr:bs==='finished_no'?p.r101(best.lol):bs==='finished_yes'?p.r100:bs==='alive'?p.rAlive:p.rDead(best.day);
+  const inf=wit&&bs==='ascended';
+  const showLol=best.lol>0||['finished_no','ascended','displaced','erased'].includes(bs);
+  pp.className=(wit?'wit-p ':'')+(er?'erased-p':'');
+  pp.innerHTML=x+`<div class="in">
+    <div class="pp-k">${wit?p.wit:p.player}</div>
+    <div class="pp-n">${esc(P.nick||n)}</div>
+    <div class="chips">${chips.join('')}</div>
+    <p class="quote">${esc(pquote(P,cur,best,dead.length))}</p>
+    <div class="blk fade"><h3><span>${p.best}</span><span>${ago(best.updated,now)}</span></h3>
+      <div class="big"><b>${best.adv}</b><span>/ ${best.adv_total} emocleW</span></div>
+      ${cells(best.adv_total||51,best.adv)}
+      ${showLol?cells(best.lol_total||14,best.lol||0,'lolc')+`<div class="pcap"><span>lol</span><span>${best.lol||0}/${best.lol_total||14}</span></div>`:''}
+      ${IH?cells(IH.ihm_total,IH.ihm||0,'ihmc')+`<div class="pcap"><span>IHY</span><span>${IH.ihm||0}/${IH.ihm_total}</span></div>`:''}
+      <div class="kv" style="margin-top:12px"><span>${p.res}</span><span>${res}</span><span>${p.daysL}</span><span>${inf?'∞':best.day}</span><span>${p.timeL}</span><span>${inf?'∞':fmtTime(best.playtime)}</span></div>
+    </div>
+    <div class="blk"><h3><span>${p.total}</span></h3>
+      <div class="kv"><span>${p.runs}</span><span>${runs.length}</span><span>${p.deaths}</span><span>${dead.length}</span><span>${p.played}</span><span>${fmtTime(pt)}</span><span>${p.first}</span><span>${ago(first.started||first.updated,now)}</span><span>${p.last}</span><span>${ago(cur.updated,now)}</span></div>
+    </div>
+    <div class="blk bars"><h3><span>${p.killed}</span></h3>
+      ${top.length?top.map(([c,k])=>`<div class="row"><span>${esc(c)}</span><span class="b"><i data-w="${k/max*100}"></i></span><span class="n">${k}</span></div>`).join(''):`<p class="empty-p">${p.never}</p>`}
+    </div>
+    <div class="blk runs"><h3><span>${p.runsL}</span><span>${runs.length}</span></h3>
+      ${runs.map(r=>`<div class="rw${r===best&&runs.length>1?' best':''}"><span class="d">${ago(r.updated,now).replace(' '+t.ago,'')}</span><span class="s">${t[r.status]||esc(r.status)}${r.status==='dead'?' · '+esc(causeText(fixCause(r.cause,r.nick))||'-'):''}<small>${p.day} ${r.day} · ${fmtTime(r.playtime)} · ${esc(r.version||'')}</small></span><span class="a">${r.adv}/${r.adv_total}${r.lol?'<br><span class="lol">lol '+r.lol+'</span>':''}${r.ihm_total>0?'<br><span class="ihm">IHY '+(r.ihm||0)+'</span>':''}</span></div>`).join('')}
+    </div></div>`;
+  pp.querySelector('.x').onclick=closeP;
+  requestAnimationFrame(()=>pp.querySelectorAll('.bars i').forEach(i=>i.style.width=i.dataset.w+'%'));
+}
+async function openP(n){
+  SEL=n;markSel();
+  const pp=document.getElementById('pp');
+  document.documentElement.style.setProperty('--th',document.querySelector('.top').offsetHeight+'px');
+  drawPlayer(n,null);pp.scrollTop=0;pp.setAttribute('aria-hidden','false');document.body.classList.add('pp');
+  history.replaceState(null,'','#p='+encodeURIComponent(n));
+  const P=await getPlayer(n);if(SEL===n)drawPlayer(n,P||{nf:1});
+}
+function closeP(){if(!SEL)return;SEL=null;document.body.classList.remove('pp');document.getElementById('pp').setAttribute('aria-hidden','true');history.replaceState(null,'',location.pathname+location.search);markSel()}
+document.getElementById('out').addEventListener('click',e=>{const b=e.target.closest('button.nk');if(!b)return;b.dataset.n===SEL?closeP():openP(b.dataset.n)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
+
+/* демо для превью (на настоящем сайте не используется) */
+function demoRuns(){
+  const H=3600e3,N=Date.now(),R=(status,adv,lol,day,ptH,tH,cause,version,players,ihm)=>({status,adv,adv_total:51,lol,lol_total:14,ihm:ihm??0,ihm_total:ihm==null?0:8,day,playtime:ptH*H,updated:N-tH*H,started:N-tH*H-ptH*H*2,cause:cause||null,version:version||'1.1r2',players:players||1});
+  const DM=['Fall','Fall','Creeper','Fall','Zombie','Lava','Fall','Skeleton','Creeper','Fall','Starvation','Fall'];
+  return{Vesper:[R('ascended',51,14,212,131,30,null,'1.1r2',1,8),R('dead',30,0,64,40,260,'Creeper','1.0r5-6')],
+    lumen:[R('ascended',51,14,188,118,120,null,'1.1r2',1,8),R('dead',17,0,30,14,250,'Warden','1.0r5-6')],
+    kotleta228:[R('alive',51,14,9,6,.1,null,'1.1r2',1,3),R('finished_no',51,14,140,90,40),R('dead',8,0,11,5,200,'Lava','1.0r5-6'),R('dead',2,0,1,.5,230,'Fall','1.0r5-6')],
+    mirra:[R('finished_yes',51,0,97,61,50),R('dead',12,0,20,9,180,'Skeleton','1.0r5-6')],
+    void_kid:[R('erased',51,14,170,105,20,null,'1.1r2',1,5),R('dead',22,0,40,20,210,'Phantom','1.0r5-6')],
+    hollow:[R('finished_no',51,9,120,80,6)],
+    snowfall:[R('alive',23,0,41,19,.07),R('dead',6,0,8,4,90,'Drowning')],
+    bratva:[R('alive',14,0,22,11,.3,null,'1.1r2',3)],
+    dimon_pro:[R('alive',2,0,1,.6,.15),...DM.map((c,i)=>R('dead',(i*7)%10,0,i%4,.3+i*.4,2+i*14,c,i>6?'1.0r5-6':'1.1r2'))],
+    frostbyte:[R('alive',3,0,2,1,1.2),R('dead',41,0,120,77,26,'Warden')],
+    nub_1:[R('dead',0,0,0,40/3600,.5,'Zombie')]};
+}
+let DEMO=null;
+function demoPlayer(n){DEMO=DEMO||demoRuns();const k=Object.keys(DEMO).find(x=>x.toLowerCase()===n.toLowerCase());if(!k)return{nf:1};
+  const witness=k==='Vesper',runs=DEMO[k].map(r=>({...r,nick:k,status:!witness&&r.status==='ascended'?'displaced':r.status}));
+  return{nick:k,witness,m111:DEMO[k].some(r=>r.status==='ascended'),runs,now:Date.now()}}
+function demoBoard(){DEMO=DEMO||demoRuns();const all=[];
+  for(const k in DEMO){if(k==='Vesper')continue;const m111=DEMO[k].some(r=>r.status==='ascended');DEMO[k].forEach(r=>all.push({...r,nick:k,m111,status:r.status==='ascended'?'displaced':r.status}))}
+  const sc=r=>(RANK[r.status]||0)*1e9+(r.lol||0)*1e7+r.adv*1e4+r.day;
+  const alive=all.filter(r=>r.status==='alive').sort((a,b)=>b.adv-a.adv),done=all.filter(r=>r.status!=='alive').sort((a,b)=>sc(b)-sc(a)).slice(0,100);
+  const recent=all.filter(r=>r.status==='dead').sort((a,b)=>b.updated-a.updated).slice(0,20);
+  return{alive,done,recent,witness:{...DEMO.Vesper[0],nick:'Vesper'},stats:{runs:all.length+2,deaths:all.filter(r=>r.status==='dead').length+1,finished:done.length-recent.length+1},now:Date.now()}}
 
 /* онлайн и смерти */
 let ON=null,shownOn=0,rafOn=0,lastRev=null;
@@ -257,6 +450,7 @@ function setLang(l){
   try{localStorage.setItem('ec-lang',l)}catch(e){}
   const e=document.getElementById('err');if(e.innerHTML)e.innerHTML=`<p class="err">${T[L].err}</p>`;
   stats();render();hero();
+  if(SEL){const n=SEL,c=PC.get(n);drawPlayer(n,c?c.d:null)}
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 let q=new URLSearchParams(location.search).get('lang');
