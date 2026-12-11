@@ -237,11 +237,30 @@ const T={
   sum:(a,d,f,r)=>`Alive <b>${a}</b>. Deaths <b>${d}</b>. Reached the ending <b>${f}</b>. Runs in total <b>${r}</b>.`}
 };
 const CAUSE_RU={'Zombie':'Зомби','Husk':'Кадавр','Drowned':'Утопленник','Skeleton':'Скелет','Stray':'Зимогор','Creeper':'Крипер','Spider':'Паук','Cave spider':'Пещерный паук','Enderman':'Эндермен','Warden':'Хранитель','Witch':'Ведьма','Phantom':'Фантом','Dolphin':'Дельфин','Blaze':'Ифрит','Ghast':'Гаст','Piglin':'Пиглин','Piglin brute':'Пиглин-громила','Zombified piglin':'Зомби-пиглин','Hoglin':'Хоглин','Zoglin':'Зоглин','Wither skeleton':'Скелет-иссушитель','Wither':'Иссушитель','Ender dragon':'Эндер-дракон','Slime':'Слизень','Magma cube':'Магмовый куб','Silverfish':'Чешуйница','Endermite':'Эндермит','Guardian':'Страж','Elder guardian':'Древний страж','Pillager':'Разбойник','Vindicator':'Поборник','Evoker':'Заклинатель','Vex':'Вредина','Ravager':'Разоритель','Shulker':'Шалкер','Bee':'Пчела','Wolf':'Волк','Iron golem':'Железный голем','Polar bear':'Белый медведь','Llama':'Лама','Goat':'Коза','Pufferfish':'Иглобрюх','Player':'Игрок','Fall':'Падение','Lava':'Лава','Fire':'Огонь','Drowning':'Утонул','Starvation':'Голод','Bed explosion':'Взрыв кровати','Explosion':'Взрыв','Freezing':'Замёрз','Lightning':'Молния','Cactus':'Кактус','Berry bush':'Ягодный куст','The void':'Пустота','Suffocation':'Удушье','Wall':'Стена','Poison':'Отравление','Wither effect':'Иссушение','Unknown':'Неизвестно'};
-const causeText=c=>L==='ru'&&CAUSE_RU[c]?CAUSE_RU[c]:c;
+const causeText=c=>{if(L!=='ru'||!c)return c;const k=c[0].toUpperCase()+c.slice(1).toLowerCase();return CAUSE_RU[c]||CAUSE_RU2[c]||CAUSE_RU2[k]||c};
+const CAUSE_RU2={Fall:'Падение',Lava:'Лава',Fire:'Огонь',Drowning:'Утонул',Starvation:'Голод','Bed explosion':'Взрыв кровати',Explosion:'Взрыв',Freezing:'Замёрз',Lightning:'Молния',Cactus:'Кактус','Berry bush':'Ягодный куст','The void':'Пустота',Suffocation:'Удушье',Wall:'Врезался в стену',Poison:'Отравление','Wither effect':'Иссушение',Warden:'Хранитель',Unknown:'Неизвестно',Bee:'Пчела',
+  Zombie:'Зомби',Husk:'Кадавр',Drowned:'Утопленник',Skeleton:'Скелет',Stray:'Зимогор',Creeper:'Крипер',Spider:'Паук','Cave spider':'Пещерный паук',Enderman:'Эндермен',Witch:'Ведьма',Phantom:'Фантом',Dolphin:'Дельфин',Blaze:'Ифрит',Ghast:'Гаст','Piglin brute':'Брут пиглинов',Piglin:'Пиглин','Zombified piglin':'Зомбифицированный пиглин',Wither:'Иссушитель','Ender dragon':'Эндер-дракон',Player:'Игрок',Pillager:'Разбойник',Vindicator:'Поборник',Evoker:'Заклинатель',Ravager:'Разоритель',Slime:'Слизень','Magma cube':'Магмовый куб',Silverfish:'Чешуйница',Guardian:'Страж','Elder guardian':'Древний страж',Hoglin:'Хоглин',Zoglin:'Зоглин',Wolf:'Волк','Iron golem':'Железный голем',Bee:'Пчела',Goat:'Коза',Shulker:'Шалкер',Vex:'Вредина',Endermite:'Эндермит','Wither skeleton':'Скелет-иссушитель',Llama:'Лама','Polar bear':'Белый медведь',Panda:'Панда',Pufferfish:'Иглобрюх',Arrow:'Стрела',Trident:'Трезубец'};
 // мод иногда присылает ник дважды подряд: "NickNick fell..." -> "Nick fell..."
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const fixCause=(c,nick)=>{c=String(c??'');const n=String(nick??'');if(!n)return c;
-  const r=new RegExp('^(?:'+reEsc(n)+'){2,}','i');return c.replace(r,n)};
+const fixCause=(c,nick)=>{c=String(c??'');const n=String(nick??'');if(!n)return shortCause(c);
+  const r=new RegExp('^(?:'+reEsc(n)+'){2,}','i');return shortCause(c.replace(r,n),n)};
+// старые записи хранят полное ванильное сообщение ("snmf fell from a high place") -> короткая подпись
+const DMSG=[[/hit the ground too hard|fell from a high place|fell off|fell while|fell too far|doomed to fall|was impaled on a stalagmite/,'Fall'],
+  [/tried to swim in lava|lava/,'Lava'],[/drowned/,'Drowning'],[/starved/,'Starvation'],[/fell out of the world|left the confines/,'The void'],
+  [/burned to death|went up in flames|walked into fire|burnt to a crisp|walked into danger zone/,'Fire'],[/suffocated|squished|squashed by/,'Suffocation'],
+  [/froze to death|frozen/,'Freezing'],[/struck by lightning/,'Lightning'],[/pricked to death|cactus/,'Cactus'],[/sweet berry/,'Berry bush'],
+  [/kinetic energy/,'Wall'],[/sonically-charged shriek/,'Warden'],[/Intentional Game Design/,'Bed explosion'],[/withered away/,'Wither effect'],
+  [/killed by magic|by even more magic/,'Poison'],[/stung to death/,'Bee'],[/blew up|blown up|exploded/,'Explosion']];
+function shortCause(c,nick){
+  if(!c)return c;let s=c.trim();
+  if(nick&&s.toLowerCase().startsWith(nick.toLowerCase()+' '))s=s.slice(nick.length+1);
+  else if(!/\s/.test(c)||/^[A-Z][a-z]+( [a-z]+)?$/.test(c))return c; // уже короткая подпись
+  const by=s.match(/^was (?:slain|shot|killed|fireballed|pummeled|blown up|squashed|impaled|skewered|stung|obliterated)[^]*? by (.+?)(?: using .+)?$/);
+  if(by&&!/magic|Intentional/.test(s)){const m=by[1].replace(/^(?:a|an|the) /i,'');return m[0].toUpperCase()+m.slice(1)}
+  for(const[re,l]of DMSG)if(re.test(s))return l;
+  if(/^died$/.test(s))return 'Unknown';
+  return s;
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtTime=ms=>{const t=T[L];const mins=Math.floor((ms||0)/60000);const h=Math.floor(mins/60),m=mins%60;return h?`${h} ${t.h} ${m} ${t.m}`:`${m} ${t.m}`};
 const ago=(ts,now)=>{const t=T[L];const s=Math.max(0,Math.floor((now-ts)/1000));if(s<90)return t.now;const m=Math.floor(s/60);if(m<60)return `${m} ${t.m} ${t.ago}`;const h=Math.floor(m/60);if(h<48)return `${h} ${t.h} ${t.ago}`;return `${Math.floor(h/24)} ${t.d} ${t.ago}`};
