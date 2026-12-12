@@ -1902,7 +1902,7 @@ function draw(i){
 }
 function size(){ // заполняем весь экран, картинка 4:3
   const W=innerWidth,H=innerHeight,ar=4/3;let w=W,h=W/ar;if(h<H){h=H;w=H*ar}
-  cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=(W-w)/2+'px';cv.style.top=(H-h)/2+'px';cv.style.inset='auto'}
+  cv.style.inset='auto';cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=(W-w)/2+'px';cv.style.top=(H-h)/2+'px'}
 const en=()=>document.body.classList.contains('en');
 function tick(now){
   if(!run)return;
