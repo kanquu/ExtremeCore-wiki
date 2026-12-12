@@ -1872,30 +1872,32 @@ st.textContent=`body.bap{filter:grayscale(1) contrast(1.35)}
 #bap.on{opacity:1}
 #bapi{position:fixed;left:14px;bottom:14px;z-index:2147483001;pointer-events:none;font:12px/1.4 var(--f);color:#888;background:#000;padding:4px 8px}`;
 document.head.appendChild(st);
-let DATA=null,got=0,total=0,loading=null,run=false,raf=0,cv,x,img,info,inv=null,frame=0,acc=0,last=0,prevTitle='';
+// badapple.bin лежит рядом с index.html (сжат через badapple_convert.html): кадры XOR с прошлым + длины серий
+let DATA=null,got=0,len=0,total=0,loading=null,run=false,raf=0,cv,x,img,info,frame=0,acc=0,last=0,prevTitle='',pos=0,dec=-1,pix=new Uint8Array(FW*FH);
 function load(){
   if(loading)return loading;
   loading=(async()=>{
-    const r=await fetch(SRC);if(!r.ok||!r.body)throw 0;
-    const len=+r.headers.get('content-length')||0;
-    DATA=new Uint8Array(len||31e6);const rd=r.body.getReader();
-    for(;;){const{done,value}=await rd.read();if(done)break;
-      if(got+value.length>DATA.length){const n=new Uint8Array(Math.max(DATA.length*1.5,got+value.length));n.set(DATA.subarray(0,got));DATA=n}
-      DATA.set(value,got);got+=value.length;total=got/FB|0}
-    total=got/FB|0;
+    const r=await fetch('badapple.bin');if(!r.ok||!r.body)throw 0;
+    len=+r.headers.get('content-length')||0;const parts=[],rd=r.body.getReader();
+    for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length}
+    DATA=new Uint8Array(got);let o=0;for(const p of parts){DATA.set(p,o);o+=p.length}
+    if(DATA[0]!==66||DATA[1]!==65||DATA[2]!==49)throw 0;
+    total=DATA[3]|DATA[4]<<8;
   })();
   loading.catch(()=>{loading=null});
   return loading;
 }
-const avail=()=>got/FB|0;
+const avail=()=>total;
+function step(){ // распаковать следующий кадр
+  const N=FW*FH;let p=0,st=0;
+  while(p<N){let v=0,s=0,b;do{b=DATA[pos++];v|=(b&127)<<s;s+=7}while(b&128);
+    if(st)for(let e=p+v;p<e;p++)pix[p]^=1;else p+=v;st^=1}
+  dec++;
+}
 function draw(i){
-  const o=i*FB,px=img.data;
-  if(inv===null){let s=0;for(let k=0;k<FB;k++){let v=DATA[o+k];while(v){s+=v&1;v>>=1}}inv=s>FW*FH/2} // клип начинается с чёрного экрана
-  for(let j=0;j<FH;j++)for(let k=0;k<5;k++){
-    const b=o+(j*5+k)*8;
-    for(let h=0;h<64;h++){
-      const byte=DATA[b+7-(h>>3)],on=((byte>>(h&7))&1)^(inv?1:0),p=(j*FW+k*64+h)*4;
-      const c=on?255:0;px[p]=px[p+1]=px[p+2]=c;px[p+3]=255}}
+  if(i<dec||dec<0){pos=5;dec=-1;pix.fill(0)}
+  while(dec<i)step();
+  const px=img.data;for(let p=0;p<FW*FH;p++){const c=pix[p]?255:0,q=p*4;px[q]=px[q+1]=px[q+2]=c;px[q+3]=255}
   x.putImageData(img,0,0);
 }
 function size(){ // заполняем весь экран, картинка 4:3
@@ -1904,13 +1906,10 @@ function size(){ // заполняем весь экран, картинка 4:3
 const en=()=>document.body.classList.contains('en');
 function tick(now){
   if(!run)return;
-  const dt=Math.min(200,now-last);last=now;const a=avail();
-  if(frame<a-1||(total&&frame<total)){acc+=dt;
-    while(acc>=1000/FPS&&frame<a-1){acc-=1000/FPS;frame++}
-    draw(Math.min(frame,a-1));
-    info.textContent=a<(total||Infinity)&&a-frame<FPS?(en()?'loading… ':'загрузка… ')+Math.round(got/(DATA.length||1)*100)+'%':'';
-  }
-  if(total&&frame>=total-1){stop();return}
+  const dt=Math.min(200,now-last);last=now;acc+=dt;
+  while(acc>=1000/FPS&&frame<total-1){acc-=1000/FPS;frame++}
+  draw(frame);
+  if(frame>=total-1){stop();return}
   raf=requestAnimationFrame(tick);
 }
 async function start(){
@@ -1922,9 +1921,10 @@ async function start(){
   setTimeout(()=>{addEventListener('click',stop);addEventListener('keydown',onKey)},300);
   info.textContent=en()?'loading…':'загрузка…';
   try{
-    const p=load();
-    while(run&&avail()<PRE&&!(total&&avail()>=total)){info.textContent=(en()?'loading… ':'загрузка… ')+Math.round(got/(DATA?.length||31e6)*100)+'%';
+    const p=load();let fin=false;p.then(()=>fin=true,()=>{});
+    while(run&&!fin){info.textContent=(en()?'loading… ':'загрузка… ')+(len?Math.round(got/len*100)+'%':'');
       await Promise.race([p,new Promise(r=>setTimeout(r,150))])}
+    await p;
   }catch(e){info.textContent=en()?'could not load.':'не загрузилось. он не хочет.';setTimeout(stop,2500);return}
   if(!run)return;
   cv.classList.add('on');info.textContent='';last=performance.now();raf=requestAnimationFrame(tick);
