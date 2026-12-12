@@ -1774,6 +1774,172 @@ function poke(){if(playing)stop();clearTimeout(idleT);idleT=setTimeout(start,IDL
 poke();
 })();
 
+/* «bad apple!» в поиске: сайт становится чёрно-белым, и по нему идёт теневой клип. Esc или клик - выйти */
+(()=>{
+const q=document.getElementById('q');if(!q)return;
+const st=document.createElement('style');
+st.textContent=`body.ba{filter:grayscale(1) contrast(1.35)}
+#ba{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:opacity .6s}
+#ba.on{opacity:1}`;
+document.head.appendChild(st);
+let run=false,raf=0,cv,x,buf,b,BW=96,BH=54,t0=0,prevTitle='';
+const WH='#fff',BK='#000',ease=t=>t<0?0:t>1?1:t*t*(3-2*t),seg=(t,a,c)=>ease((t-a)/(c-a));
+function size(){cv.width=innerWidth;cv.height=innerHeight;BH=Math.max(30,Math.round(BW*innerHeight/innerWidth));buf.width=BW;buf.height=BH;x.imageSmoothingEnabled=false}
+const poly=(pts,c)=>{b.fillStyle=c;b.beginPath();pts.forEach(([px,py],i)=>i?b.lineTo(px,py):b.moveTo(px,py));b.closePath();b.fill()};
+const circ=(cx,cy,r,c)=>{b.fillStyle=c;b.beginPath();b.arc(cx,cy,Math.max(0,r),0,6.283);b.fill()};
+const line=(a,c2,w,c)=>{b.strokeStyle=c;b.lineWidth=Math.max(1,w);b.lineCap='square';b.beginPath();b.moveTo(...a);b.lineTo(...c2);b.stroke()};
+// Свидетель: ноги в (cx,by), рост s
+function wit(cx,by,s,c,eyes=1){
+  const e=c===WH?BK:WH,bw=s*.2,bh=s*.48,ny=by-bh;
+  b.fillStyle=c;b.fillRect(cx-bw/2,ny,bw,bh);
+  b.fillRect(cx-bw/2-s*.06,ny+s*.04,s*.05,s*.3);b.fillRect(cx+bw/2+s*.01,ny+s*.04,s*.05,s*.3);
+  const hy=ny-s*.22;poly([[cx-s*.16,hy],[cx+s*.16,hy],[cx,ny+s*.03]],c);
+  poly([[cx-s*.16,hy],[cx-s*.25,hy-s*.06],[cx-s*.11,hy+s*.05]],c);poly([[cx+s*.16,hy],[cx+s*.25,hy-s*.06],[cx+s*.11,hy+s*.05]],c);
+  const lw=s*.03;for(const k of[-1,1]){const r0=[cx+k*s*.07,hy],r1=[cx+k*s*.2,hy-s*.42];line(r0,r1,lw,c);
+    line([cx+k*s*.12,hy-s*.15],[cx+k*s*.24,hy-s*.2],lw,c);line([cx+k*s*.16,hy-s*.28],[cx+k*s*.08,hy-s*.38],lw,c);line([cx+k*s*.18,hy-s*.36],[cx+k*s*.29,hy-s*.42],lw,c)}
+  if(eyes>0){circ(cx-s*.065,hy+s*.07,s*.04*eyes,e);circ(cx+s*.065,hy+s*.07,s*.04*eyes,e)}
+}
+function tree(cx,by,s,c){b.fillStyle=c;b.fillRect(cx-s*.06,by-s*.55,s*.12,s*.55);poly([[cx-s*.12,by],[cx+s*.12,by],[cx,by-s*.2]],c);
+  circ(cx,by-s*.72,s*.28,c);circ(cx-s*.2,by-s*.6,s*.2,c);circ(cx+s*.2,by-s*.62,s*.21,c);circ(cx,by-s*.95,s*.2,c)}
+function apple(cx,cy,r,c,split=0){
+  const e=c===WH?BK:WH;
+  for(const k of[-1,1]){const dx=k*split*r*1.4,rot=k*split*.5;b.save();b.translate(cx+dx,cy);b.rotate(rot);
+    b.beginPath();b.rect(k<0?-r*1.2:0,-r*1.4,r*1.2,r*2.6);b.clip();
+    circ(-r*.42,0,r*.82,c);circ(r*.42,0,r*.82,c);circ(0,r*.25,r*.7,c);circ(0,-r*.62,r*.28,e);b.restore()}
+  if(split<.05){b.fillStyle=c;b.fillRect(cx-r*.06,cy-r*1.15,r*.12,r*.5);poly([[cx+r*.06,cy-r*.95],[cx+r*.55,cy-r*1.25],[cx+r*.15,cy-r*.75]],c)}
+}
+function lighthouse(cx,by,s,c,a){
+  poly([[cx-s*.14,by],[cx+s*.14,by],[cx+s*.08,by-s*.7],[cx-s*.08,by-s*.7]],c);
+  b.fillStyle=c;b.fillRect(cx-s*.11,by-s*.86,s*.22,s*.12);poly([[cx-s*.13,by-s*.86],[cx+s*.13,by-s*.86],[cx,by-s*.98]],c);
+  const ly=by-s*.8,w=Math.abs(Math.cos(a))*.22+.03,dir=Math.sin(a)>0?1:-1,L=BW*1.2;
+  poly([[cx,ly],[cx+dir*L,ly-L*w],[cx+dir*L,ly+L*w]],c);
+}
+function ender(cx,cy,r,c,blink){const e=c===WH?BK:WH;circ(cx,cy,r,c);circ(cx,cy,r*.78,e);circ(cx,cy,r*.62,c);
+  b.fillStyle=e;b.beginPath();b.ellipse(cx,cy,Math.max(.6,r*.13*blink),r*.5,0,0,6.283);b.fill()}
+// таймлайн, секунды
+const END=50;
+function frame(now){
+  if(!run)return;const t=(now-t0)/1000,W=BW,H=BH,cx=W/2;
+  let bg=BK,fg=WH;
+  const fillBg=c=>{b.fillStyle=c;b.fillRect(0,0,W,H)};
+  if(t<3){fillBg(BK);circ(cx,H/2,seg(t,.6,3)*Math.hypot(W,H)*.6,WH)}
+  else if(t<9){fillBg(WH);const p=seg(t,3,6.5);wit(cx,H+ (1-p)*H*.9,H*.85,BK,seg(t,7,7.6))}
+  else if(t<16){fillBg(BK);const z=1+seg(t,9,16)*.35,gy=H*.72;
+    b.save();b.translate(cx,gy);b.scale(z,z);b.translate(-cx,-gy);
+    b.fillStyle=WH;b.fillRect(0,gy,W,1);tree(W*.18,gy,H*.7,WH);tree(W*.82,gy,H*.62,WH);wit(cx,gy,H*.32,WH,t>10?1:0);b.restore();
+    b.fillStyle=BK;b.fillRect(0,gy+1,W,H)}
+  else if(t<22){fillBg(WH);const p=seg(t,16,18.2),bo=Math.abs(Math.sin(Math.min(1,(t-18.2)/1.2)*Math.PI))*(t<19.4?H*.12:0),
+    y=t<18.2?-H*.3+p*(H*.6+H*.3):H*.6-bo;apple(cx,y,H*.18,BK,seg(t,20,21.6))}
+  else if(t<29){fillBg(BK);b.fillStyle=WH;b.fillRect(0,H*.82,W,H);lighthouse(cx,H*.82,H*.75,WH,(t-22)*1.6)}
+  else if(t<35){fillBg(WH);const k=(t-29)%2.2,bl=k>1.9?Math.abs(Math.cos((k-1.9)/.3*Math.PI)):1;ender(cx,H/2,H*.34*(.6+seg(t,29,31)*.4),BK,bl)}
+  else if(t<42){fillBg(BK);const n=1+Math.floor(seg(t,35,40)*6),sh=(t-35)*4;
+    for(let i=-n;i<=n;i++){const xx=cx+i*W*.14-((sh%(W*.14)));wit(xx,H*.85,H*.42,WH,1)}
+    b.fillStyle=WH;b.fillRect(0,H*.85,W,1)}
+  else if(t<47){fillBg(BK);const z=seg(t,42,45.5);if(z<1)wit(cx,H*(.9+z*1.8),H*(.6+z*2.4),WH,1);
+    else{const s=H*3;circ(cx-s*.065,H*.5,s*.04,WH);circ(cx+s*.065,H*.5,s*.04,WH)}}
+  else{fillBg(BK);const s=H*3,cl=1-seg(t,47,48.5);b.fillStyle=WH;
+    for(const k of[-1,1]){b.beginPath();b.ellipse(cx+k*s*.065,H*.5,s*.04,Math.max(0,s*.04*cl),0,0,6.283);b.fill()}}
+  x.clearRect(0,0,cv.width,cv.height);x.drawImage(buf,0,0,cv.width,cv.height);
+  if(t>=END){stop();return}
+  raf=requestAnimationFrame(frame);
+}
+function start(){
+  if(run)return;run=true;
+  cv=document.createElement('canvas');cv.id='ba';x=cv.getContext('2d');buf=document.createElement('canvas');b=buf.getContext('2d');
+  document.documentElement.appendChild(cv);size();addEventListener('resize',size);
+  document.body.classList.add('ba');prevTitle=document.title;document.title='bad apple!';
+  requestAnimationFrame(()=>cv.classList.add('on'));
+  setTimeout(()=>{addEventListener('click',stop);addEventListener('keydown',onKey)},300);
+  t0=performance.now();raf=requestAnimationFrame(frame);
+}
+const onKey=e=>{if(e.key==='Escape')stop()};
+function stop(){
+  if(!run)return;run=false;cancelAnimationFrame(raf);removeEventListener('click',stop);removeEventListener('keydown',onKey);removeEventListener('resize',size);
+  cv.classList.remove('on');document.body.classList.remove('ba');document.title=prevTitle;const c=cv;setTimeout(()=>c.remove(),650);
+}
+void start; // старый самодельный клип, больше не запускается
+})();
+
+/* «bad apple!» в поиске: настоящий клип кадр в кадр. Сайт чёрно-белый, белое на клипе выворачивает страницу.
+   Кадры: github.com/Myriad-Dreamin/ascii-bad-apple (320x140, 25 к/с, 5479 кадров). Bad Apple!! PV - Anira / Touhou Project (ZUN) */
+(()=>{
+const q=document.getElementById('q');if(!q)return;
+const SRC='https://raw.githubusercontent.com/Myriad-Dreamin/ascii-bad-apple/master/binary_ascii_badapple.txt';
+const FW=320,FH=140,FB=FH*5*8,FPS=25,PRE=FPS*4;
+const st=document.createElement('style');
+st.textContent=`body.bap{filter:grayscale(1) contrast(1.35)}
+#bap{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:opacity .6s;image-rendering:pixelated}
+#bap.on{opacity:1}
+#bapi{position:fixed;left:14px;bottom:14px;z-index:2147483001;pointer-events:none;font:12px/1.4 var(--f);color:#888;background:#000;padding:4px 8px}`;
+document.head.appendChild(st);
+let DATA=null,got=0,total=0,loading=null,run=false,raf=0,cv,x,img,info,inv=null,frame=0,acc=0,last=0,prevTitle='';
+function load(){
+  if(loading)return loading;
+  loading=(async()=>{
+    const r=await fetch(SRC);if(!r.ok||!r.body)throw 0;
+    const len=+r.headers.get('content-length')||0;
+    DATA=new Uint8Array(len||31e6);const rd=r.body.getReader();
+    for(;;){const{done,value}=await rd.read();if(done)break;
+      if(got+value.length>DATA.length){const n=new Uint8Array(Math.max(DATA.length*1.5,got+value.length));n.set(DATA.subarray(0,got));DATA=n}
+      DATA.set(value,got);got+=value.length;total=got/FB|0}
+    total=got/FB|0;
+  })();
+  loading.catch(()=>{loading=null});
+  return loading;
+}
+const avail=()=>got/FB|0;
+function draw(i){
+  const o=i*FB,px=img.data;
+  if(inv===null){let s=0;for(let k=0;k<FB;k++){let v=DATA[o+k];while(v){s+=v&1;v>>=1}}inv=s>FW*FH/2} // клип начинается с чёрного экрана
+  for(let j=0;j<FH;j++)for(let k=0;k<5;k++){
+    const b=o+(j*5+k)*8;
+    for(let h=0;h<64;h++){
+      const byte=DATA[b+7-(h>>3)],on=((byte>>(h&7))&1)^(inv?1:0),p=(j*FW+k*64+h)*4;
+      const c=on?255:0;px[p]=px[p+1]=px[p+2]=c;px[p+3]=255}}
+  x.putImageData(img,0,0);
+}
+function size(){ // заполняем весь экран, картинка 4:3
+  const W=innerWidth,H=innerHeight,ar=4/3;let w=W,h=W/ar;if(h<H){h=H;w=H*ar}
+  cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=(W-w)/2+'px';cv.style.top=(H-h)/2+'px';cv.style.inset='auto'}
+const en=()=>document.body.classList.contains('en');
+function tick(now){
+  if(!run)return;
+  const dt=Math.min(200,now-last);last=now;const a=avail();
+  if(frame<a-1||(total&&frame<total)){acc+=dt;
+    while(acc>=1000/FPS&&frame<a-1){acc-=1000/FPS;frame++}
+    draw(Math.min(frame,a-1));
+    info.textContent=a<(total||Infinity)&&a-frame<FPS?(en()?'loading… ':'загрузка… ')+Math.round(got/(DATA.length||1)*100)+'%':'';
+  }
+  if(total&&frame>=total-1){stop();return}
+  raf=requestAnimationFrame(tick);
+}
+async function start(){
+  if(run)return;run=true;frame=0;acc=0;
+  cv=document.createElement('canvas');cv.id='bap';cv.width=FW;cv.height=FH;x=cv.getContext('2d');img=x.createImageData(FW,FH);
+  info=document.createElement('div');info.id='bapi';
+  document.documentElement.append(cv,info);size();addEventListener('resize',size);
+  document.body.classList.add('bap');prevTitle=document.title;document.title='bad apple!';
+  setTimeout(()=>{addEventListener('click',stop);addEventListener('keydown',onKey)},300);
+  info.textContent=en()?'loading…':'загрузка…';
+  try{
+    const p=load();
+    while(run&&avail()<PRE&&!(total&&avail()>=total)){info.textContent=(en()?'loading… ':'загрузка… ')+Math.round(got/(DATA?.length||31e6)*100)+'%';
+      await Promise.race([p,new Promise(r=>setTimeout(r,150))])}
+  }catch(e){info.textContent=en()?'could not load.':'не загрузилось. он не хочет.';setTimeout(stop,2500);return}
+  if(!run)return;
+  cv.classList.add('on');info.textContent='';last=performance.now();raf=requestAnimationFrame(tick);
+}
+const onKey=e=>{if(e.key==='Escape')stop()};
+function stop(){
+  if(!run)return;run=false;cancelAnimationFrame(raf);removeEventListener('click',stop);removeEventListener('keydown',onKey);removeEventListener('resize',size);
+  cv.classList.remove('on');document.body.classList.remove('bap');document.title=prevTitle;const c=cv,i=info;setTimeout(()=>{c.remove();i.remove()},650);
+}
+q.addEventListener('input',()=>{
+  if(q.value.trim().toLowerCase()!=='bad apple!')return;
+  q.value='';q.dispatchEvent(new Event('input'));q.blur();start();
+});
+})();
+
 /* Новый год: снег за всем, сугроб внизу поверх всего, колпак на логотипе, отсчёт. С 1 декабря по 14 февраля. ?ny - включить, ?nony - выключить */
 (()=>{
 const d=new Date(),m=d.getMonth(),day=d.getDate(),qs=location.search;
