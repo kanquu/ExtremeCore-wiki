@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{--bg:#0d0d0d;--fg:#d9d4c7;--hi:#f2eee4;--mute:#7d786d;--dim:#4d4a44;--line:#262626;--red:#c0362c;
 --f:"IBM Plex Mono",Consolas,"Cascadia Mono","Courier New",monospace}
@@ -142,12 +142,307 @@ footer{color:var(--dim);padding-top:4px}
   td.m{white-space:normal}
 }
 @media print{.top,nav{display:none}.wrap{display:block}.sp .spc{visibility:visible!important}.sp::after{display:none!important}section{break-inside:avoid-page}}
+
+@media not all{ /* темы отключены, оставлена основная */
+/* ===== ВЫБОР ТЕМЫ (временно) ===== */
+#thx{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;gap:12px;align-items:center;font:12px/1 "IBM Plex Mono",Consolas,monospace;background:var(--bg);border:1px solid var(--dim);padding:9px 12px;color:var(--mute)}
+#thx button{font:inherit;background:none;border:0;color:var(--mute);cursor:pointer;padding:0}
+#thx button:hover{color:var(--hi)}
+#thx button.on{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+@media print{#thx{display:none}}
+body[data-th] :is(kbd,code,td.m){font-family:"IBM Plex Mono",Consolas,monospace}
+
+/* --- 1. ВИКИ: классическая энциклопедия (Википедия / Minecraft Wiki) --- */
+body[data-th=wiki]{--bg:#f6f6f6;--fg:#202122;--hi:#000;--mute:#54595d;--dim:#a2a9b1;--line:#c8ccd1;--red:#3366cc;--f:"IBM Plex Sans","Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6}
+body[data-th=wiki] :is(h1,h2){font-family:"IBM Plex Serif","Linux Libertine",Georgia,"Times New Roman",serif;font-weight:400;color:#000}
+body[data-th=wiki] a{color:#3366cc;text-decoration:none}
+body[data-th=wiki] a:hover{text-decoration:underline;color:#3366cc}
+body[data-th=wiki] .top{background:#fff;border-bottom:1px solid var(--line)}
+body[data-th=wiki] .logo{font-family:"IBM Plex Serif",Georgia,serif;font-weight:400;font-size:20px}
+body[data-th=wiki] .top input#q{border:1px solid var(--dim);padding:5px 9px;background:#fff;border-radius:2px}
+body[data-th=wiki] :is(.top .dlt,.go .dl){background:#3366cc;color:#fff;border-radius:2px}
+body[data-th=wiki] :is(.top .dlt,.go .dl):hover{background:#2a4b8d;color:#fff;text-decoration:none}
+body[data-th=wiki] main{background:#fff;border:1px solid var(--line);border-top:0}
+body[data-th=wiki] h1{font-size:34px;letter-spacing:0;border-bottom:1px solid var(--dim);padding-bottom:6px;margin-bottom:14px}
+body[data-th=wiki] h2{font-size:25px;border-bottom:1px solid var(--dim);padding-bottom:4px;margin-bottom:12px}
+body[data-th=wiki] h2 .no{color:var(--mute);font-family:"IBM Plex Sans",Arial,sans-serif;font-size:15px;margin-right:10px}
+body[data-th=wiki] h3{font-size:16px}
+body[data-th=wiki] section{border-bottom:0;padding-bottom:10px;margin-bottom:24px}
+body[data-th=wiki] .facts{float:right;clear:right;width:250px;margin:0 0 16px 22px;padding:10px 12px;background:#f8f9fa;border:1px solid var(--dim);font:500 14px/1.9 "IBM Plex Sans",Arial,sans-serif;color:var(--fg)}
+body[data-th=wiki] .facts::before{content:"ExtremeCore";display:block;text-align:center;font:600 16px/1.4 "IBM Plex Serif",Georgia,serif;color:#000;background:#eaecf0;margin:-10px -12px 8px;padding:6px}
+body[data-th=wiki] .facts span{color:var(--mute)}
+body[data-th=wiki] table{border:1px solid var(--dim);background:#f8f9fa;width:auto;min-width:60%}
+body[data-th=wiki] :is(th,td){border:1px solid var(--dim);padding:5px 10px}
+body[data-th=wiki] th{background:#eaecf0;color:#000;font-weight:600;text-align:center}
+body[data-th=wiki] td.grp.boss,body[data-th=wiki] td.grp.sin{color:#b32424}
+body[data-th=wiki] ul li::before{content:"•";color:#000}
+body[data-th=wiki] .warn{background:#fef6e7;border:1px solid #fc3;padding:8px 12px}
+body[data-th=wiki] .warn::before{color:#ac6600}
+body[data-th=wiki] details{border:1px solid var(--line);border-bottom:0;padding:0 10px;background:#f8f9fa}
+body[data-th=wiki] details:last-of-type{border-bottom:1px solid var(--line)}
+body[data-th=wiki] summary::before{color:#3366cc}
+body[data-th=wiki] .sp:not(.open)::after{background:#eaecf0;border:1px solid var(--dim);color:var(--mute);content:"Спойлер. Нажмите, чтобы показать."}
+body[data-th=wiki].en .sp:not(.open)::after{content:"Spoiler. Click to show."}
+body[data-th=wiki] .letter{border-left:3px solid #eaecf0;padding-left:14px;font-style:normal}
+body[data-th=wiki] kbd{background:#f8f9fa;border-radius:2px}
+body[data-th=wiki] nav a.on::before{content:none}
+body[data-th=wiki] nav a.on{font-weight:600;color:#000}
+@media(min-width:901px){
+  body[data-th=wiki] .wrap{grid-template-columns:200px minmax(0,1fr);max-width:1300px}
+  body[data-th=wiki] nav{padding:22px 14px 80px 18px}
+  body[data-th=wiki] nav .g{color:var(--mute);font-size:12.5px;border-bottom:1px solid var(--line);padding-bottom:2px;margin:16px 0 4px}
+  body[data-th=wiki] nav a{font-size:13.5px}
+  body[data-th=wiki] main{max-width:none;padding:24px 34px 140px;margin:0 0 0 0}
+}
+
+/* --- 2. ТЕРМИНАЛ: зелёный люминофор, как старый ЭЛТ-монитор (Fallout / DOS) --- */
+body[data-th=term]{--bg:#060c07;--fg:#4fd66e;--hi:#a6ffb8;--mute:#2c8a43;--dim:#1d5a2c;--line:#123a1c;--red:#a6ffb8;--f:"IBM Plex Mono",Consolas,"Courier New",monospace;font-size:14.5px;line-height:1.7;text-shadow:0 0 4px rgba(79,214,110,.4)}
+body[data-th=term]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+body[data-th=term] a{color:var(--hi);text-decoration:none;border-bottom:1px dashed var(--mute)}
+body[data-th=term] a:hover{background:var(--fg);color:var(--bg);text-shadow:none}
+body[data-th=term] .top{background:var(--bg);border-bottom:1px solid var(--fg)}
+body[data-th=term] .logo::before{content:"C:\\> "}
+body[data-th=term] .top input#q{border-bottom:1px solid var(--fg)}
+body[data-th=term] .top input#q::placeholder{color:var(--mute)}
+body[data-th=term] :is(.top .dlt,.go .dl){background:var(--fg);color:var(--bg);text-shadow:none;border:0}
+body[data-th=term] :is(.top .dlt,.go .dl)::before{content:"[ "}
+body[data-th=term] :is(.top .dlt,.go .dl)::after{content:" ]"}
+body[data-th=term] :is(.top .dlt,.go .dl):hover{background:var(--hi);color:var(--bg)}
+body[data-th=term] h1{font-size:clamp(34px,5vw,54px);letter-spacing:.02em}
+body[data-th=term] h1::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+body[data-th=term] h2{font-size:17px;text-transform:uppercase;letter-spacing:.08em;background:var(--fg);color:var(--bg);text-shadow:none;padding:2px 10px;display:inline-block}
+body[data-th=term] h2 .no{color:var(--bg)}
+body[data-th=term] h2 .no::after{content:" //"}
+body[data-th=term] h3::before{content:">> "}
+body[data-th=term] section{border:1px solid var(--dim);padding:0 20px 18px;margin:0 0 26px}
+body[data-th=term] section>h2:first-child{margin:-1px 0 16px -21px}
+body[data-th=term] section#about,body[data-th=term] section#e-about{border:0;padding:0}
+body[data-th=term] .facts span{color:var(--mute)}
+body[data-th=term] :is(th,td){border-bottom:1px dashed var(--dim)}
+body[data-th=term] th{color:var(--mute);text-transform:uppercase;font-size:12.5px}
+body[data-th=term] ul li::before{content:"*";color:var(--mute)}
+body[data-th=term] summary::before{content:"[+] ";color:var(--mute)}
+body[data-th=term] details[open] summary::before{content:"[-] "}
+body[data-th=term] details{border-bottom:1px dashed var(--dim)}
+body[data-th=term] .warn::before{content:"!! "}
+body[data-th=term] .sp:not(.open)::after{background:repeating-linear-gradient(45deg,#0a170c 0 6px,#060c07 6px 12px);border:1px solid var(--fg);color:var(--fg);content:"ДОСТУП ЗАКРЫТ. НАЖМИТЕ ДЛЯ РАСШИФРОВКИ"}
+body[data-th=term].en .sp:not(.open)::after{content:"ACCESS DENIED. CLICK TO DECRYPT"}
+body[data-th=term] kbd{border-color:var(--fg)}
+body[data-th=term] nav a.on{background:var(--fg);color:var(--bg);text-shadow:none}
+body[data-th=term] nav a.on::before{content:"> ";color:var(--bg)}
+body[data-th=term] #thx{border-color:var(--fg)}
+@media(min-width:901px){
+  body[data-th=term] .wrap{max-width:1180px}
+  body[data-th=term] nav{border-right:1px solid var(--dim)}
+  body[data-th=term] nav .g{color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+  body[data-th=term] nav .g::before{content:"/"}
+}
+
+/* --- 3. АРХИВ: рассекреченное дело (SCP), лист по центру, печатная машинка --- */
+body[data-th=file]{--bg:#d5d3cc;--fg:#1a1a1a;--hi:#000;--mute:#5b5a55;--dim:#8f8d86;--line:#b9b7af;--red:#000;--f:"Courier New","IBM Plex Mono",Courier,monospace;font-size:15px;line-height:1.6}
+body[data-th=file] a{color:#000;text-decoration-color:#000;text-decoration-thickness:1px}
+body[data-th=file] a:hover{background:#000;color:#fff}
+body[data-th=file] .top{background:#1a1a1a;color:#d5d3cc;border:0}
+body[data-th=file] .top :is(.logo,a,.ver,label,.lang button){color:#d5d3cc}
+body[data-th=file] .top .lang button.on{color:#fff;text-decoration-color:#fff}
+body[data-th=file] .top input#q{color:#fff;border-bottom-color:#8f8d86}
+body[data-th=file] .logo::after{content:"  //  ДЕЛО №3301";font-weight:400;color:#8f8d86}
+body[data-th=file].en .logo::after{content:"  //  FILE #3301"}
+body[data-th=file] :is(.top .dlt,.go .dl){background:#fff;color:#000;border:1px solid #000}
+body[data-th=file] .top .dlt{border:0}
+body[data-th=file] :is(.top .dlt,.go .dl):hover{background:#000;color:#fff}
+body[data-th=file] main{background:#f7f6f1;border:1px solid #a9a79f}
+body[data-th=file] h1{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:clamp(32px,4.6vw,48px);border-top:4px solid #000;border-bottom:1px solid #000;padding:12px 0;text-align:center}
+body[data-th=file] h2{font-size:17px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #000;padding-bottom:4px}
+body[data-th=file] h2 .no{color:#000}
+body[data-th=file] h2 .no::before{content:"§"}
+body[data-th=file] h3{text-decoration:underline;text-underline-offset:3px}
+body[data-th=file] section{border-bottom:0;margin-bottom:30px;padding-bottom:6px}
+body[data-th=file] .facts{border:2px solid #000;padding:10px 14px;text-align:center;font-size:clamp(17px,2.2vw,22px);text-transform:uppercase;letter-spacing:.04em}
+body[data-th=file] .facts span{color:#000}
+body[data-th=file] table{border:1px solid #000}
+body[data-th=file] :is(th,td){border:1px solid #000;padding:5px 10px}
+body[data-th=file] th{background:#1a1a1a;color:#f7f6f1;text-transform:uppercase;font-size:13px}
+body[data-th=file] td.grp.boss,body[data-th=file] td.grp.sin{color:#000;font-weight:700}
+body[data-th=file] ul li::before{content:"—";color:#000}
+body[data-th=file] .warn{border-left:6px solid #000;padding:4px 0 4px 14px}
+body[data-th=file] .warn::before{content:"ВНИМАНИЕ: ";color:#000}
+body[data-th=file].en .warn::before{content:"WARNING: "}
+body[data-th=file] details{border-bottom:1px solid var(--line)}
+body[data-th=file] summary::before{color:#000}
+body[data-th=file] .sp:not(.open){min-height:70px}
+body[data-th=file] .sp:not(.open)::after{background:#000;border:0;color:#5b5a55;content:"████ ██████ ███ [ДАННЫЕ УДАЛЕНЫ] ████ ██"}
+body[data-th=file].en .sp:not(.open)::after{content:"████ ██████ ███ [DATA EXPUNGED] ████ ██"}
+body[data-th=file] .sp.inl:not(.open)::after{content:"█████████"}
+body[data-th=file] .letter{border:1px dashed #000;padding:10px 14px;font-style:normal;background:#fff}
+body[data-th=file] .log .vh{border-bottom:1px dashed #000}
+body[data-th=file] nav a.on::before{content:"■ ";color:#000}
+body[data-th=file] #thx{background:#f7f6f1;border-color:#000}
+@media(min-width:901px){
+  :root:has(body[data-th=file]){scroll-padding-top:110px}
+  body[data-th=file] .wrap{display:block;max-width:none;padding:0 0 60px}
+  body[data-th=file] nav{position:sticky;top:51px;z-index:4;height:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;padding:8px 28px;background:var(--bg);border-bottom:1px solid #a9a79f;overflow:visible;font-size:13px}
+  body[data-th=file] nav .g{display:none}
+  body[data-th=file] main{max-width:820px;margin:34px auto 0;padding:46px 58px 120px}
+}
+/* ================= ТЕМЫ v3 ================= */
+#thx{gap:4px;padding:5px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#thx span{padding:0 8px 0 6px}
+#thx button{padding:7px 10px;transition:background .25s,color .25s}
+#thx button.on{background:var(--red);color:var(--bg);text-decoration:none}
+body[data-th] :is(th,td){border-bottom:1px solid var(--line)}
+body[data-th] details{border-bottom:1px solid var(--line)}
+body[data-th] .sp:not(.open)::after{background:var(--sp,#000);border-color:var(--dim)}
+body[data-th] :is(.top .dlt,.go .dl){background:var(--red);color:var(--bg);transition:filter .2s}
+body[data-th] :is(.top .dlt,.go .dl):hover{filter:brightness(1.15);color:var(--bg)}
+body[data-th] nav a.on::before{content:none}
+body[data-th] :is(.wrap){transition:none}
+
+/* пейджер для «вкладок» и «книги» */
+#pager{display:none;position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:58;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--dim);padding:5px;font:13px/1 Consolas,"Cascadia Mono",monospace;color:var(--mute);box-shadow:0 8px 28px rgba(0,0,0,.5)}
+body:is([data-th=tabs],[data-th=book]):not(.searching) #pager{display:flex}
+#pager button{font:inherit;background:none;border:0;color:var(--hi);padding:8px 13px;cursor:pointer;transition:background .2s,color .2s}
+#pager button:hover{background:var(--red);color:var(--bg)}
+#pgc{padding:0 10px;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+body[data-th=tabs] #pager [data-p=toc]{display:none}
+body:is([data-th=tabs],[data-th=book]):not(.searching) main>section:not(.cur){display:none}
+body:is([data-th=tabs],[data-th=book]) main>section{border:0}
+
+/* --- ВКЛАДКИ: графит + янтарь, Bahnschrift, вики как приложение с вкладками --- */
+body[data-th=tabs]{--bg:#141414;--fg:#c8c8c8;--hi:#fafafa;--mute:#7d7d7d;--dim:#3d3d3d;--line:#262626;--red:#f2b84b;--sp:#1b1b1b;--f:Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;font-size:15.5px;line-height:1.6}
+body[data-th=tabs] .top{background:#0e0e0e}
+body[data-th=tabs] .logo{font-size:20px;font-weight:600;letter-spacing:.02em}
+body[data-th=tabs] .wrap{display:block;max-width:none}
+body[data-th=tabs] nav{position:sticky;top:51px;z-index:4;height:auto;display:flex;flex-wrap:wrap;gap:0;padding:0 24px;background:#0e0e0e;border-bottom:1px solid var(--line);overflow:visible}
+body[data-th=tabs] nav .g{display:none}
+body[data-th=tabs] nav a{padding:11px 12px 9px;font-size:13.5px;color:var(--mute);border-bottom:2px solid transparent;transition:color .2s,border-color .2s,background .2s}
+body[data-th=tabs] nav a:hover{background:#1b1b1b;color:var(--hi)}
+body[data-th=tabs] nav a.on{color:var(--hi);border-bottom-color:var(--red);background:#1b1b1b}
+body[data-th=tabs] main{max-width:920px;margin:0 auto;padding:44px 28px 160px}
+body[data-th=tabs] section.cur{animation:thUp .35s ease}
+@keyframes thUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body[data-th=tabs] h1{font-weight:600;font-size:clamp(48px,7vw,84px);letter-spacing:-.01em}
+body[data-th=tabs] h2{font-size:36px;font-weight:300}
+body[data-th=tabs] h2 .no{display:block;font-size:13px;font-weight:400;color:var(--red);margin:0 0 8px}
+body[data-th=tabs] th{color:var(--red);font-size:12.5px;border-bottom:1px solid var(--dim)}
+body[data-th=tabs] table{background:#181818}
+body[data-th=tabs] :is(th,td){padding:8px 14px}
+body[data-th=tabs] .facts span{color:var(--red)}
+body[data-th=tabs] ul li::before{content:"▪";color:var(--red)}
+@media(max-width:900px){body[data-th=tabs] nav{flex-wrap:nowrap;overflow-x:auto;top:0;padding:0 10px}body[data-th=tabs] nav a{flex:0 0 auto}}
+
+/* --- КНИГА: тёмная кожа + золото, засечки, одна страница = один раздел, листаешь --- */
+body[data-th=book]{--bg:#16120e;--fg:#d6cbb5;--hi:#f5ecd9;--mute:#8a7f6b;--dim:#4a4236;--line:#2c251c;--red:#c9a25a;--sp:#1e1912;--f:Cambria,"Sitka Text",Georgia,"Times New Roman",serif;font-size:18px;line-height:1.75}
+body[data-th=book] .top{background:transparent;border-bottom:0;position:relative}
+body[data-th=book] .logo{font-style:italic;font-weight:400;font-size:22px;color:var(--red)}
+body[data-th=book] .wrap{display:block;max-width:none}
+body[data-th=book] nav{display:none}
+body[data-th=book].toc nav{display:block;position:fixed;inset:0;z-index:70;height:auto;background:rgba(14,11,8,.97);padding:70px max(28px,calc(50vw - 420px)) 120px;overflow:auto;columns:2 260px;column-gap:50px;font-size:18px;animation:thFade .3s ease}
+body[data-th=book].toc nav .g{color:var(--red);font-style:italic;margin:20px 0 6px;break-after:avoid}
+body[data-th=book].toc nav a{color:var(--fg);padding:3px 0}
+body[data-th=book].toc nav a:hover{color:var(--red)}
+@keyframes thFade{from{opacity:0}to{opacity:1}}
+body[data-th=book] main{max-width:680px;margin:0 auto;padding:40px 28px 170px}
+body[data-th=book] section.cur{animation:thPage .5s cubic-bezier(.2,.7,.2,1)}
+body[data-th=book] section.cur.back{animation-name:thPageB}
+@keyframes thPage{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes thPageB{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+body[data-th=book] h1{font-weight:400;font-style:italic;text-align:center;font-size:clamp(52px,8vw,92px);letter-spacing:0}
+body[data-th=book] h2{font-weight:400;font-style:italic;font-size:40px;text-align:center;margin:10px 0 36px}
+body[data-th=book] h2 .no{display:block;font-style:normal;font-size:13px;letter-spacing:.32em;color:var(--red);margin:0 0 12px}
+body[data-th=book] h2 .no::before{content:"глава "}
+body[data-th=book].en h2 .no::before{content:"chapter "}
+body[data-th=book] h2::after{content:"❦";display:block;font-style:normal;font-size:18px;color:var(--dim);margin-top:14px}
+body[data-th=book] section>h2+p::first-letter{float:left;font-size:3.4em;line-height:.85;padding:4px 8px 0 0;color:var(--red)}
+body[data-th=book] .lead,body[data-th=book] .facts,body[data-th=book] .sign{text-align:center;margin-left:auto;margin-right:auto}
+body[data-th=book] .facts{font-weight:400;font-style:italic}
+body[data-th=book] .facts span,body[data-th=book] ul li::before{color:var(--red)}
+body[data-th=book] ul li::before{content:"·"}
+body[data-th=book] th{color:var(--red);font-weight:400;font-style:italic;border-bottom:1px solid var(--red)}
+body[data-th=book] .go{justify-content:center}
+body[data-th=book] .letter{text-align:center;color:var(--hi)}
+
+/* --- ПЛИТКИ: глубокий бирюзовый, главная = сетка карточек, раздел выезжает панелью --- */
+body[data-th=tiles]{--bg:#0d1316;--fg:#b8c6cb;--hi:#eef6f8;--mute:#6f8389;--dim:#2f3d42;--line:#1c272b;--red:#4fd1c1;--sp:#0a1012;--f:"Segoe UI Variable Text","Segoe UI",system-ui,Arial,sans-serif;font-size:15px;line-height:1.6}
+body[data-th=tiles] .wrap{display:block;max-width:none}
+body[data-th=tiles] nav{display:none}
+body[data-th=tiles] main{max-width:1200px;margin:0 auto;padding:44px 28px 140px}
+body[data-th=tiles]:not(.searching) main>section:not(#about):not(#e-about):not(.panel){display:none}
+body[data-th=tiles].searching .tiles{display:none}
+body[data-th=tiles] h1{font-size:clamp(52px,8vw,96px);font-weight:700;letter-spacing:-.04em}
+body[data-th=tiles] #about,body[data-th=tiles] #e-about{border:0;margin:0;padding:0}
+body[data-th=tiles] .facts span{color:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:34px 0 0}
+.tile{background:#111a1e;border:1px solid var(--line);padding:18px 18px 20px;cursor:pointer;min-height:150px;display:flex;flex-direction:column;gap:8px;transition:transform .22s,border-color .22s,background .22s;animation:thUp .4s ease both}
+.tile:hover{transform:translateY(-4px);border-color:var(--red);background:#13232a}
+.tile .n{font:12px/1 Consolas,monospace;color:var(--red)}
+.tile .t{color:var(--hi);font-size:18px;font-weight:600;line-height:1.25}
+.tile .e{color:var(--mute);font-size:13.5px;line-height:1.5}
+body[data-th=tiles] section.panel{display:block;position:fixed;top:0;right:0;bottom:0;width:min(780px,100vw);z-index:66;overflow:auto;background:#101a1e;border-left:1px solid var(--dim);padding:28px 44px 120px;margin:0;animation:thDrawer .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes thDrawer{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+#bd{position:fixed;inset:0;background:rgba(4,8,10,.72);backdrop-filter:blur(3px);z-index:65;animation:thFade .3s ease}
+.pclose{display:block;margin:0 0 22px auto;font:13px/1 Consolas,monospace;background:none;border:1px solid var(--dim);color:var(--mute);padding:8px 12px;cursor:pointer}
+.pclose:hover{border-color:var(--red);color:var(--red)}
+body[data-th=tiles] h2{font-size:30px}
+body[data-th=tiles] h2 .no{display:block;font:13px/1 Consolas,monospace;margin:0 0 10px}
+body[data-th=tiles] table{background:#0d1518}
+body[data-th=tiles] :is(th,td){padding:7px 12px}
+body[data-th=tiles] th{color:var(--red)}
+
+/* --- УКАЗАТЕЛЬ: холодный графит + барвинок, всё свёрнуто в список, раскрываешь нужное --- */
+body[data-th=acc]{--bg:#0f1013;--fg:#c3c5cc;--hi:#f4f5f8;--mute:#737782;--dim:#353843;--line:#23262e;--red:#8ea2ff;--sp:#14161b;--f:"Segoe UI","Segoe UI Variable Text",Arial,sans-serif;font-size:15px;line-height:1.65}
+body[data-th=acc] .wrap{display:block;max-width:none}
+body[data-th=acc] nav{display:none}
+body[data-th=acc] main{max-width:960px;margin:0 auto;padding:48px 28px 140px}
+body[data-th=acc] h1{font:300 clamp(48px,7vw,80px)/1 "Segoe UI Light","Segoe UI",sans-serif;letter-spacing:-.03em}
+body[data-th=acc] #about,body[data-th=acc] #e-about{border:0;margin:0 0 40px}
+body[data-th=acc] .facts span{color:var(--red)}
+body[data-th=acc] section.acc{border:0;border-top:1px solid var(--line);margin:0;padding:0}
+body[data-th=acc] section.acc:last-of-type{border-bottom:1px solid var(--line)}
+body[data-th=acc] section.acc>h2{display:grid;grid-template-columns:80px minmax(0,1fr) 30px;align-items:center;cursor:pointer;margin:0;padding:17px 0;font-size:19px;font-weight:500;transition:color .2s,padding-left .25s;user-select:none}
+body[data-th=acc] section.acc>h2::after{content:"+";text-align:right;font:300 24px/1 "Segoe UI",sans-serif;color:var(--mute);transition:transform .3s,color .3s}
+body[data-th=acc] section.acc.x>h2::after{transform:rotate(45deg);color:var(--red)}
+body[data-th=acc] section.acc>h2:hover{color:var(--red);padding-left:10px}
+body[data-th=acc] section.acc>h2 .no{font:13px/1 Consolas,monospace;color:var(--mute);margin:0}
+body[data-th=acc] section.acc.x>h2 .no{color:var(--red)}
+body[data-th=acc]:not(.searching) section.acc:not(.x)>*:not(h2){display:none}
+body[data-th=acc] section.acc.x{padding:0 0 30px 80px}
+body[data-th=acc] section.acc.x>h2{margin-left:-80px}
+body[data-th=acc] section.acc.x>*:not(h2){animation:thUp .3s ease}
+body[data-th=acc] th{color:var(--red);font-weight:500}
+@media(max-width:700px){body[data-th=acc] section.acc.x{padding-left:0}body[data-th=acc] section.acc.x>h2{margin-left:0}body[data-th=acc] section.acc>h2{grid-template-columns:50px minmax(0,1fr) 24px}}
+
+/* --- ЛЕНТА: индиго + сирень, журнальная вёрстка, огромные цифры, разделы проявляются --- */
+body[data-th=mag]{--bg:#0c0a12;--fg:#c6c1d4;--hi:#ffffff;--mute:#7a7490;--dim:#3a3350;--line:#1f1b2a;--red:#b48cff;--sp:#13101c;--hf:"Franklin Gothic Medium","Arial Narrow",Bahnschrift,sans-serif;--f:"Segoe UI",Arial,sans-serif;font-size:15.5px;line-height:1.7}
+body[data-th=mag] .top{background:rgba(12,10,18,.88);backdrop-filter:blur(6px)}
+body[data-th=mag] .logo{font:22px/1 var(--hf);letter-spacing:.01em}
+body[data-th=mag] .wrap{display:block;max-width:none}
+body[data-th=mag] nav{position:fixed;right:16px;top:50%;transform:translateY(-50%);height:auto;padding:0;display:flex;flex-direction:column;gap:1px;z-index:6;counter-reset:nv;overflow:visible;background:none}
+body[data-th=mag] nav .g{display:none}
+body[data-th=mag] nav a{font-size:0;padding:2px 0;text-align:right;line-height:1}
+body[data-th=mag] nav a::before{counter-increment:nv;content:counter(nv,decimal-leading-zero);font:11px/1.5 Consolas,monospace;color:var(--dim);transition:color .2s}
+body[data-th=mag] nav a:hover::before{color:var(--hi)}
+body[data-th=mag] nav a.on::before{content:"— " counter(nv,decimal-leading-zero);color:var(--red)}
+body[data-th=mag] main{max-width:1060px;margin:0 auto;padding:0 70px 140px 40px}
+body[data-th=mag] main>section{min-height:88vh;padding:15vh 0 9vh;border-bottom:1px solid var(--line);opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+body[data-th=mag] main>section.seen{opacity:1;transform:none}
+body[data-th=mag] h1{font:clamp(70px,13vw,180px)/.85 var(--hf);letter-spacing:-.03em;margin-bottom:34px}
+body[data-th=mag] h2{font:clamp(44px,7vw,96px)/.95 var(--hf);letter-spacing:-.015em;margin:0 0 46px;position:relative}
+body[data-th=mag] h2 .no{display:block;font:clamp(100px,17vw,230px)/.75 var(--hf);color:transparent;-webkit-text-stroke:1px var(--dim);margin:0 0 -.32em -.04em;position:relative;z-index:-1}
+body[data-th=mag] main>section>*:not(h1):not(h2){max-width:66ch;margin-left:auto}
+body[data-th=mag] .facts{font:clamp(26px,4vw,46px)/1.15 var(--hf);max-width:none!important;margin-left:0!important}
+body[data-th=mag] .facts span{color:var(--red)}
+body[data-th=mag] th{color:var(--red);font-weight:500}
+body[data-th=mag] ul li::before{content:"/";color:var(--red)}
+@media(max-width:900px){body[data-th=mag] nav{display:none}body[data-th=mag] main{padding:0 18px 100px}body[data-th=mag] main>section>*:not(h1):not(h2){margin-left:0}}
+}
 </style>
 </head>
 <body>
 <div class="top">
   <span class="logo">ExtremeCore</span>
-  <span class="ver">1.0r5-6 / Forge 1.20.1</span>
+  <span class="ver">1.1r2 / Forge 1.20.1</span>
   <input id="q" placeholder="поиск">
   <label><input type="checkbox" id="allsp"><span class="ru">спойлеры</span><span class="en">spoilers</span></label>
   <span class="lang"><button data-l="ru">ru</button>/<button data-l="en">en</button></span>
@@ -163,7 +458,7 @@ footer{color:var(--dim);padding-top:4px}
   <div class="g">предметы</div>
   <a href="#drops">Дроп и шансы</a><a href="#fishing">Рыбалка</a><a href="#sources">Где взять</a>
   <div class="g">достижения</div>
-  <a href="#adv">Правила</a><a href="#tab1">emocleW</a><a href="#tab2">lol</a><a href="#ending">Концовка</a>
+  <a href="#adv">Правила</a><a href="#tab1">emocleW</a><a href="#tab2">lol</a><a href="#ending">Концовка</a><a href="#ihy">111%</a>
   <div class="g">сюжет</div>
   <a href="#story">Записка и письма</a><a href="#witness">Свидетель</a>
   <div class="g">техническое</div>
@@ -177,7 +472,7 @@ footer{color:var(--dim);padding-top:4px}
   <div class="g">items</div>
   <a href="#e-drops">Drops and chances</a><a href="#e-fishing">Fishing</a><a href="#e-sources">Where to get</a>
   <div class="g">advancements</div>
-  <a href="#e-adv">Rules</a><a href="#e-tab1">emocleW</a><a href="#e-tab2">lol</a><a href="#e-ending">Ending</a>
+  <a href="#e-adv">Rules</a><a href="#e-tab1">emocleW</a><a href="#e-tab2">lol</a><a href="#e-ending">Ending</a><a href="#e-ihy">111%</a>
   <div class="g">story</div>
   <a href="#e-story">Note and letters</a><a href="#e-witness">The Witness</a>
   <div class="g">technical</div>
@@ -260,11 +555,11 @@ footer{color:var(--dim);padding-top:4px}
   <ul>
     <li>Каждый мир хардкорный, сложность Сложная.</li>
     <li>День в 4 раза короче, ночь обычная. Сутки около 12,5 минуты.</li>
-    <li>Сундуки, бочки и вагонетки в структурах пустые. Шанс на ванильный лут 1 к 100 000.</li>
+    <li>Сундуки, бочки и вагонетки в структурах пустые. Шанс на ванильный лут 1 к 1 000.</li>
     <li>Археология (подозрительный песок и гравий) работает как в ванили.</li>
     <li>Жители не торгуют. Размножаются без кроватей, достаточно еды.</li>
     <li>Странствующий торговец торгует. У него бывают особые товары (<a href="#sources">список</a>).</li>
-    <li>Око Эндера после броска показывает направление и всегда разбивается.</li>
+    <li>Око Эндера после броска показывает направление и почти всегда разбивается (уцелеет 1 к 1 000).</li>
     <li>Вода в Энде испаряется.</li>
     <li>Враждебные мобы не садятся в лодки и вагонетки. Жители и животные садятся.</li>
   </ul>
@@ -370,6 +665,7 @@ footer{color:var(--dim);padding-top:4px}
   <h2><span class="no">13</span>Вкладка lol</h2>
   <div class="sp"><div class="spc">
     <p>14 достижений. Вкладка появляется только после выбора «Нет» в концовке. Если что-то из неё выполнено раньше, оно засчитано, но вкладка не видна до выбора.</p>
+    <p><b>Раскладка «Рулетка».</b> В центре Amor Fati, вокруг по кругу семь достижений удачи. Снизу вход, lol. Над кругом столбом вверх уходят часы, от :P до XD.</p>
     <table id="t2"><thead><tr><th>Достижение</th><th>Группа</th><th>Условие</th></tr></thead><tbody></tbody></table>
   </div></div>
 </section>
@@ -390,6 +686,41 @@ footer{color:var(--dim);padding-top:4px}
       <tr><td>Нет (Пройти мод на 101%)</td><td>Мод работает дальше. Выдаётся «лол», открывается вторая вкладка.</td></tr>
     </tbody></table>
     <p>После выбора 10 секунд медленного падения и неуязвимость до приземления плюс 10 секунд. Если выйти посреди концовки, она начнётся заново.</p>
+  </div></div>
+</section>
+
+<section id="ihy" data-s>
+  <h2><span class="no">111</span>i hate you</h2>
+  <p>После 101% есть ещё кое-что.</p>
+  <div class="sp"><div class="spc">
+    <p>Пройдите вкладку lol целиком, до Amor Fati. Потом создайте новый мир с названием <code>i hate you</code>. Если lol не пройдена, игра ответит: «Нельзя создать такой мир. Лол».</p>
+    <h3>Мир</h3>
+    <ul>
+      <li>Вечная ночь. Почти чёрный туман. Цвета нет. Звуки глуше и ниже.</li>
+      <li>Мобы есть везде, но никто из них вас не тронет. Убить может только сам мир: падение, лава, вода, голод.</li>
+      <li>Зомби по-прежнему охотятся на жителей.</li>
+      <li>Вместо обычной записки другая.</li>
+      <li>Жителей можно разводить вручную: каждому взрослому 3 хлеба или 12 моркови, картофеля или свёклы. Двое рядом дадут ребёнка.</li>
+      <li>Видна только вкладка «i hate me». Остальные, даже ванильные, скрыты.</li>
+      <li>Мир хардкорный. После смерти его можно создать заново, но таймер не сбросится.</li>
+    </ul>
+    <h3>Таймер</h3>
+    <p>В первую секунду приходит достижение «Конец.», а сверху появляется таймер: 28 дней 6 часов 42 минуты 12 секунд. Это реальное время. Оно идёт, даже когда игра закрыта.</p>
+    <p class="warn"><b>Не успеете</b> - мир «i hate you» исчезнет, и мод выключится навсегда. Во всех мирах.</p>
+    <h3>Вкладка «i hate me»</h3>
+    <p>9 испытаний, в любом порядке. Дерево растёт вниз: «Конец.» наверху, «Последнее письмо» в самом низу.</p>
+    <table><thead><tr><th>Достижение</th><th>Описание</th></tr></thead><tbody>
+      <tr><td>Конец.<small>The End.</small></td><td>Через 28 дней 6 часов 42 минуты и 12 секунд.. Наступит конец света</td></tr>
+      <tr><td>Без друзей<small>No Friends</small></td><td>Убить странствующего торговца, с которым торговал. Он бы всё равно ушёл.</td></tr>
+      <tr><td>Свидетель<small>Witness</small></td><td>Смотреть, как зомби убивает жителя, и не мешать. Ты ничего не мог сделать.</td></tr>
+      <tr><td>Сирота<small>Orphan</small></td><td>Убить жителя рядом с его ребёнком. Он ещё маленький. Забудет.</td></tr>
+      <tr><td>Брошенный<small>Abandoned</small></td><td>Приказать прирученному волку сидеть и не вернуться, пока он не исчезнет. Он не обиделся.</td></tr>
+      <tr><td>Именины<small>Name Day</small></td><td>Назвать поросёнка, вырастить, убить и съесть. Хорошее было имя.</td></tr>
+      <tr><td>Долго и счастливо<small>Happily Ever After</small></td><td>Убить одного из двух влюблённых животных. Второй найдёт другого.</td></tr>
+      <tr><td>Мало<small>Never Enough</small></td><td>Убить детёныша в первую минуту его жизни. Будут ещё.</td></tr>
+      <tr><td>Последнее письмо<small>Last Letter</small></td><td>Выловить все 8 писем смотрителя и сжечь их. Он бы понял.</td></tr>
+    </tbody></table>
+    <p>Что будет, когда выполнены все восемь, мы не скажем.</p>
   </div></div>
 </section>
 
@@ -494,7 +825,14 @@ footer{color:var(--dim);padding-top:4px}
 <section id="changes" data-s>
   <h2><span class="no">22</span>Изменения</h2>
   <div class="log">
-    <div class="v"><div class="vh">1.0r5-6<span>2 декабря 2026 / последняя версия</span></div><ul>
+    <div class="v"><div class="vh">1.1r2<span>7 декабря 2026 / последняя версия</span></div><ul>
+      <li>После 101% теперь есть ещё кое-что. Подробности в разделе <a href="#ihy">111</a>, под спойлером.</li>
+      <li>Вкладка lol переделана: все условия теперь реально выполнить. 600–1 000 часов вместо 1 000–10 000, честные шансы удачи.</li>
+      <li>Новая раскладка вкладки lol, «Рулетка».</li>
+      <li>Описания всех достижений lol переписаны.</li>
+      <li>Ванильный лут в сундуках структур 1 к 1 000, око Эндера уцелеет 1 к 1 000, бедрок с Вардена 1 к 50.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-6<span>2 декабря 2026</span></div><ul>
       <li>Счётчик попыток: мод считает смерти по всем мирам, номер попытки виден на экране смерти.</li>
       <li>Записка помнит, сколько раз вы умирали.</li>
       <li>Статистика на <kbd>K</kbd>: все попытки, кто убивает чаще всего, самый долгий и лучший забег.</li>
@@ -614,7 +952,7 @@ footer{color:var(--dim);padding-top:4px}
       <li>С чего всё началось.</li>
     </ul></div>
   </div>
-  <footer>ExtremeCore 1.0r5-6 / автор kanquu / <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+  <footer>ExtremeCore 1.1r2 / автор kanquu / <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
 </section>
 
 </main>
@@ -695,11 +1033,11 @@ footer{color:var(--dim);padding-top:4px}
   <ul>
     <li>Every world is hardcore on Hard difficulty.</li>
     <li>Day is 4 times shorter, night is normal. A full day is about 12.5 minutes.</li>
-    <li>Chests, barrels and minecarts in structures are empty. Chance of vanilla loot is 1 in 100,000.</li>
+    <li>Chests, barrels and minecarts in structures are empty. Chance of vanilla loot is 1 in 1,000.</li>
     <li>Archaeology (suspicious sand and gravel) works like vanilla.</li>
     <li>Villagers don't trade. They breed without beds, food is enough.</li>
     <li>The Wandering Trader trades and sometimes has special offers (<a href="#e-sources">list</a>).</li>
-    <li>An Eye of Ender shows the direction when thrown and always breaks.</li>
+    <li>An Eye of Ender shows the direction when thrown and almost always breaks (1 in 1,000 survives).</li>
     <li>Water evaporates in the End.</li>
     <li>Hostile mobs don't get into boats or minecarts. Villagers and animals do.</li>
   </ul>
@@ -805,6 +1143,7 @@ footer{color:var(--dim);padding-top:4px}
   <h2><span class="no">13</span>The lol tab</h2>
   <div class="sp"><div class="spc">
     <p>14 advancements. The tab only appears after choosing «No» in the ending. Anything completed earlier still counts, but the tab stays hidden until the choice.</p>
+    <p><b>The «Roulette» layout.</b> Amor Fati in the center, the seven luck advancements in a circle around it. lol, the entrance, at the bottom. Above the circle the hours rise in a column, from :P to XD.</p>
     <table id="et2"><thead><tr><th>Advancement</th><th>Group</th><th>Condition</th></tr></thead><tbody></tbody></table>
   </div></div>
 </section>
@@ -825,6 +1164,41 @@ footer{color:var(--dim);padding-top:4px}
       <tr><td>No (Beat the mod 101%)</td><td>The mod keeps running. You get «lol» and the second tab opens.</td></tr>
     </tbody></table>
     <p>After choosing: 10 seconds of slow falling and invulnerability until landing plus 10 seconds. Leaving mid-ending restarts it.</p>
+  </div></div>
+</section>
+
+<section id="e-ihy" data-s>
+  <h2><span class="no">111</span>i hate you</h2>
+  <p>There is something after 101%.</p>
+  <div class="sp"><div class="spc">
+    <p>Finish the whole lol tab, up to Amor Fati. Then create a new world named <code>i hate you</code>. If lol isn't finished, the game answers: «You can't create this world. Lol».</p>
+    <h3>The world</h3>
+    <ul>
+      <li>Endless night. Almost black fog. No color. Sounds are deeper and duller.</li>
+      <li>Mobs are everywhere, but none of them will touch you. Only the world itself can kill you: falling, lava, water, hunger.</li>
+      <li>Zombies still hunt villagers.</li>
+      <li>A different note instead of the usual one.</li>
+      <li>Villagers can be bred by hand: give each adult 3 bread or 12 carrots, potatoes or beetroots. Two of them nearby make a child.</li>
+      <li>Only the «i hate me» tab is visible. All others, even vanilla ones, are hidden.</li>
+      <li>The world is hardcore. After death you can create it again, but the timer won't reset.</li>
+    </ul>
+    <h3>The timer</h3>
+    <p>In the first second you get «The End.», and a timer appears at the top: 28 days 6 hours 42 minutes 12 seconds. This is real time. It keeps going even when the game is closed.</p>
+    <p class="warn"><b>Run out of time</b> and the «i hate you» world disappears, and the mod turns off forever. In every world.</p>
+    <h3>The «i hate me» tab</h3>
+    <p>9 challenges, in any order. The tree grows down: «The End.» at the top, «Last Letter» at the very bottom.</p>
+    <table><thead><tr><th>Advancement</th><th>Description</th></tr></thead><tbody>
+      <tr><td>The End.</td><td>In 28 days 6 hours 42 minutes and 12 seconds.. The world will end</td></tr>
+      <tr><td>No Friends</td><td>Kill the Wandering Trader you traded with. He would have left anyway.</td></tr>
+      <tr><td>Witness</td><td>Watch a zombie kill a villager and don't interfere. There was nothing you could do.</td></tr>
+      <tr><td>Orphan</td><td>Kill a villager next to their child. He's little. He'll forget.</td></tr>
+      <tr><td>Abandoned</td><td>Tell your tamed wolf to sit and don't come back until he's gone. He's not upset.</td></tr>
+      <tr><td>Name Day</td><td>Name a piglet, raise it, kill it and eat it. It was a good name.</td></tr>
+      <tr><td>Happily Ever After</td><td>Kill one of two animals in love. The other will find someone.</td></tr>
+      <tr><td>Never Enough</td><td>Kill a baby animal in its first minute of life. There will be more.</td></tr>
+      <tr><td>Last Letter</td><td>Fish up all 8 keeper's letters and burn them. He would understand.</td></tr>
+    </tbody></table>
+    <p>What happens when all eight are done, we won't tell.</p>
   </div></div>
 </section>
 
@@ -929,7 +1303,14 @@ No one will notice by first light.</p>
 <section id="e-changes" data-s>
   <h2><span class="no">22</span>Changelog</h2>
   <div class="log">
-    <div class="v"><div class="vh">1.0r5-6<span>December 2, 2026 / latest</span></div><ul>
+    <div class="v"><div class="vh">1.1r2<span>December 7, 2026 / latest</span></div><ul>
+      <li>There is now something after 101%. Details in section <a href="#e-ihy">111</a>, behind a spoiler.</li>
+      <li>The lol tab is reworked: every condition can actually be done now. 600–1,000 hours instead of 1,000–10,000, honest luck chances.</li>
+      <li>New layout for the lol tab, the «Roulette».</li>
+      <li>All lol advancement descriptions rewritten.</li>
+      <li>Vanilla loot in structure chests 1 in 1,000, an Eye of Ender survives 1 in 1,000, bedrock from the Warden 1 in 50.</li>
+    </ul></div>
+    <div class="v"><div class="vh">1.0r5-6<span>December 2, 2026</span></div><ul>
       <li>Attempt counter: the mod counts deaths across all worlds, and the attempt number shows on the death screen.</li>
       <li>The note remembers how many times you have died.</li>
       <li>Statistics on <kbd>K</kbd>: all attempts, what kills you most, your longest and best run.</li>
@@ -1049,7 +1430,7 @@ No one will notice by first light.</p>
       <li>The start of it all.</li>
     </ul></div>
   </div>
-  <footer>ExtremeCore 1.0r5-6 / by kanquu / <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
+  <footer>ExtremeCore 1.1r2 / by kanquu / <a href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener">Modrinth</a></footer>
 </section>
 
 </main>
@@ -1105,20 +1486,20 @@ const T1=[
 ];
 const T2=[
  ['lol','лол','center','Выбрать «Нет» в концовке.'],
- [':P',':P','hours','1 000 часов.'],[':D',':D','hours','3 000 часов.'],[':O',':O','hours','5 000 часов.'],[':V',':V','hours','7 000 часов.'],['XD','XD','hours','10 000 часов.'],
- ['Doubled Tripled','Удвоено утроено','luck','Пять зачарованных яблок подряд при крафте.'],
+ [':P',':P','hours','600 часов.'],[':D',':D','hours','700 часов.'],[':O',':O','hours','800 часов.'],[':V',':V','hours','900 часов.'],['XD','XD','hours','1 000 часов.'],
+ ['Doubled Tripled','Удвоено утроено','luck','Три зачарованных яблока подряд при крафте.'],
  ['Finders Keepers','Что упало, то пропало','luck','Подобрать оружие, выпавшее из зомби.'],
  ['Gift from the Deep','Дар глубин','luck','Выловить золотое яблоко.'],
- ['Not Today','Не сегодня','luck','Щит с прочностью 1 пережил удар. 1 к 10 000.'],
- ['Treasure!','Сокровище!','luck','Сундук структуры с лутом. 1 к 100 000.'],
- ['One in a Million','Один на миллион','luck','Бедрок с Вардена. 1 к 1 000 000.'],
- ['One in a Billion','Один на миллиард','luck','Око Эндера уцелело. 1 к 1 000 000 000.'],
+ ['Not Today','Не сегодня','luck','Щит с прочностью 1 пережил удар. 1 к 500.'],
+ ['Treasure!','Сокровище!','luck','Сундук структуры с лутом. 1 к 1 000.'],
+ ['One in a Million','Один на миллион','luck','Бедрок с Вардена. 1 к 50.'],
+ ['One in a Billion','Один на миллиард','luck','Око Эндера уцелело. 1 к 1 000.'],
  ['Amor Fati','Люби свою судьбу','center','Все остальные 64 достижения обеих вкладок.'],
 ];
 const DROP=[
  ['Зачарованное золотое яблоко','Крафт золотого яблока','5%'],['Головы зомби, скелета, крипера, пиглина','Эти мобы','1,11%'],['Череп скелета-иссушителя','Скелет-иссушитель','0,5%'],
  ['Сердце моря','Древний страж','6,66%'],['Шаблон незерита','Брутальный пиглин','~10%'],['Редкий предмет','Брутальный пиглин','~15%'],
- ['Оружие (прочность 1)','Зомби','1%'],['Осколки эха 1-3','Варден','100%'],['Бедрок','Варден','1 к 1 000 000'],
+ ['Оружие (прочность 1)','Зомби','1%'],['Осколки эха 1-3','Варден','100%'],['Бедрок','Варден','1 к 50'],
  ['Пластинка Pigstep','Брутальный пиглин','3%'],['Пластинка otherside','Чешуйница','2%'],['Пластинка 5','Варден','5%'],
  ['Книга «Проворство» III','Варден','12%'],['Отделка «Страж»','Варден','12%'],['Отделка «Тишина»','Варден','10%'],
  ['Книга «Скорость души» III','Брутальный пиглин','12%'],['Отделка «Рыло»','Брутальный пиглин','12%'],['Узор флага пиглина','Брутальный пиглин','12%'],
@@ -1131,7 +1512,7 @@ const E1=['Join the world.','Get an enchanted apple on two golden apple crafts i
  '16 wither skeleton skulls at once.','Zombie, skeleton, creeper and piglin heads, a wither skull and a dragon head.','All 16 music discs.','Fish up a Mending book.','16 enchanted golden apples at once.','Heart of the sea from two elder guardians in a row.','Netherite template from two piglin brutes in a row.','A rare item from three piglin brutes in a row.','Kill 100 phantoms.','Win a raid.','Trade with the Wandering Trader.','10 golden apple crafts in a row without an enchanted one.','Restore 100 hearts in total.','Be nearby when a ghast kills another ghast.','A creeper explosion kills 5 mobs while you are nearby and survive.','Fish up all 8 keeper letters.','Reach the world border.','Mine 1,000,000 blocks.','Set your spawn on a respawn anchor.','Two treasures in a row while fishing.','Return to world spawn after 100 hours in the world.','Survive to in-game day 100.','Drop to half a heart or less and survive.','Kill the Wither at night in a thunderstorm with 1 heart or less.',
  'Full netherite armor with the same trim on every piece.','5 netherite swords from regular zombies, in total.','Kill 50 mobs with lightning from your own Channeling trident.','7 in-game days in a row without breaking or placing blocks or planting anything.','All 36 inventory slots filled with stacks of gold blocks.','Eat 16 enchanted golden apples within 60 seconds.','100 baby villagers in the world.',
  'Kill the Warden with an empty hunger bar.'];
-const E2=['Choose «No» in the ending.','1,000 hours.','3,000 hours.','5,000 hours.','7,000 hours.','10,000 hours.','Five enchanted apples in a row when crafting.','Pick up a weapon dropped by a zombie.','Fish up a golden apple.','A shield with durability 1 survives a hit. 1 in 10,000.','A structure chest with loot. 1 in 100,000.','Bedrock from the Warden. 1 in 1,000,000.','An Eye of Ender survives. 1 in 1,000,000,000.','All other 64 advancements of both tabs.'];
+const E2=['Choose «No» in the ending.','600 hours.','700 hours.','800 hours.','900 hours.','1,000 hours.','Three enchanted apples in a row when crafting.','Pick up a weapon dropped by a zombie.','Fish up a golden apple.','A shield with durability 1 survives a hit. 1 in 500.','A structure chest with loot. 1 in 1,000.','Bedrock from the Warden. 1 in 50.','An Eye of Ender survives. 1 in 1,000.','All other 64 advancements of both tabs.'];
 const EDROP=[['Enchanted golden apple','Golden apple craft'],['Zombie, skeleton, creeper, piglin heads','These mobs'],['Wither skeleton skull','Wither skeleton'],
  ['Heart of the sea','Elder guardian'],['Netherite upgrade template','Piglin brute'],['Rare item','Piglin brute'],
  ['Weapon (durability 1)','Zombie'],['Echo shards 1-3','Warden'],['Bedrock','Warden'],
@@ -1181,6 +1562,94 @@ if(!L){try{L=localStorage.getItem('ec-lang')}catch(e){}}
 if(!L)L=(navigator.language||'ru').toLowerCase().startsWith('ru')?'ru':'en';
 if(location.hash.startsWith('#e-'))L='en';
 setLang(L,true);
+
+try{localStorage.removeItem('ec-th')}catch(e){}
+/* THEMES_REMOVED_START
+(()=>{
+const B=document.body,NAMES=[['','сейчас'],['tabs','вкладки'],['book','книга'],['tiles','плитки'],['acc','указатель'],['mag','лента']];
+const box=document.createElement('div');box.id='thx';
+box.innerHTML='<span>тема</span>'+NAMES.map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');
+document.body.appendChild(box);
+const pager=document.createElement('div');pager.id='pager';
+pager.innerHTML='<button data-p="-1">←</button><span id="pgc"></span><button data-p="toc">≡</button><button data-p="1">→</button>';
+document.body.appendChild(pager);
+const mainEl=()=>document.querySelector(B.classList.contains('en')?'main.en':'main.ru');
+const secsOf=m=>[...m.querySelectorAll(':scope>section[data-s]')];
+const isAbout=s=>s&&(s.id==='about'||s.id==='e-about');
+let mode='';
+const paged=()=>mode==='tabs'||mode==='book';
+const q=document.getElementById('q');
+q.addEventListener('input',()=>B.classList.toggle('searching',!!q.value.trim()));
+
+function show(sec,dir){
+  if(!sec)return;
+  document.querySelectorAll('main>section.cur').forEach(s=>s.classList.remove('cur','back'));
+  sec.classList.add('cur');if(dir<0)sec.classList.add('back');
+  const list=secsOf(mainEl()),i=list.indexOf(sec),h=sec.querySelector('h1,h2'),no=h&&h.querySelector('.no');
+  const title=h?h.textContent.replace(no?no.textContent:'','').trim():'';
+  document.getElementById('pgc').textContent=`${String(i+1).padStart(2,'0')} / ${list.length}   ${title}`;
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+sec.id));
+  history.replaceState(null,'','#'+sec.id);scrollTo(0,0);
+}
+function step(d){const list=secsOf(mainEl()),cur=mainEl().querySelector(':scope>section.cur'),i=list.indexOf(cur);
+  const n=list[Math.max(0,Math.min(list.length-1,i+d))];if(n&&n!==cur)show(n,d)}
+function resync(){if(!paged())return;const h=location.hash.slice(1);let t=h&&document.getElementById(h);
+  if(!t||!mainEl().contains(t))t=secsOf(mainEl())[0];show(t.closest('section')||t,0)}
+pager.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p==='toc')B.classList.toggle('toc');else step(+b.dataset.p)});
+
+function closePanel(){document.querySelectorAll('section.panel').forEach(s=>{s.classList.remove('panel');const x=s.querySelector(':scope>.pclose');if(x)x.remove()});
+  const bd=document.getElementById('bd');if(bd)bd.remove()}
+function openPanel(s){if(!s||isAbout(s))return;closePanel();s.classList.add('panel');
+  const bd=document.createElement('div');bd.id='bd';bd.onclick=closePanel;document.body.appendChild(bd);
+  const x=document.createElement('button');x.className='pclose';x.textContent=B.classList.contains('en')?'close ✕':'закрыть ✕';x.onclick=closePanel;s.prepend(x);s.scrollTop=0}
+function buildTiles(){document.querySelectorAll('main').forEach(m=>{const box=document.createElement('div');box.className='tiles';
+  secsOf(m).forEach((s,k)=>{if(isAbout(s))return;const h=s.querySelector('h2');if(!h)return;const no=h.querySelector('.no');
+    const p=[...s.querySelectorAll('p')].find(p=>!p.closest('.sp'));let ex=p?p.textContent.trim():'';
+    if(ex.length>110)ex=ex.slice(0,107).replace(/\s+\S*$/,'')+'…';
+    const t=document.createElement('div');t.className='tile';t.style.animationDelay=(k*25)+'ms';
+    t.innerHTML='<span class="n"></span><span class="t"></span><span class="e"></span>';
+    t.querySelector('.n').textContent=no?no.textContent:'';t.querySelector('.t').textContent=h.textContent.replace(no?no.textContent:'','').trim();t.querySelector('.e').textContent=ex;
+    t.onclick=()=>openPanel(s);box.appendChild(t)});
+  const ab=m.querySelector(':scope>section#about,:scope>section#e-about');if(ab)ab.after(box);else m.prepend(box)})}
+
+document.addEventListener('click',e=>{
+  const h2=e.target.closest('section.acc>h2');if(h2&&mode==='acc'){h2.parentElement.classList.toggle('x');return}
+  const a=e.target.closest('a[href^="#"]');if(!a||!mode)return;
+  const t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;const s=t.closest('section')||t;
+  if(paged()){e.preventDefault();B.classList.remove('toc');show(s,1)}
+  else if(mode==='tiles'&&!isAbout(s)){e.preventDefault();openPanel(s)}
+  else if(mode==='acc'&&s.classList.contains('acc'))s.classList.add('x');
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closePanel();B.classList.remove('toc')}
+  if(!paged()||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const eg=document.getElementById('egg');if(eg&&eg.classList.contains('on'))return;
+  if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);
+});
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{closePanel();resync()},0)));
+// проявление разделов для «ленты»
+const rio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)en.target.classList.add('seen')}),{threshold:.06});
+document.querySelectorAll('main>section').forEach(s=>rio.observe(s));
+document.querySelectorAll('nav a').forEach(a=>a.title=a.textContent);
+
+function apply(t){
+  closePanel();document.querySelectorAll('.tiles').forEach(x=>x.remove());
+  document.querySelectorAll('main>section').forEach(s=>s.classList.remove('cur','back','acc','x'));
+  B.classList.remove('toc');mode=t;
+  if(t)B.dataset.th=t;else delete B.dataset.th;
+  if(paged())resync();
+  if(t==='tiles')buildTiles();
+  if(t==='acc')document.querySelectorAll('main>section[data-s]').forEach(s=>{if(!isAbout(s))s.classList.add('acc')});
+  box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  try{localStorage.setItem('ec-th',t)}catch(e){}
+  if(!paged())scrollTo(0,0);
+}
+box.querySelectorAll('button').forEach(b=>b.onclick=()=>apply(b.dataset.t));
+let t='';try{t=localStorage.getItem('ec-th')||''}catch(e){}
+if(!NAMES.some(n=>n[0]===t))t='';apply(t);
+})();
+THEMES_REMOVED_END */
 
 /* пасхалки. если ты читаешь исходник: он тоже */
 (()=>{
@@ -1245,6 +1714,170 @@ let sx,sy;c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touch
 c.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
   if(Math.abs(dx)<20&&Math.abs(dy)<20)return go(null);go(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])});
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
+})();
+
+/* 5 минут ничего не трогать: Свидетель заскучал и играет сам */
+(()=>{
+const IDLE=5*60*1000;
+const st=document.createElement('style');
+st.textContent=`#afk{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(5,5,5,.94);opacity:0;pointer-events:none;transition:opacity 1.2s ease;font:14px/1.6 var(--f)}
+#afk.on{opacity:1;pointer-events:auto}#afk.bye{transition:opacity .5s ease}
+#afk .t{color:var(--mute);font-size:13px}
+#afk canvas{border:1px solid var(--line);width:min(400px,80vw);height:min(400px,80vw)}
+#afk .sc{display:flex;gap:26px;font-size:12.5px;color:var(--dim)}#afk .sc b{color:var(--hi);font-weight:400}
+#afkSay{color:var(--hi);font-size:15px;min-height:1.7em;text-align:center;transition:opacity .6s}#afkSay.fade{opacity:0}`;
+document.head.appendChild(st);
+const ov=document.createElement('div');ov.id='afk';ov.setAttribute('aria-hidden','true');
+ov.innerHTML='<div class="t" id="afkT"></div><canvas id="afkC" width="400" height="400"></canvas><div class="sc"><span><i id="afkL1"></i> <b id="afkS">0</b></span><span><i id="afkL2"></i> <b id="afkB">0</b></span><span><i id="afkL3"></i> <b id="afkN">1</b></span></div><div id="afkSay"></div>';
+document.body.appendChild(ov);
+const en=()=>document.body.classList.contains('en'),$=id=>document.getElementById(id);
+const TX={ru:{t:'Свидетель заскучал.',s:'счёт',b:'рекорд',n:'попытка',say:'ну раз никто не играет…',title:'он играет.'},
+          en:{t:'The Witness got bored.',s:'score',b:'best',n:'attempt',say:'well, since nobody is playing…',title:'he is playing.'}};
+const N=20,C=20,x=$('afkC').getContext('2d'),pick=a=>a[Math.random()*a.length|0];
+let snake,dir,food,score,best=0,tries,loop=null,playing=false,idleT=null,prevTitle='';
+const dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+const hits=(n,b)=>n.x<0||n.y<0||n.x>=N||n.y>=N||b.some(p=>p.x===n.x&&p.y===n.y);
+function place(){do{food={x:Math.random()*N|0,y:Math.random()*N|0}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}
+function reset(){snake=[{x:6,y:10},{x:5,y:10},{x:4,y:10}];dir={x:1,y:0};score=0;tries++;place();$('afkS').textContent=0;$('afkN').textContent=tries;draw()}
+function draw(){x.fillStyle='#0a0a0a';x.fillRect(0,0,400,400);
+  x.fillStyle='#c0362c';x.fillRect(food.x*C+5,food.y*C+5,C-10,C-10);
+  snake.forEach((p,i)=>{x.fillStyle=i?'#d9d4c7':'#f2eee4';x.fillRect(p.x*C+1,p.y*C+1,C-2,C-2)});
+  const h=snake[0],ex=dir.y?[6,12]:[dir.x>0?12:6,dir.x>0?12:6],ey=dir.x?[6,12]:[dir.y>0?12:6,dir.y>0?12:6];
+  x.fillStyle='#0a0a0a';x.fillRect(h.x*C+ex[0],h.y*C+ey[0],3,3);x.fillRect(h.x*C+ex[1],h.y*C+ey[1],3,3)}
+// играет неплохо, но иногда отвлекается
+function think(){const h=snake[0],body=snake.slice(0,-1),opts=dirs.filter(d=>!(d.x===-dir.x&&d.y===-dir.y));
+  if(Math.random()<.035)return pick(opts);
+  const safe=opts.filter(d=>!hits({x:h.x+d.x,y:h.y+d.y},body));if(!safe.length)return dir;
+  const dist=d=>Math.abs(h.x+d.x-food.x)+Math.abs(h.y+d.y-food.y);safe.sort((a,b)=>dist(a)-dist(b));
+  return Math.random()<.85?safe[0]:pick(safe)}
+function tick(){dir=think();const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(hits(h,snake.slice(0,-1))){clearInterval(loop);loop=null;x.fillStyle='rgba(192,54,44,.35)';x.fillRect(0,0,400,400);
+    setTimeout(()=>{if(playing){reset();loop=setInterval(tick,110)}},1800);return}
+  snake.unshift(h);
+  if(h.x===food.x&&h.y===food.y){score++;$('afkS').textContent=score;if(score>best){best=score;$('afkB').textContent=best}place()}
+  else snake.pop();draw()}
+function start(){
+  if(playing)return;
+  if(document.hidden||document.getElementById('egg')?.classList.contains('on')){idleT=setTimeout(start,IDLE);return}
+  playing=true;tries=0;const t=TX[en()?'en':'ru'];
+  $('afkT').textContent=t.t;$('afkL1').textContent=t.s;$('afkL2').textContent=t.b;$('afkL3').textContent=t.n;
+  $('afkSay').classList.remove('fade');$('afkSay').textContent=t.say;
+  ov.classList.remove('bye');ov.classList.add('on');ov.setAttribute('aria-hidden','false');
+  prevTitle=document.title;document.title=t.title;reset();
+  setTimeout(()=>{if(playing&&!loop)loop=setInterval(tick,110)},1400);
+  setTimeout(()=>{if(playing)$('afkSay').classList.add('fade')},5000);
+}
+function stop(){playing=false;clearInterval(loop);loop=null;
+  ov.classList.add('bye');ov.classList.remove('on');ov.setAttribute('aria-hidden','true');document.title=prevTitle}
+function poke(){if(playing)stop();clearTimeout(idleT);idleT=setTimeout(start,IDLE)}
+['mousemove','mousedown','keydown','wheel','touchstart','scroll'].forEach(e=>addEventListener(e,poke,{passive:true}));
+poke();
+})();
+
+/* Новый год: снег за всем, сугроб внизу поверх всего, колпак на логотипе, отсчёт. С 1 декабря по 14 февраля. ?ny - включить, ?nony - выключить */
+(()=>{
+const d=new Date(),m=d.getMonth(),day=d.getDate(),qs=location.search;
+const on=(/[?&]ny\b/.test(qs)||m===11||m===0||(m===1&&day<=14))&&!/[?&]nony\b/.test(qs);
+if(!on)return;
+const st=document.createElement('style');
+st.textContent=`html{background:var(--bg)}body.ny{background:transparent}
+#snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+#drift{position:fixed;left:0;right:0;bottom:0;width:100vw;height:40px;z-index:45;pointer-events:none}
+body.ny .top .logo{position:relative}
+body.ny .top .logo::before{content:"";position:absolute;left:-7px;top:-8px;width:14px;height:12px;transform:rotate(-22deg);pointer-events:none;
+background:linear-gradient(to top,#e9e6de 0 3px,#c0362c 3px);clip-path:polygon(0 100%,100% 100%,62% 0)}
+body.ny .top .logo::after{content:"";position:absolute;left:0;top:-10px;width:4px;height:4px;border-radius:50%;background:#e9e6de;pointer-events:none}
+.nyc{color:var(--dim);white-space:nowrap}
+@media(max-width:900px){.nyc{display:none}}`;
+document.head.appendChild(st);document.body.classList.add('ny');
+const cv=document.createElement('canvas');cv.id='snow';document.body.prepend(cv);
+const dc=document.createElement('canvas');dc.id='drift';document.body.appendChild(dc);
+const x=cv.getContext('2d'),y=dc.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DH=40;let W,H,R,fl=[],drift=[],COL=4;
+function size(){R=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  cv.width=W*R;cv.height=H*R;x.setTransform(R,0,0,R,0,0);dc.width=W*R;dc.height=DH*R;y.setTransform(R,0,0,R,0,0);
+  const n=Math.min(red?40:170,Math.round(W*H/(red?30000:9000)));
+  while(fl.length<n)fl.push(mk(true));fl.length=n;
+  const old=drift;drift=Array.from({length:Math.ceil(W/COL)+1},(_,i)=>old[i]||0)}
+function mk(any){const r=Math.random()*1.8+.6;return{x:Math.random()*W,y:any?Math.random()*H:-5,r,v:(.25+r*.28)*(red?.4:1),a:Math.random()*Math.PI*2,s:.004+Math.random()*.01,o:.25+Math.random()*.55}}
+const MAXD=30;
+function frame(){
+  x.clearRect(0,0,W,H);x.fillStyle='#f2eee4';
+  for(const f of fl){
+    f.a+=f.s;f.y+=f.v;f.x+=Math.sin(f.a)*.35;
+    const i=Math.max(0,Math.min(drift.length-1,Math.round(f.x/COL)));
+    if(f.y>=H-drift[i]){ // упала в сугроб
+      if(drift[i]<MAXD)for(let k=-2;k<=2;k++){const j=i+k;if(drift[j]!=null&&drift[j]<MAXD)drift[j]+=.05*(3-Math.abs(k))}
+      Object.assign(f,mk(false));continue}
+    if(f.x<-5)f.x=W+5;else if(f.x>W+5)f.x=-5;
+    x.globalAlpha=f.o;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();
+  }
+  x.globalAlpha=1;
+  // сугроб снизу, на отдельном слое поверх всего
+  y.clearRect(0,0,W,DH);y.globalAlpha=.92;y.fillStyle='#e9e6de';y.beginPath();y.moveTo(0,DH);
+  for(let i=0;i<drift.length;i++){const h=Math.max(4,drift[i]+3*Math.sin(i*.35)+2);y.lineTo(i*COL,DH-Math.min(DH,h))}
+  y.lineTo(W,DH);y.closePath();y.fill();
+  // сглаживание, чтобы не было столбиков
+  if(Math.random()<.3)for(let i=1;i<drift.length-1;i++)drift[i]=(drift[i-1]+drift[i]*2+drift[i+1])/4;
+  requestAnimationFrame(frame);
+}
+size();addEventListener('resize',size);requestAnimationFrame(frame);
+// отсчёт до Нового года рядом с версией
+const ver=document.querySelector('.top .ver');
+if(ver){const s=document.createElement('span');s.className='nyc';ver.after(s);
+  const tick=()=>{const n=new Date(),en=document.body.classList.contains('en');
+    if(n.getMonth()===11){const t=new Date(n.getFullYear()+1,0,1)-n,dd=t/864e5|0,hh=t/36e5%24|0,mm=t/6e4%60|0,ss=t/1e3%60|0;
+      s.textContent=t<6e4?(en?`${ss}…`:`${ss}…`):(en?`new year in ${dd}d ${hh}h ${mm}m`:`до нового года ${dd} д ${hh} ч ${mm} мин`)}
+    else s.textContent=en?'happy new year. he is here too.':'с новым годом. он тоже здесь.'};
+  tick();setInterval(tick,1000)}
+})();
+
+/* Око Эндера: нажми на слова «Око Эндера», и оно улетит и разобьётся. Уцелеет 1 к 1 000, как в моде */
+(()=>{
+const st=document.createElement('style');
+st.textContent=`.eoe{cursor:pointer;transition:color .2s}.eoe:hover{color:#4fb8a0}
+.eye{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;z-index:70;pointer-events:none;
+background:radial-gradient(circle at 50% 50%,#0b1f1a 0 22%,#2f8f7a 24% 55%,#1b4d42 58% 100%);box-shadow:0 0 10px rgba(79,184,160,.55)}
+.eye.img{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:0;background:url(eye.png) center/contain no-repeat;box-shadow:none;image-rendering:pixelated;mix-blend-mode:lighten}
+.shard{position:fixed;width:4px;height:4px;z-index:70;pointer-events:none;background:#2f7d3a}
+.shard.c1{background:#8fd16a}.shard.c2{background:#1f5c5c}.shard.c3{background:#d8f0c8}
+.eyemsg{position:fixed;z-index:71;pointer-events:none;transform:translate(-50%,-100%);color:#4fb8a0;font:13px/1.4 var(--f);white-space:nowrap;
+animation:eyeMsg 3s ease forwards}@keyframes eyeMsg{0%{opacity:0;margin-top:0}10%{opacity:1}80%{opacity:1}100%{opacity:0;margin-top:-14px}}`;
+document.head.appendChild(st);
+const RE=/(?:[ОоOo]к[оа]|[Оо]чи) Эндера|Eyes? of Ender/g;
+const skip=n=>{const e=n.parentElement;return !e||e.closest('script,style,nav,.top,input,textarea,#egg,summary,.eoe')};
+document.querySelectorAll('main').forEach(m=>{
+  const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),list=[];let n;
+  while(n=w.nextNode())if(!skip(n)&&RE.test(n.data))list.push(n),RE.lastIndex=0;
+  list.forEach(n=>{RE.lastIndex=0;const f=document.createDocumentFragment();let last=0,mt;
+    while(mt=RE.exec(n.data)){f.append(n.data.slice(last,mt.index));const s=document.createElement('span');s.className='eoe';s.textContent=mt[0];f.append(s);last=mt.index+mt[0].length}
+    f.append(n.data.slice(last));n.replaceWith(f)});
+});
+const en=()=>document.body.classList.contains('en');
+// картинка ока: eye.png рядом с index.html. Нет файла - рисуется запасное око
+let IMG=false;{const im=new Image();im.onload=()=>IMG=true;im.src='eye.png'}
+let busy=0;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.eoe');if(!t||busy>3)return;
+  if(t.closest('.sp:not(.open)'))return; // спойлер сначала открывается
+  busy++;
+  const sx=e.clientX,sy=e.clientY,eye=document.createElement('div');eye.className='eye'+(IMG?' img':'');eye.style.left=sx+'px';eye.style.top=sy+'px';document.body.appendChild(eye);
+  const dx=(Math.random()<.5?-1:1)*(40+Math.random()*60),up=150+Math.random()*60,lucky=Math.random()<.001;
+  const fly=eye.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.6}px,${-up*.8}px) scale(1.1)`,offset:.6},{transform:`translate(${dx}px,${-up}px) scale(1)`}],{duration:900,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  fly.onfinish=()=>{
+    const ex=sx+dx,ey=sy-up;
+    if(lucky){ // уцелело: падает обратно
+      eye.animate([{transform:`translate(${dx}px,${-up}px)`},{transform:`translate(${dx}px,${-up+40}px)`,opacity:0}],{duration:800,easing:'ease-in',fill:'forwards'}).onfinish=()=>{eye.remove();busy--};
+      const msg=document.createElement('div');msg.className='eyemsg';msg.style.left=ex+'px';msg.style.top=ey+'px';
+      msg.textContent=en()?'lucky. the game won\'t be.':'повезло. в игре так не повезёт.';document.body.appendChild(msg);setTimeout(()=>msg.remove(),3100);
+      return}
+    eye.remove();
+    for(let i=0;i<14;i++){const s=document.createElement('div');s.className='shard'+(i%4?' c'+(i%4):'');s.style.left=ex+'px';s.style.top=ey+'px';document.body.appendChild(s);
+      const a=Math.random()*6.283,v=30+Math.random()*60,vx=Math.cos(a)*v,vy=Math.sin(a)*v-20;
+      s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${vx}px,${vy+70}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:650+Math.random()*350,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'}).onfinish=()=>s.remove()}
+    setTimeout(()=>busy--,300);
+  };
+});
 })();
 
 /* ↑↑↓↓←→←→BA: emocleW */

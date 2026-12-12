@@ -487,6 +487,46 @@ setLang(q);load();loadOnline();
 setInterval(load,60000);
 setInterval(loadOnline,isLive?10000:4000);
 
+/* Новый год: снег за всем, сугроб внизу поверх всего. С 1 декабря по 14 февраля. ?ny - включить, ?nony - выключить */
+(()=>{
+const d=new Date(),m=d.getMonth(),day=d.getDate(),qs=location.search;
+const on=(/[?&]ny\b/.test(qs)||m===11||m===0||(m===1&&day<=14))&&!/[?&]nony\b/.test(qs);
+if(!on)return;
+const st=document.createElement('style');
+st.textContent=`html{background:var(--bg)}body.ny{background:transparent}
+#snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+#drift{position:fixed;left:0;right:0;bottom:0;width:100vw;height:40px;z-index:45;pointer-events:none}`;
+document.head.appendChild(st);document.body.classList.add('ny');
+const cv=document.createElement('canvas');cv.id='snow';document.body.prepend(cv);
+const dc=document.createElement('canvas');dc.id='drift';document.body.appendChild(dc);
+const x=cv.getContext('2d'),y=dc.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DH=40,MAXD=30;let W,H,R,fl=[],drift=[],COL=4;
+function size(){R=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  cv.width=W*R;cv.height=H*R;x.setTransform(R,0,0,R,0,0);dc.width=W*R;dc.height=DH*R;y.setTransform(R,0,0,R,0,0);
+  const n=Math.min(red?40:170,Math.round(W*H/(red?30000:9000)));
+  while(fl.length<n)fl.push(mk(true));fl.length=n;
+  const old=drift;drift=Array.from({length:Math.ceil(W/COL)+1},(_,i)=>old[i]||0)}
+function mk(any){const r=Math.random()*1.8+.6;return{x:Math.random()*W,y:any?Math.random()*H:-5,r,v:(.25+r*.28)*(red?.4:1),a:Math.random()*Math.PI*2,s:.004+Math.random()*.01,o:.25+Math.random()*.55}}
+function frame(){
+  x.clearRect(0,0,W,H);x.fillStyle='#f2eee4';
+  for(const f of fl){
+    f.a+=f.s;f.y+=f.v;f.x+=Math.sin(f.a)*.35;
+    const i=Math.max(0,Math.min(drift.length-1,Math.round(f.x/COL)));
+    if(f.y>=H-drift[i]){if(drift[i]<MAXD)for(let k=-2;k<=2;k++){const j=i+k;if(drift[j]!=null&&drift[j]<MAXD)drift[j]+=.05*(3-Math.abs(k))}
+      Object.assign(f,mk(false));continue}
+    if(f.x<-5)f.x=W+5;else if(f.x>W+5)f.x=-5;
+    x.globalAlpha=f.o;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();
+  }
+  x.globalAlpha=1;
+  y.clearRect(0,0,W,DH);y.globalAlpha=.92;y.fillStyle='#e9e6de';y.beginPath();y.moveTo(0,DH);
+  for(let i=0;i<drift.length;i++){const h=Math.max(4,drift[i]+3*Math.sin(i*.35)+2);y.lineTo(i*COL,DH-Math.min(DH,h))}
+  y.lineTo(W,DH);y.closePath();y.fill();
+  if(Math.random()<.3)for(let i=1;i<drift.length-1;i++)drift[i]=(drift[i-1]+drift[i]*2+drift[i+1])/4;
+  requestAnimationFrame(frame);
+}
+size();addEventListener('resize',size);requestAnimationFrame(frame);
+})();
+
 /* ↑↑↓↓←→←→BA: emocleW */
 (()=>{const KC=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'],ALT={'и':'b','ф':'a'};
 let p=0,on=false,orig=new Map(),mo;
