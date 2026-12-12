@@ -1877,11 +1877,11 @@ let DATA=null,got=0,len=0,total=0,loading=null,run=false,raf=0,cv,x,img,info,fra
 function load(){
   if(loading)return loading;
   loading=(async()=>{
-    const r=await fetch('badapple.bin');if(!r.ok||!r.body)throw 0;
+    const r=await fetch('badapple.bin',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);if(!r.body)throw new Error('no body');
     len=+r.headers.get('content-length')||0;const parts=[],rd=r.body.getReader();
     for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length}
     DATA=new Uint8Array(got);let o=0;for(const p of parts){DATA.set(p,o);o+=p.length}
-    if(DATA[0]!==66||DATA[1]!==65||DATA[2]!==49)throw 0;
+    if(DATA[0]!==66||DATA[1]!==65||DATA[2]!==49)throw new Error('bad header '+DATA[0]+','+DATA[1]+','+DATA[2]+' size '+got);
     total=DATA[3]|DATA[4]<<8;
   })();
   loading.catch(()=>{loading=null});
@@ -1925,9 +1925,11 @@ async function start(){
     while(run&&!fin){info.textContent=(en()?'loading… ':'загрузка… ')+(len?Math.round(got/len*100)+'%':'');
       await Promise.race([p,new Promise(r=>setTimeout(r,150))])}
     await p;
-  }catch(e){info.textContent=en()?'could not load.':'не загрузилось. он не хочет.';setTimeout(stop,2500);return}
+  }catch(e){info.textContent=(en()?'could not load. ':'не загрузилось. он не хочет. ')+'['+(e&&e.message||e)+']';setTimeout(stop,6000);return}
   if(!run)return;
-  cv.classList.add('on');info.textContent='';last=performance.now();raf=requestAnimationFrame(tick);
+  info.textContent='';
+  try{draw(0)}catch(e){info.textContent='[draw: '+(e&&e.message||e)+']';return}
+  cv.classList.add('on');last=performance.now();raf=requestAnimationFrame(tick);
 }
 const onKey=e=>{if(e.key==='Escape')stop()};
 function stop(){
@@ -1935,9 +1937,10 @@ function stop(){
   cv.classList.remove('on');document.body.classList.remove('bap');document.title=prevTitle;const c=cv,i=info;setTimeout(()=>{c.remove();i.remove()},650);
 }
 q.addEventListener('input',()=>{
-  if(q.value.trim().toLowerCase()!=='bad apple!')return;
+  if(!/^bad apple!+$/.test(q.value.trim().toLowerCase()))return;
   q.value='';q.dispatchEvent(new Event('input'));q.blur();start();
 });
+if(/[?&]badapple\b/.test(location.search))setTimeout(start,500); // для проверки: адрес ...?badapple
 })();
 
 /* Новый год: снег за всем, сугроб внизу поверх всего, колпак на логотипе, отсчёт. С 1 декабря по 14 февраля. ?ny - включить, ?nony - выключить */
