@@ -2049,7 +2049,6 @@ st.textContent=`.phy{position:fixed;left:0;top:0;z-index:44;cursor:grab;user-sel
 .phy.dia img,.phy.dia svg{width:100%;height:100%;image-rendering:pixelated;pointer-events:none;display:block}
 .bx{visibility:hidden}
 .bed{cursor:pointer}
-.scorch{position:absolute;pointer-events:none;border-radius:50%;z-index:1;background:radial-gradient(circle,rgba(0,0,0,.8) 0,rgba(22,12,7,.65) 38%,rgba(70,28,12,.28) 60%,transparent 70%)}
 .boom{position:fixed;pointer-events:none;z-index:46;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,226,170,.85) 28%,transparent 70%);animation:ecboom .35s ease-out forwards}
 @keyframes ecboom{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
 .puff,.tpp{position:fixed;pointer-events:none;z-index:46;animation:ecpuff 1s ease-out forwards}
@@ -2112,9 +2111,6 @@ function stepP(dt){
     if(b.doc){const vy=b.y-sY; // далеко от экрана - тело замирает и прячется, чтобы не тормозить
       if(vy<-H*.6||vy>H*1.6){if(!b.frz){b.frz=1;b.el.style.display='none'}continue}
       if(b.frz){b.frz=0;b.el.style.display=''}}
-    if(b.ret){ // гравитация вернулась: слово плавно летит обратно на своё место в тексте и встаёт туда
-      b.x+=(b.home.x-b.x)*.14;b.y+=(b.home.y-b.y)*.14;b.a*=.82;
-      if(Math.abs(b.home.x-b.x)+Math.abs(b.home.y-b.y)<1.5)homeNow(b);continue}
     if(b.hold){if(NOW<b.hold)continue;[b.vx,b.vy,b.va]=b.kv;b.hold=0}
     const inL=(b.doc?b.y-sY:b.y)>ly;
     if(inL&&W8.liq==='lava'){burnBody(b);continue}
@@ -2133,7 +2129,7 @@ function stepP(dt){
   B.forEach((b,i)=>{const k=Math.floor(b.x/C)+':'+Math.floor(b.y/C);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)});
   B.forEach((bi,i)=>{const gx=Math.floor(bi.x/C),gy=Math.floor(bi.y/C);
     for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const a=grid.get((gx+ox)+':'+(gy+oy));if(!a)continue;
-      for(const j of a){if(j<=i)continue;const bj=B[j];if(bi.hold||bj.hold||bi.frz||bj.frz||bi.ret||bj.ret||bi.dead||bj.dead)continue;const dx=bj.x-bi.x,dy=bj.y-bi.y,R=bi.r+bj.r,d2=dx*dx+dy*dy;
+      for(const j of a){if(j<=i)continue;const bj=B[j];if(bi.hold||bj.hold||bi.frz||bj.frz||bi.dead||bj.dead)continue;const dx=bj.x-bi.x,dy=bj.y-bi.y,R=bi.r+bj.r,d2=dx*dx+dy*dy;
         if(d2>=R*R||d2<1e-4)continue;const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,mi=bi.drag||bi.stuck?0:1,mj=bj.drag||bj.stuck?0:1;if(!mi&&!mj)continue;
         const s=(R-d)/(mi+mj);bi.x-=nx*s*mi;bi.y-=ny*s*mi;bj.x+=nx*s*mj;bj.y+=ny*s*mj;
         const vn=(bj.vx-bi.vx)*nx+(bj.vy-bi.vy)*ny;
@@ -2336,7 +2332,6 @@ const wordCount=()=>B.filter(b=>b.kind==='w').length;
 /* /gravity: невесомость. Хватаешь слово в тексте - оно отрывается, отпускаешь - плавает. Можно бросать, оно отскакивает от краёв.
    Ещё раз /gravity - притяжение вернулось, всё падает вниз экрана */
 let GV=null;
-function homeNow(b){if(b.dead)return;b.dead=true;b.el.remove();if(b.span&&b.span.isConnected)b.span.replaceWith(b.span.textContent)}
 const st7=document.createElement('style');st7.textContent=`body.gvm main{cursor:grab}body.gvm main a{cursor:grab}`;document.head.appendChild(st7);
 function gravity(){
   W8.space=!W8.space;document.body.classList.toggle('gvm',W8.space);
@@ -2735,6 +2730,8 @@ function setStyle(arg){
     const mq=document.createElement('marquee');mq.className='s90bar';mq.setAttribute('scrollamount','6');
     mq.textContent=L('*** Добро пожаловать на мою страничку про ExtremeCore!!! *** Добавьте в Избранное (Ctrl+D) *** Последнее обновление: 13.12.1998 *** Лучше всего смотреть в Netscape Navigator ***','*** Welcome to my ExtremeCore homepage!!! *** Add to Favorites (Ctrl+D) *** Last updated: 12/13/1998 *** Best viewed in Netscape Navigator ***');
     styAdd(mq,'after',top);
+    // бегущая строка прилипает под шапкой и остаётся на месте при прокрутке
+    mq.style.cssText+=`;display:block;position:sticky;top:${top&&getComputedStyle(top).position!=='static'?top.offsetHeight:0}px;z-index:49`;
     const bx=document.createElement('div');bx.className='s90box';
     bx.innerHTML=`<span class="s90uc"><span>${L('САЙТ В РАЗРАБОТКЕ','UNDER CONSTRUCTION')}</span></span><span style="color:#fff;font:13px Arial">${L('Вы посетитель №','You are visitor #')}</span><span class="s90cnt">${String(111+((Date.now()/864e5)|0)%900).padStart(6,'0')}</span>`;
     styAdd(bx,'after',mq);
@@ -2921,7 +2918,55 @@ function styText(c){const f=TXF[c];if(!f)return;SR=7;
   for(const n of list){const v=f(n.data);if(v!==n.data){STX.set(n,n.data);n.data=v}}}
 function styTextOff(){STX.forEach((v,n)=>{if(n.isConnected)n.data=v});STX.clear()}
 
-/* всплывающая реклама в стилях: через 6 секунд, потом раз в 40. Не больше двух сразу, закрывается крестиком */
+/* всплывающая реклама: своя для каждого стиля, не такая, как баннер. Через 6 секунд, потом раз в 40. Не больше двух сразу */
+const POPS={
+  s90:[['🎉 ПОЗДРАВЛЯЕМ!!! 🎉','Вы выиграли БЕСПЛАТНЫЙ МОД!!!<br>Осталось 0 из 1 призов!!!','ЗАБРАТЬ ПРИЗ!!!'],['ВНИМАНИЕ!!!','Ваш Minecraft СЛИШКОМ ЛЁГКИЙ!!!<br>Почини это за 1 клик!!!','ПОЧИНИТЬ!!!']],
+  swin:[['Обнаружен вирус','Файл <b>svidetel.exe</b> уже на вашем компьютере.<br>Лечение: установить ExtremeCore.','Лечить'],['Совет дня','Знаете ли вы, что кровать можно использовать как взрывчатку?','Подробнее…']],
+  s07:[['Скачай ExtremeCore Toolbar!','Панель для браузера: счётчик сердец, прогноз смерти и смайлики 😎','Установить бесплатно'],['Пригласи друга','Пригласи 3 друзей и получи… ничего. Но им будет так же больно.','Пригласить']],
+  sie:[['Ваш компьютер работает медленно?','Найдено 111 проблем. Исправить всё одним модом!','СКАНИРОВАТЬ'],['Горячие сердца в вашем районе','3 сердца хотят познакомиться. Только 1 жизнь.','Познакомиться']],
+  sgb:[['LOW BATTERY','СОХРАНИСЬ, ПОКА НЕ ПОЗДНО.<br>СКАЧАЙ МОД НА НОВЫЙ КАРТРИДЖ.','▶ SAVE'],['НАЙДЕН НОВЫЙ МИР','ВСТАВЬ КАРТРИДЖ EXTREMECORE','▶ START']],
+  scy:[['КРЕДИТ ОДОБРЕН','Тебе выдано: 3 сердца. Ставка: 1 жизнь в месяц. Без возвратов, чумба.','ВЗЯТЬ'],['ВНИМАНИЕ, НЕТРАННЕР','Обнаружен слабый мод. Рекомендуем апгрейд до ExtremeCore.','АПГРЕЙД']],
+  sfo:[['УБЕЖИЩЕ 111 ЖДЁТ ВАС','МЕСТО ЗАБРОНИРОВАНО.<br>ВЫХОД НАРУЖУ НЕ ПРЕДУСМОТРЕН.','ЗАНЯТЬ МЕСТО'],['СООБЩЕНИЕ СМОТРИТЕЛЯ','ВСЕМ ЖИТЕЛЯМ: СУНДУКИ ПУСТЫ. ЭТО НОРМАЛЬНО.','ПРИНЯТЬ']],
+  smc:[['Достижение получено!','Скачать ExtremeCore','Получить'],['Новый рецепт!','Кровать + ночь = взрыв','Открыть книгу']],
+  sst:[['ЧУДО-ЭЛИКСИР ДОКТОРА КОРА','Лечит от лёгкой жизни! Одна капля - и у вас всего три сердца!','Купить флакон'],['ТЕЛЕГРАММА','ВАШ МИР ГОТОВ ТЧК КРОВАТИ ОПАСНЫ ТЧК ПРИЕЗЖАЙТЕ ТЧК','Прочесть']],
+  srb:[['БЕСПЛАТНЫЕ КУБИКИ!!!','Введи пароль от аккаунта, чтобы получить 1000 кубиков (это шутка, не вводи)','Получить :D'],['Builder Club','Вступи в клуб строителей ExtremeCore! Шапка в подарок.','Вступить']]};
+const POPS_EN={
+  s90:[['🎉 CONGRATULATIONS!!! 🎉','You won a FREE MOD!!!<br>0 of 1 prizes left!!!','CLAIM PRIZE!!!'],['WARNING!!!','Your Minecraft is TOO EASY!!!<br>Fix it in 1 click!!!','FIX IT!!!']],
+  swin:[['Virus detected','The file <b>witness.exe</b> is already on your computer.<br>Cure: install ExtremeCore.','Cure'],['Tip of the day','Did you know a bed can be used as an explosive?','More…']],
+  s07:[['Get the ExtremeCore Toolbar!','A browser bar with a heart counter, death forecast and smileys 😎','Install free'],['Invite a friend','Invite 3 friends and get… nothing. But they will suffer too.','Invite']],
+  sie:[['Is your PC running slow?','111 problems found. Fix them all with one mod!','SCAN NOW'],['Hot hearts in your area','3 hearts want to meet you. Only 1 life.','Meet them']],
+  sgb:[['LOW BATTERY','SAVE WHILE YOU CAN.<br>GET THE MOD ON A NEW CARTRIDGE.','▶ SAVE'],['NEW WORLD FOUND','INSERT CARTRIDGE EXTREMECORE','▶ START']],
+  scy:[['CREDIT APPROVED','You got: 3 hearts. Rate: 1 life per month. No refunds, choom.','TAKE IT'],['ATTENTION, NETRUNNER','Weak mod detected. Upgrade to ExtremeCore recommended.','UPGRADE']],
+  sfo:[['VAULT 111 AWAITS YOU','YOUR PLACE IS RESERVED.<br>NO EXIT IS PLANNED.','TAKE YOUR PLACE'],['OVERSEER MESSAGE','ATTENTION RESIDENTS: CHESTS ARE EMPTY. THIS IS NORMAL.','ACKNOWLEDGE']],
+  smc:[['Advancement made!','Download ExtremeCore','Get it'],['New recipe!','Bed + night = explosion','Open book']],
+  sst:[['DR. CORE\'S MIRACLE ELIXIR','Cures an easy life! One drop and you have only three hearts!','Buy a bottle'],['TELEGRAM','YOUR WORLD IS READY STOP BEDS ARE DANGEROUS STOP COME STOP','Read']],
+  srb:[['FREE CUBES!!!','Enter your account password for 1000 cubes (joke, do not do it)','Get them :D'],['Builders Club','Join the ExtremeCore Builders Club! Free hat included.','Join']]};
+const st12=document.createElement('style');
+st12.textContent=`.pp{display:block;text-decoration:none!important;cursor:inherit;font:14px/1.45 Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.pp .ph{font-weight:700;padding:6px 10px}.pp .pt{padding:10px 12px}.pp .pb{display:inline-block;margin:0 12px 12px;padding:4px 14px;font-weight:700}
+.pp.s90{background:#ff0;border:5px dashed #f0f;color:#00f!important;font-family:"Comic Sans MS",cursive;text-align:center;animation:ecshake .5s infinite}
+.pp.s90 .ph{background:#f00;color:#ff0;font-size:18px;animation:ecblk .6s steps(1) infinite}.pp.s90 .pb{background:#0f0;color:#000;border:3px outset #0f0;font-size:16px}
+@keyframes ecshake{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+.pp.swin{background:#c0c0c0;border:2px outset #fff;color:#000!important;font:12px Tahoma,sans-serif}
+.pp.swin .ph{background:linear-gradient(90deg,#800000,#d04010);color:#fff}.pp.swin .pt{display:flex;gap:10px;align-items:center}.pp.swin .pt::before{content:"!";flex:none;width:30px;height:30px;border-radius:50%;background:#ffcc00;color:#000;font:bold 20px/30px Arial;text-align:center}
+.pp.swin .pb{border:2px outset #fff;background:#c0c0c0;font-weight:400}
+.pp.s07{background:linear-gradient(#fff,#eaf4ff);border:2px solid #8fd14f;border-radius:18px;color:#1b3d66!important;font-family:"Trebuchet MS",sans-serif;text-align:center}
+.pp.s07 .ph{color:#ff6a00;font-size:17px}.pp.s07 .pb{border-radius:14px;background:linear-gradient(#ffb04a,#ff7a00);color:#fff}
+.pp.sie{background:#fff;border:3px solid #000;color:#000!important;font:bold 13px Verdana,sans-serif;text-align:center}
+.pp.sie .ph{background:#ff0;color:#f00;font-size:16px;text-decoration:underline}.pp.sie .pb{background:#0a0;color:#fff;border:2px outset #6c6}
+.pp.sgb{background:#0f380f;border:4px solid #306230;color:#9bbc0f!important;font:bold 13px "Courier New",monospace;text-align:center}
+.pp.sgb .ph{background:#9bbc0f;color:#0f380f}.pp.sgb .pb{background:#9bbc0f;color:#0f380f}
+.pp.scy{background:#f3e600;color:#0a0a12!important;font:700 15px "Rajdhani","Arial Narrow",sans-serif;text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% 82%,92% 100%,0 100%)}
+.pp.scy .ph{background:#0a0a12;color:#ff003c;letter-spacing:.1em}.pp.scy .pb{background:#0a0a12;color:#00f0ff}
+.pp.sfo{background:#031a0a;border:3px double #18ff62;color:#18ff62!important;font:14px "Courier New",monospace;text-shadow:0 0 5px rgba(24,255,98,.6)}
+.pp.sfo .ph{border-bottom:1px dashed #18ff62}.pp.sfo .pb{border:1px solid #18ff62}.pp.sfo .pb::before{content:"[ "}.pp.sfo .pb::after{content:" ]"}
+.pp.smc{display:flex;flex-wrap:wrap;align-items:center;background:#212121;border:3px solid #555;box-shadow:inset 0 0 0 2px #000;color:#fff!important;font:bold 14px "Courier New",monospace;text-shadow:2px 2px 0 #3f3f3f}
+.pp.smc .ph{color:#ffff55;width:100%;padding-bottom:0}.pp.smc .pt{padding-top:2px}.pp.smc .pb{margin-left:auto;background:#7a7a7a;border:2px solid #000;box-shadow:inset 2px 2px 0 #b5b5b5,inset -2px -2px 0 #4a4a4a}
+.pp.sst{background:#efe2c0;border:6px double #8a5a1c;color:#2a1a0a!important;font:16px "Palatino Linotype",Georgia,serif;text-align:center}
+.pp.sst .ph{font-variant:small-caps;letter-spacing:.08em;font-size:18px;border-bottom:2px solid #8a5a1c}.pp.sst .pb{background:linear-gradient(#f3cf7a,#b07425);border:2px solid #5a3a14}
+.pp.srb{background:#fff;border:2px solid #0b5ec2;color:#222!important;font:12px Verdana,sans-serif}
+.pp.srb .ph{background:linear-gradient(#5b8ad6,#2f5fae);color:#fff}.pp.srb .pb{background:linear-gradient(#6fe06f,#2ea32e);color:#fff;border:2px solid #1d7a1d}`;
+document.head.appendChild(st12);
 const st10=document.createElement('style');
 st10.textContent=`.spop{position:fixed;z-index:66;width:min(440px,88vw);animation:ecpop .28s ease-out}
 .spop .sad{margin:0;max-width:none}
@@ -2933,9 +2978,11 @@ body.sfo p::before,body.sfo li::before{content:"> ";color:#10b545}
 body.smc main p::before{content:"<Стив> ";color:#aaa}body.en.smc main p::before{content:"<Steve> "}`;
 document.head.appendChild(st10);
 function styPopup(){
-  if(!STY_C||!ADS[STY_C]||document.querySelectorAll('.spop').length>=2)return;
+  if(!STY_C||!POPS[STY_C]||document.querySelectorAll('.spop').length>=2)return;
   const p=document.createElement('div');p.className='spop';
-  const a=document.createElement('a');a.className='sad '+STY_C;a.href=MODR;a.target='_blank';a.rel='noopener';a.innerHTML=en()?ADS[STY_C][1]:ADS[STY_C][0];
+  const set=(en()?POPS_EN:POPS)[STY_C],[h,t,btn]=set[Math.random()*set.length|0];
+  const a=document.createElement('a');a.className='pp '+STY_C;a.href=MODR;a.target='_blank';a.rel='noopener';
+  a.innerHTML=`<div class="ph">${h}</div><div class="pt">${t}</div><span class="pb">${btn}</span>`;
   const x=document.createElement('button');x.className='spx2';x.textContent='×';x.title=L('закрыть','close');x.onclick=e=>{e.preventDefault();e.stopPropagation();p.remove()};
   const tg=document.createElement('span');tg.className='tg';tg.textContent=L('реклама','ad');
   p.append(a,tg,x);p.style.left=Math.round(16+Math.random()*Math.max(0,innerWidth-480))+'px';p.style.top=Math.round(70+Math.random()*Math.max(0,innerHeight-320))+'px';
