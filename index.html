@@ -2035,6 +2035,759 @@ q.addEventListener('input',()=>{
 if(/[?&]badapple\b/.test(location.search))setTimeout(start,500); // для проверки: адрес ...?badapple
 })();
 
+/* Команды в поиске (Enter): /give diamond [n], /tp [раздел], /gamemode creative|survival, /clear.
+   Слово «кровать» в тексте взрывается: буквы вокруг становятся физическими и падают, остаётся воронка.
+   Всё сбрасывается перезагрузкой или /clear. Картинка алмаза: diamond.png рядом с index.html (если нет - рисуется своя) */
+(()=>{
+const q=document.getElementById('q');
+const en=()=>document.body.classList.contains('en'),L=(ru,e)=>en()?e:ru;
+const root=document.documentElement;
+const st=document.createElement('style');
+st.textContent=`.phy{position:fixed;left:0;top:0;z-index:44;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;white-space:pre;text-align:center;contain:layout style}
+.phy.grab{cursor:grabbing}
+.phy.dia{width:40px;height:40px}
+.phy.dia img,.phy.dia svg{width:100%;height:100%;image-rendering:pixelated;pointer-events:none;display:block}
+.bx{visibility:hidden}
+.bed{cursor:pointer}
+.scorch{position:absolute;pointer-events:none;border-radius:50%;z-index:1;background:radial-gradient(circle,rgba(0,0,0,.8) 0,rgba(22,12,7,.65) 38%,rgba(70,28,12,.28) 60%,transparent 70%)}
+.boom{position:fixed;pointer-events:none;z-index:46;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,226,170,.85) 28%,transparent 70%);animation:ecboom .35s ease-out forwards}
+@keyframes ecboom{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.puff,.tpp{position:fixed;pointer-events:none;z-index:46;animation:ecpuff 1s ease-out forwards}
+.tpp{width:6px;height:6px;background:#c77dff;animation-duration:.8s}
+@keyframes ecpuff{to{transform:translate(var(--dx),var(--dy)) scale(2);opacity:0}}
+.tpf{position:fixed;inset:0;pointer-events:none;z-index:46;background:#3a0f5c;animation:ectpf .5s ease-out forwards}
+@keyframes ectpf{from{opacity:.55}to{opacity:0}}
+.shake{animation:ecshk .3s}
+@keyframes ecshk{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+#cchat{position:fixed;left:14px;bottom:84px;z-index:47;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:13px/1.5 var(--f)}
+#cchat div{background:rgba(0,0,0,.65);color:#e9e6de;padding:1px 8px;transition:opacity .5s}
+#cchat div.err{color:#e05a4f}
+#cchat .help{background:rgba(0,0,0,.78);padding:6px 12px 7px;display:flex;flex-direction:column;gap:1px;max-width:min(560px,calc(100vw - 28px));transition:opacity .5s}
+#cchat .help div{background:none;padding:0}
+#cchat .help .hh{color:#ffd84a;margin-bottom:3px}
+#cchat .help .hc{color:#ffd84a;cursor:pointer;pointer-events:auto}
+#cchat .help .hc:hover{text-decoration:underline}
+#cchat .help .hd{color:#bdb8ad}
+#cchat .help .hf{color:#77736a;margin-top:4px;font-size:12px}
+#crbar{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);z-index:47;font:12px/1.5 var(--f);color:#e9e6de;background:rgba(0,0,0,.75);padding:3px 10px;pointer-events:none;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+.cw{display:inline-block;position:relative}
+body.crea,body.crea *{cursor:grab}
+body.crea{user-select:none;-webkit-user-select:none}
+body.crea input,body.crea textarea{cursor:text}
+.cw.drag{cursor:grabbing;z-index:43;outline:1px dashed #c0362c}
+.cw[contenteditable]{outline:1px solid #c0362c;cursor:text!important;user-select:text;-webkit-user-select:text}`;
+document.head.appendChild(st);
+
+/* чат как в игре */
+const chat=document.createElement('div');chat.id='cchat';root.appendChild(chat);
+function say(t,err){const d=document.createElement('div');d.textContent=t;if(err)d.className='err';chat.appendChild(d);
+  while(chat.children.length>6)chat.firstChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),500)},4500)}
+
+/* физика: всё круглое, гравитация, пол - низ экрана (на сугробе), стены по краям. Можно хватать и бросать */
+const B=[];let raf=0,lastT=0,still=0,NOW=0;const G=2400,MAXL=600;
+// общее состояние новых команд: невесомость, жидкость (water/lava) и её уровень 0..1, порталы
+const W8={space:false,doc:false,liq:null,lvl:0,portals:[]};
+const floorY=()=>innerHeight-(document.body.classList.contains('ny')?12:0);
+// пока буква «держится» на месте перед вылетом, она чуть дрожит. Прилипшие тела (динамит) едут вместе со страницей
+function render(b){const j=b.hold?(Math.random()-.5)*1.6:0,k=b.hold?(Math.random()-.5)*1.6:0;
+  if(b.stuck&&!b.doc){b.x=b.sx-scrollX;b.y=b.sy-scrollY}
+  const ox=b.doc?scrollX:0,oy=b.doc?scrollY:0;
+  b.el.style.transform=`translate(${b.x-ox-b.w/2+j}px,${b.y-oy-b.h/2+k}px) rotate(${b.a}deg)`}
+// b.doc - тело живёт в координатах всей страницы (после /gravity), а не экрана. VX/VY - его место на экране
+const VX=b=>b.doc?b.x-scrollX:b.x,VY=b=>b.doc?b.y-scrollY:b.y;
+addEventListener('scroll',()=>{for(const b of B)if((b.stuck||b.doc)&&!b.frz)render(b);if(W8.doc&&B.length)wake()},{passive:true});
+function addBody(el,x,y,w,h,vx,vy,va,kind){
+  el.classList.add('phy');root.appendChild(el);
+  const b={el,x,y,w,h,r:kind==='l'?Math.max(3,Math.min(w,h)*.45):kind==='w'?Math.max(4,h*.5):Math.max(4,(w+h)/4),vx,vy,a:0,va,kind,drag:false,px:x,py:y};
+  B.push(b);el.addEventListener('pointerdown',e=>grab(e,b));
+  if(W8.doc){b.doc=true;b.x+=scrollX;b.y+=scrollY;b.px=b.x;b.py=b.y}
+  render(b);
+  if(kind==='l'){let n=0;for(const o of B)if(o.kind==='l')n++;if(n>MAXL){const i=B.findIndex(o=>o.kind==='l');B[i].el.remove();B.splice(i,1)}}
+  wake();return b}
+function wake(){still=0;if(!raf){lastT=performance.now();raf=requestAnimationFrame(loop)}}
+function stepP(dt){
+  const fl=floorY(),W=innerWidth,H=innerHeight,ly=W8.liq?H*(1-W8.lvl):Infinity,sp=W8.space,sX=scrollX,sY=scrollY;
+  const dW=document.documentElement.clientWidth,dH=document.documentElement.scrollHeight;
+  for(const b of B){if(b.drag||b.stuck||b.dead)continue;
+    if(b.doc){const vy=b.y-sY; // далеко от экрана - тело замирает и прячется, чтобы не тормозить
+      if(vy<-H*.6||vy>H*1.6){if(!b.frz){b.frz=1;b.el.style.display='none'}continue}
+      if(b.frz){b.frz=0;b.el.style.display=''}}
+    if(b.ret){ // гравитация вернулась: слово плавно летит обратно на своё место в тексте и встаёт туда
+      b.x+=(b.home.x-b.x)*.14;b.y+=(b.home.y-b.y)*.14;b.a*=.82;
+      if(Math.abs(b.home.x-b.x)+Math.abs(b.home.y-b.y)<1.5)homeNow(b);continue}
+    if(b.hold){if(NOW<b.hold)continue;[b.vx,b.vy,b.va]=b.kv;b.hold=0}
+    const inL=(b.doc?b.y-sY:b.y)>ly;
+    if(inL&&W8.liq==='lava'){burnBody(b);continue}
+    let g=sp?0:G*(b.g||1);
+    if(inL){g*=.2;const k=1-2.4*dt;b.vx*=k;b.vy*=k;b.va*=k} // в воде тонет медленно и вязко
+    b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;
+    const e=sp?.92:.4,FLY=b.doc?dH-2:fl,WR=b.doc?dW:W;
+    if(b.y+b.r>FLY){b.y=FLY-b.r;if(sp)b.vy=-Math.abs(b.vy)*e;else{b.vy=b.vy>140?-b.vy*.28:0;b.vx*=.86;b.va=b.va*.8+(b.vx/b.r*57.3)*.2}}
+    if(sp&&b.y-b.r<0){b.y=b.r;b.vy=Math.abs(b.vy)*e}
+    if(b.x-b.r<0){b.x=b.r;b.vx=Math.abs(b.vx)*e}
+    if(b.x+b.r>WR){b.x=WR-b.r;b.vx=-Math.abs(b.vx)*e}
+    if(W8.portals.length===2&&!(b.pc>NOW)){const bx=VX(b),by=VY(b);for(let i=0;i<2;i++){const p=W8.portals[i];
+      if(bx>p.x&&bx<p.x+p.w&&by>p.y&&by<p.y+p.h){const o=W8.portals[1-i];b.x=o.x+o.w/2+(b.doc?sX:0);b.y=o.y+o.h/2+(b.doc?sY:0);b.pc=NOW+700;portalFx(o);break}}}}
+  for(let i=B.length-1;i>=0;i--)if(B[i].dead)B.splice(i,1);
+  const C=48,grid=new Map();
+  B.forEach((b,i)=>{const k=Math.floor(b.x/C)+':'+Math.floor(b.y/C);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)});
+  B.forEach((bi,i)=>{const gx=Math.floor(bi.x/C),gy=Math.floor(bi.y/C);
+    for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const a=grid.get((gx+ox)+':'+(gy+oy));if(!a)continue;
+      for(const j of a){if(j<=i)continue;const bj=B[j];if(bi.hold||bj.hold||bi.frz||bj.frz||bi.ret||bj.ret||bi.dead||bj.dead)continue;const dx=bj.x-bi.x,dy=bj.y-bi.y,R=bi.r+bj.r,d2=dx*dx+dy*dy;
+        if(d2>=R*R||d2<1e-4)continue;const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,mi=bi.drag||bi.stuck?0:1,mj=bj.drag||bj.stuck?0:1;if(!mi&&!mj)continue;
+        const s=(R-d)/(mi+mj);bi.x-=nx*s*mi;bi.y-=ny*s*mi;bj.x+=nx*s*mj;bj.y+=ny*s*mj;
+        const vn=(bj.vx-bi.vx)*nx+(bj.vy-bi.vy)*ny;
+        if(vn<0){const im=-1.2*vn/(mi+mj);bi.vx-=im*nx*mi;bi.vy-=im*ny*mi;bj.vx+=im*nx*mj;bj.vy+=im*ny*mj}}}});
+}
+function loop(t){NOW=t;
+  const dt=Math.min(.033,(t-lastT)/1000);lastT=t;for(let i=0;i<3;i++)stepP(dt/3);
+  let mx=0,dr=false;for(const b of B){if(b.frz)continue;render(b);if(b.drag)dr=true;mx=Math.max(mx,Math.abs(b.x-b.px)+Math.abs(b.y-b.py));b.px=b.x;b.py=b.y}
+  still=(mx<.3&&!dr)?still+1:0;
+  if(!B.length||(still>60&&!B.some(b=>b.hold)&&!W8.space)){raf=0;return}
+  raf=requestAnimationFrame(loop)}
+addEventListener('resize',()=>{if(B.length)wake()});
+// хватать и бросать. Короткий клик без движения - b.onTap (например, поджечь динамит), отпустил после перетаскивания - b.onDrop
+function grab(e,b){
+  e.preventDefault();e.stopPropagation();
+  const wasStuck=b.stuck;if(b.stuck){b.stuck=false}
+  b.drag=true;b.vx=b.vy=b.va=0;b.el.classList.add('grab');
+  try{b.el.setPointerCapture(e.pointerId)}catch(_){}
+  const ox=e.clientX-VX(b),oy=e.clientY-VY(b),sx0=e.clientX,sy0=e.clientY;let lt=performance.now(),mvd=false;
+  const mv=ev=>{if(!mvd&&Math.abs(ev.clientX-sx0)+Math.abs(ev.clientY-sy0)<5)return;mvd=true;
+    const t=performance.now(),d=Math.max(8,t-lt)/1000,nx=ev.clientX-ox+(b.doc?scrollX:0),ny=ev.clientY-oy+(b.doc?scrollY:0);
+    b.vx=b.vx*.4+(nx-b.x)/d*.6;b.vy=b.vy*.4+(ny-b.y)/d*.6;b.x=nx;b.y=ny;lt=t;render(b);wake()};
+  const up=()=>{b.drag=false;b.el.classList.remove('grab');
+    b.el.removeEventListener('pointermove',mv);b.el.removeEventListener('pointerup',up);b.el.removeEventListener('pointercancel',up);
+    if(!mvd){if(wasStuck)b.stuck=true;b.vx=b.vy=0;if(b.onTap)b.onTap(b);wake();return}
+    if(performance.now()-lt>90){b.vx=b.vy=0}
+    const v=Math.hypot(b.vx,b.vy);if(v>3200){b.vx*=3200/v;b.vy*=3200/v}b.va=b.vx*.4;
+    if(b.onDrop)b.onDrop(b);wake()};
+  b.el.addEventListener('pointermove',mv);b.el.addEventListener('pointerup',up);b.el.addEventListener('pointercancel',up);wake()}
+
+/* буква как физическое тело, тем же шрифтом и цветом, что и в тексте */
+function letter(ch,r,cs,vx,vy,va,hold){
+  const el=document.createElement('div');el.textContent=ch;
+  el.style.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  el.style.color=cs.color;el.style.textTransform=cs.textTransform;
+  el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.lineHeight=r.height+'px';
+  const b=addBody(el,r.left+r.width/2,r.top+r.height/2,r.width,r.height,hold?0:vx,hold?0:vy,hold?0:va,'l');
+  if(hold){b.hold=hold;b.kv=[vx,vy,va]}return b}
+const hidden=p=>!!p.closest('.sp:not(.open)')&&!document.body.classList.contains('allsp'); // закрытый спойлер не взрываем
+
+/* /give diamond */
+const GEM=['...cc...','..cwcc..','.cwcccd.','cwccccdd','.cccccd.','..cccd..','...cd...'],GC={c:'#5fe3d6',w:'#e6fffc',d:'#1d8c84'};
+const GEM_SVG=`<svg viewBox="0 0 8 7" shape-rendering="crispEdges">${GEM.map((row,y)=>[...row].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${GC[ch]}"/>`).join('')).join('')}</svg>`;
+let diaP=null;
+const diaReady=()=>diaP||(diaP=new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src='diamond.png'}));
+async function give(n){
+  const have=B.filter(b=>b.kind==='d').length,k=Math.min(n,5-have);
+  if(k<=0){say(L('Больше пяти нельзя. Жадность.','Five is the limit. Greed.'),1);return}
+  const img=await diaReady();
+  for(let i=0;i<k;i++)setTimeout(()=>{const el=document.createElement('div');el.className='dia';
+    if(img){const im=new Image();im.src='diamond.png';im.draggable=false;el.appendChild(im)}else el.innerHTML=GEM_SVG;
+    addBody(el,60+Math.random()*(innerWidth-120),-40-Math.random()*60,40,40,(Math.random()-.5)*240,0,(Math.random()-.5)*500,'d')},i*180);
+  say(L(`Выдано: [Алмаз] × ${k}`,`Gave ${k} [Diamond]`));
+  if(k<n)say(L('Больше пяти нельзя. Жадность.','Five is the limit. Greed.'),1)}
+
+/* /tp */
+function sections(){const seen=new Set(),out=[];
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{const id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id||seen.has(id))return;
+    const t=document.getElementById(id);if(!t||!t.offsetParent)return;seen.add(id);out.push({t,id,name:a.textContent.trim()})});return out}
+function tp(want){
+  const S=sections();if(!S.length){say(L('Некуда.','Nowhere to go.'),1);return}
+  let s;want=want.trim().toLowerCase();
+  if(want){s=S.find(o=>o.name.toLowerCase().includes(want)||o.id.toLowerCase()===want);if(!s){say(L('Такого места нет: ','No such place: ')+want,1);return}}
+  else{const cur=S.reduce((m,o)=>Math.abs(o.t.getBoundingClientRect().top)<Math.abs(m.t.getBoundingClientRect().top)?o:m);const rest=S.filter(o=>o!==cur);s=rest[Math.random()*rest.length|0]||cur}
+  const burst=()=>{for(let i=0;i<26;i++){const p=document.createElement('div');p.className='tpp';
+    p.style.cssText=`left:${innerWidth/2+(Math.random()-.5)*innerWidth*.6}px;top:${innerHeight/2+(Math.random()-.5)*innerHeight*.6}px;--dx:${(Math.random()-.5)*60}px;--dy:${-20-Math.random()*60}px`;
+    root.appendChild(p);setTimeout(()=>p.remove(),800)}};
+  burst();const f=document.createElement('div');f.className='tpf';root.appendChild(f);setTimeout(()=>f.remove(),500);
+  setTimeout(()=>{s.t.scrollIntoView({block:'start',behavior:'instant'});burst()},120);
+  say(L('Телепортирован: ','Teleported to ')+s.name)}
+
+/* творческий режим: тащить слова, двойной клик - переименовать, shift+клик - сломать, alt+тащить - копия */
+let crea=false,blockClick=false;
+const bar=document.createElement('div');bar.id='crbar';bar.style.display='none';root.appendChild(bar);
+function setCrea(on){crea=on;document.body.classList.toggle('crea',on);bar.style.display=on?'':'none';
+  bar.textContent=L('творческий режим · тащи слово · двойной клик - переименовать · shift+клик - сломать · alt+тащи - копия',
+    'creative mode · drag a word · double click - rename · shift+click - break · alt+drag - copy')}
+const UI='input,textarea,button,select,#cchat,#crbar,.phy,.prt,script,style,svg,canvas,[contenteditable]';
+function wordAt(x,y){
+  let node,off;
+  if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;node=p.offsetNode;off=p.offset}
+  else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;node=r.startContainer;off=r.startOffset}
+  if(!node||node.nodeType!==3)return null;
+  const p=node.parentElement;if(!p||p.closest(UI)||p.closest('.bx')||hidden(p))return null;
+  if(p.classList.contains('cw'))return p;
+  const s=node.data;let a=off,b=off;
+  while(a>0&&!/\s/.test(s[a-1]))a--;while(b<s.length&&!/\s/.test(s[b]))b++;if(a===b)return null;
+  const rg=document.createRange();rg.setStart(node,a);rg.setEnd(node,b);const rr=rg.getBoundingClientRect();
+  if(x<rr.left-2||x>rr.right+2||y<rr.top-2||y>rr.bottom+2)return null;
+  const sp=document.createElement('span');sp.className='cw';sp.dataset.o=s.slice(a,b);rg.surroundContents(sp);return sp}
+function startDrag(w,e){
+  const sx=e.clientX,sy=e.clientY,m=(w.style.transform.match(/-?[\d.]+/g)||[]).map(Number),ox=m[0]||0,oy=m[1]||0;let moved=false;
+  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)<4)return;moved=true;w.classList.add('drag');w.style.transform=`translate(${ox+dx}px,${oy+dy}px)`};
+  const up=()=>{removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);w.classList.remove('drag');
+    if(moved){blockClick=true;setTimeout(()=>blockClick=false,400)}else if(w.dataset.clone)w.remove()};
+  addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true)}
+function breakWord(w){
+  const rg=document.createRange(),tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT);let n;
+  while(n=tw.nextNode()){const cs=getComputedStyle(n.parentElement);
+    for(let i=0;i<n.data.length;i++){if(/\s/.test(n.data[i]))continue;rg.setStart(n,i);rg.setEnd(n,i+1);const r=rg.getBoundingClientRect();if(!r.width)continue;
+      letter(n.data[i],r,cs,(Math.random()-.5)*260,-120-Math.random()*240,(Math.random()-.5)*600)}}
+  w.style.visibility='hidden'}
+document.addEventListener('pointerdown',e=>{
+  if(!crea||e.button!==0||e.target.closest(UI))return;
+  let w=wordAt(e.clientX,e.clientY);if(!w)return;e.preventDefault();
+  if(e.shiftKey){breakWord(w);blockClick=true;setTimeout(()=>blockClick=false,400);return}
+  if(e.altKey){const c=w.cloneNode(true);c.dataset.clone='1';w.after(c);w=c;blockClick=true;setTimeout(()=>blockClick=false,400)}
+  startDrag(w,e)},true);
+document.addEventListener('click',e=>{if(blockClick){blockClick=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('dragstart',e=>{if(crea)e.preventDefault()},true);
+document.addEventListener('dblclick',e=>{
+  if(!crea||e.target.closest(UI))return;const w=e.target.closest('.cw')||wordAt(e.clientX,e.clientY);if(!w)return;
+  e.preventDefault();e.stopPropagation();w.contentEditable='true';w.focus();
+  const s=getSelection(),r=document.createRange();r.selectNodeContents(w);s.removeAllRanges();s.addRange(r);
+  const kd=ev=>{ev.stopPropagation();if(ev.key==='Enter'||ev.key==='Escape'){ev.preventDefault();if(ev.key==='Escape')w.textContent=w.dataset.o;w.blur()}};
+  const done=()=>{w.removeAttribute('contenteditable');if(!w.textContent.trim())w.textContent=w.dataset.o;w.removeEventListener('blur',done);w.removeEventListener('keydown',kd)};
+  w.addEventListener('blur',done);w.addEventListener('keydown',kd)},true);
+
+/* кровать взрывается */
+const BED=/(?<![а-яёa-z])(кроват(?:ями|ях|ям|ью|ей|ь|и)|beds?)(?![а-яёa-z])/gi;
+(()=>{const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    const p=n.parentElement;if(!p||p.closest('script,style,a,button,input,textarea,code,.eoe,.bed,#cchat,#crbar'))return 2;BED.lastIndex=0;return BED.test(n.data)?1:2}});
+  const list=[];let n;while(n=tw.nextNode())list.push(n);
+  for(const node of list){const s=node.data,f=document.createDocumentFragment();let last=0;BED.lastIndex=0;let m;
+    while(m=BED.exec(s)){f.append(s.slice(last,m.index));const b=document.createElement('span');b.className='bed';b.textContent=m[0];f.append(b);last=m.index+m[0].length}
+    f.append(s.slice(last));node.replaceWith(f)}})();
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.bed');if(!b||hidden(b))return;
+  e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect();explode(r.left+r.width/2,r.top+r.height/2,120)});
+function explode(cx,cy,R){
+  const rg=document.createRange(),nodes=[];
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(!n.data.trim())return 2;const p=n.parentElement;if(!p||p.closest('script,style,noscript,textarea,.bx,'+UI)||hidden(p))return 2;return 1}});
+  let n;while(n=tw.nextNode()){rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.right>cx-R&&r.left<cx+R&&r.bottom>cy-R&&r.top<cy+R){nodes.push(n);break}}
+  const hits=[];let total=0;
+  for(const node of nodes){const s=node.data,idx=[];
+    for(let i=0;i<s.length;i++){if(/\s/.test(s[i]))continue;rg.setStart(node,i);rg.setEnd(node,i+1);const r=rg.getBoundingClientRect();if(!r.width)continue;
+      const dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,rr=R*(.82+Math.random()*.32);if(dx*dx+dy*dy<rr*rr)idx.push({i,r,dx,dy})}
+    if(idx.length){hits.push({node,idx,cs:getComputedStyle(node.parentElement)});total+=idx.length}}
+  const keep=Math.min(1,450/Math.max(1,total));
+  const t0=performance.now();
+  for(const h of hits)for(const c of h.idx){if(Math.random()>keep)continue;const d=Math.max(1,Math.hypot(c.dx,c.dy)),k=1-Math.min(1,d/R),sp=110+330*k;
+    // буква появляется точно на своём месте, дрожит и отрывается: сначала у центра взрыва, потом дальше
+    const lb=letter(h.node.data[c.i],c.r,h.cs,c.dx/d*sp+(Math.random()-.5)*60,c.dy/d*sp-230*k-Math.random()*80,(Math.random()-.5)*240,t0+90+(d/R)*380+Math.random()*90);lb.g=.35}
+  for(const h of hits){const s=h.node.data,f=document.createDocumentFragment();let last=0;
+    for(const c of h.idx){f.append(s.slice(last,c.i));const x=document.createElement('span');x.className='bx';x.textContent=s[c.i];f.append(x);last=c.i+1}
+    f.append(s.slice(last));h.node.replaceWith(f)}
+  const bm=document.createElement('div');bm.className='boom';bm.style.cssText=`left:${cx-R}px;top:${cy-R}px;width:${R*2}px;height:${R*2}px`;root.appendChild(bm);setTimeout(()=>bm.remove(),400);
+  for(let i=0;i<14;i++){const p=document.createElement('div'),s=8+Math.random()*10;p.className='puff';
+    p.style.cssText=`left:${cx-s/2}px;top:${cy-s/2}px;width:${s}px;height:${s}px;background:hsl(0,0%,${40+Math.random()*40}%);--dx:${(Math.random()-.5)*R*1.6}px;--dy:${(Math.random()-.5)*R*1.6-30}px`;
+    root.appendChild(p);setTimeout(()=>p.remove(),1000)}
+  // трясём только содержимое страницы. Не html: тряска html ломает fixed-слои, и буквы на время уезжали за экран
+  const sh=document.querySelector('.wrap')||document.querySelector('main');
+  if(sh){sh.classList.remove('shake');void sh.offsetWidth;sh.classList.add('shake');setTimeout(()=>sh.classList.remove('shake'),320)}
+  for(const b of B){const dx=VX(b)-cx,dy=VY(b)-cy,d=Math.max(1,Math.hypot(dx,dy));if(d<R*1.8){const f=(1-d/(R*1.8))*1200;b.vx+=dx/d*f;b.vy+=dy/d*f-200}}
+  wake()}
+
+/* ===== новые команды: общие куски ===== */
+const st2=document.createElement('style');
+st2.textContent=`.mw{display:inline-block;transform-origin:50% 100%}
+.mw.wnd{animation:ecwind 1.3s ease-in-out 2}
+@keyframes ecwind{0%{rotate:0deg}25%{rotate:-8deg}55%{rotate:5deg}80%{rotate:-2deg}100%{rotate:0deg}}`;
+document.head.appendChild(st2);
+const TXT_SKIP='script,style,noscript,input,textarea,.top,#egg,#afk,#bapi,#cac,.bx,.cw,.mw,.ench,'+UI;
+function visText(n){if(!n.data.trim())return false;const p=n.parentElement;if(!p||p.closest(TXT_SKIP)||hidden(p))return false;
+  return p.checkVisibility?p.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}):!!p.getClientRects().length}
+// все слова, которые сейчас видно на экране: [{node,a,b,r}]
+function wordsInView(pad=0){
+  const out=[],rg=document.createRange(),H=innerHeight,Wd=innerWidth;
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>visText(n)?1:2});let n;
+  while(n=tw.nextNode()){rg.selectNodeContents(n);let vis=false;for(const r of rg.getClientRects())if(r.bottom>-pad&&r.top<H+pad&&r.right>0&&r.left<Wd){vis=true;break}
+    if(!vis)continue;const re=/\S+/g;let m;
+    while(m=re.exec(n.data)){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);const r=rg.getBoundingClientRect();
+      if(r.width&&r.bottom>-pad&&r.top<H+pad&&r.right>0&&r.left<Wd)out.push({node:n,a:m.index,b:m.index+m[0].length,r})}}
+  return out}
+// слово под курсором, без изменения страницы
+function wordRangeAt(x,y){let node,off;
+  if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;node=p.offsetNode;off=p.offset}
+  else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;node=r.startContainer;off=r.startOffset}
+  if(!node||node.nodeType!==3||!visText(node))return null;const s=node.data;let a=off,b=off;
+  while(a>0&&!/\s/.test(s[a-1]))a--;while(b<s.length&&!/\s/.test(s[b]))b++;if(a===b)return null;
+  const rg=document.createRange();rg.setStart(node,a);rg.setEnd(node,b);const r=rg.getBoundingClientRect();
+  if(x<r.left-3||x>r.right+3||y<r.top-3||y>r.bottom+3)return null;return{node,a,b,r}}
+// слова уходят из текста, на их месте остаётся пустое место (span.bx, его возвращает /clear)
+function hideWords(list){
+  const by=new Map();for(const w of list){let a=by.get(w.node);if(!a)by.set(w.node,a=[]);a.push(w)}
+  by.forEach((ws,node)=>{if(!node.parentNode)return;const cs=getComputedStyle(node.parentElement),s=node.data,f=document.createDocumentFragment();ws.sort((x,y)=>x.a-y.a);let last=0;
+    for(const w of ws){w.cs=cs;w.text=s.slice(w.a,w.b);f.append(s.slice(last,w.a));const x=document.createElement('span');x.className='bx';x.textContent=w.text;f.append(x);w.span=x;last=w.b}
+    f.append(s.slice(last));node.replaceWith(f)});
+  return list.filter(w=>w.cs)}
+// слово целиком как физическое тело, тем же шрифтом
+function wordBody(w,vx,vy,va,hold){
+  const el=document.createElement('div'),cs=w.cs,r=w.r;el.textContent=w.text;
+  el.style.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;el.style.color=cs.color;el.style.textTransform=cs.textTransform;
+  el.style.width=r.width+'px';el.style.height=r.height+'px';el.style.lineHeight=r.height+'px';
+  const b=addBody(el,r.left+r.width/2,r.top+r.height/2,r.width,r.height,hold?0:vx,hold?0:vy,hold?0:va,'w');
+  if(hold){b.hold=hold;b.kv=[vx,vy,va]}return b}
+const wordCount=()=>B.filter(b=>b.kind==='w').length;
+
+/* /gravity: невесомость. Хватаешь слово в тексте - оно отрывается, отпускаешь - плавает. Можно бросать, оно отскакивает от краёв.
+   Ещё раз /gravity - притяжение вернулось, всё падает вниз экрана */
+let GV=null;
+function homeNow(b){if(b.dead)return;b.dead=true;b.el.remove();if(b.span&&b.span.isConnected)b.span.replaceWith(b.span.textContent)}
+const st7=document.createElement('style');st7.textContent=`body.gvm main{cursor:grab}body.gvm main a{cursor:grab}`;document.head.appendChild(st7);
+function gravity(){
+  W8.space=!W8.space;document.body.classList.toggle('gvm',W8.space);
+  if(W8.space)for(const b of B)if(!b.stuck){b.vy-=60+Math.random()*60;b.vx+=(Math.random()-.5)*60;b.va+=(Math.random()-.5)*40}
+  say(W8.space?L('Невесомость. Хватай слово в тексте, отпусти - оно полетит. Ещё раз /gravity - вернуть притяжение.','Zero gravity. Grab a word in the text and let go - it floats. /gravity again to turn gravity back on.')
+    :L('Гравитация вернулась.','Gravity is back.'));wake()}
+document.addEventListener('pointerdown',e=>{
+  if(!W8.space||crea||SB||PX||e.button!==0||e.target.closest(UI+',.top,#cac'))return;
+  const w=wordRangeAt(e.clientX,e.clientY);if(!w)return;
+  const [h]=hideWords([w]);if(!h)return;
+  blockClick=true;setTimeout(()=>blockClick=false,400);
+  const b=wordBody(h,0,0,0);b.span=h.span;grab(e,b)},true);
+
+/* слова в тексте, обёрнутые в span.mw: их тянет магнит и качает ветер. Слово при этом остаётся в тексте */
+const MWS=[];
+function wrapMW(){
+  const by=new Map();for(const w of wordsInView(200)){let a=by.get(w.node);if(!a)by.set(w.node,a=[]);a.push(w)}
+  by.forEach((list,node)=>{if(!node.parentNode)return;const s=node.data,f=document.createDocumentFragment();let last=0;
+    for(const w of list){f.append(s.slice(last,w.a));const sp=document.createElement('span');sp.className='mw';sp.textContent=s.slice(w.a,w.b);f.append(sp);MWS.push({el:sp,x:0,y:0});last=w.b}
+    f.append(s.slice(last));node.replaceWith(f)})}
+
+/* /magnet: слова рядом с курсором тянутся к нему, а за радиусом плавно возвращаются на своё место */
+let MG=null;
+function magnet(){
+  if(MG){stopMagnet();say(L('Магнит выключен.','Magnet off.'));return}
+  MG={mx:-1e4,my:-1e4,raf:0};wrapMW();
+  MG.mv=e=>{MG.mx=e.clientX;MG.my=e.clientY;mgKick()};MG.sc=()=>{wrapMW();mgKick()};MG.out=()=>{MG.mx=MG.my=-1e4;mgKick()};
+  addEventListener('pointermove',MG.mv,{passive:true});addEventListener('scroll',MG.sc,{passive:true});document.addEventListener('pointerleave',MG.out);
+  say(L('Магнит включён. Води курсором по тексту. Ещё раз /magnet - выключить.','Magnet on. Move the cursor over the text. /magnet again to turn it off.'))}
+function mgKick(){if(MG&&!MG.raf)MG.raf=requestAnimationFrame(mgFrame)}
+function mgFrame(){
+  if(!MG)return;MG.raf=0;const R=150,mx=MG.mx,my=MG.my,H=innerHeight,pos=[];let moving=false;
+  for(const o of MWS){if(!o.el.isConnected){pos.push(null);continue}const r=o.el.getBoundingClientRect();pos.push(r.bottom<-200||r.top>H+200?null:[r.left+r.width/2-o.x,r.top+r.height/2-o.y])}
+  MWS.forEach((o,i)=>{const p=pos[i];if(!p)return;let tx=0,ty=0;const dx=mx-p[0],dy=my-p[1],d=Math.hypot(dx,dy);
+    if(d<R){const f=Math.pow(1-d/R,.7)*.92;tx=dx*f;ty=dy*f}
+    const nx=o.x+(tx-o.x)*.16,ny=o.y+(ty-o.y)*.16;
+    if(Math.abs(nx-o.x)>.05||Math.abs(ny-o.y)>.05||Math.abs(nx)>.05||Math.abs(ny)>.05){moving=true}
+    if(nx!==o.x||ny!==o.y){o.x=Math.abs(nx)<.05?0:nx;o.y=Math.abs(ny)<.05?0:ny;o.el.style.transform=o.x||o.y?`translate(${o.x}px,${o.y}px)`:''}});
+  if(moving)mgKick()}
+function stopMagnet(){if(!MG)return;removeEventListener('pointermove',MG.mv);removeEventListener('scroll',MG.sc);document.removeEventListener('pointerleave',MG.out);
+  cancelAnimationFrame(MG.raf);MG=null;for(const o of MWS){o.x=o.y=0;o.el.style.transform=''}}
+
+/* /wind: порыв ветра проходит по экрану слева направо, слова качаются и остаются на месте */
+function wind(){
+  wrapMW();const W=innerWidth,H=innerHeight;
+  for(const o of MWS)o.el.classList.remove('wnd');void document.body.offsetWidth;
+  for(const o of MWS){if(!o.el.isConnected)continue;const r=o.el.getBoundingClientRect();if(r.bottom<0||r.top>H)continue;
+    o.el.style.animationDelay=(r.left/W*.9+Math.random()*.12).toFixed(2)+'s';o.el.classList.add('wnd')}
+  setTimeout(()=>MWS.forEach(o=>o.el.classList.remove('wnd')),4000);
+  for(const b of B)if(!b.stuck){b.vx+=160+Math.random()*120;b.vy-=30*Math.random()}wake();
+  say(L('Подул ветер.','The wind picks up.'))}
+
+/* пиксельные спрайты из строк. Свою картинку можно положить рядом с index.html: tnt.png, snowball.png - тогда берётся она */
+function pxSVG(rows,pal){return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rows.map((row,y)=>[...row].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`}
+const imgOk={};function hasImg(f){return imgOk[f]||(imgOk[f]=new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=f}))}
+async function sprite(el,file,svg){if(await hasImg(file)){const im=new Image();im.src=file;im.draggable=false;el.appendChild(im)}else el.innerHTML=svg}
+const TNT_SVG=pxSVG(['RrRRrRRr','RrRRrRRr','RrRRrRRr','WWWWWWWW','WkWkkWkW','WWWWWWWW','RrRRrRRr','RrRRrRRr'],{R:'#db3a2a',r:'#a8261b',W:'#e8e4dc',k:'#2a2a2a'});
+const SNOW_SVG=pxSVG(['.ww.','wwws','wwss','.ss.'],{w:'#ffffff',s:'#cfe3ec'});
+const st3=document.createElement('style');
+st3.textContent=`.phy.tnt{width:34px;height:34px}.phy.tnt img,.phy.tnt svg,.snb img,.snb svg{width:100%;height:100%;image-rendering:pixelated;display:block;pointer-events:none}
+.phy.tnt.lit{animation:eclit .4s steps(1) infinite}@keyframes eclit{50%{filter:brightness(2.6) saturate(.2)}}
+.snb{position:fixed;left:0;top:0;width:12px;height:12px;z-index:46;pointer-events:none}
+.crk{position:fixed;pointer-events:none;z-index:43;image-rendering:pixelated;background-repeat:repeat-x;background-size:auto 100%}
+body.sbm,body.sbm *{cursor:crosshair!important}`;
+document.head.appendChild(st3);
+function puffAt(x,y,color,n=8,spread=40){for(let i=0;i<n;i++){const p=document.createElement('div'),s=4+Math.random()*6;p.className='puff';
+  p.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;background:${color};--dx:${(Math.random()-.5)*spread}px;--dy:${(Math.random()-.5)*spread-12}px`;
+  root.appendChild(p);setTimeout(()=>p.remove(),1000)}}
+
+/* /tnt: динамит падает сверху. Брось его на текст - прилипнет. Клик по нему - поджечь, через 2.5 с взрыв как у кровати */
+function tnt(){
+  if(B.filter(b=>b.kind==='t').length>=3){say(L('Хватит динамита. Трёх достаточно.','Enough TNT. Three is plenty.'),1);return}
+  const el=document.createElement('div');el.className='tnt';sprite(el,'tnt.png',TNT_SVG);
+  const b=addBody(el,80+Math.random()*(innerWidth-160),-40,34,34,(Math.random()-.5)*160,0,(Math.random()-.5)*200,'t');
+  b.onDrop=o=>{if(o.lit)return;o.el.style.pointerEvents='none';const t=document.elementFromPoint(VX(o),VY(o));o.el.style.pointerEvents='';
+    if(t&&t.closest('main')&&!t.closest(UI)){o.stuck=true;o.sx=VX(o)+scrollX;o.sy=VY(o)+scrollY;o.vx=o.vy=o.va=0;o.a=0;render(o)}};
+  b.onTap=o=>{if(o.lit)return;o.lit=true;o.el.classList.add('lit');
+    setTimeout(()=>{if(!o.el.isConnected)return;const x=VX(o),y=VY(o);o.dead=true;o.el.remove();const i=B.indexOf(o);if(i>=0)B.splice(i,1);explode(x,y,130)},2500)};
+  say(L('Выдано: [Динамит]. Брось на текст - прилипнет, клик - поджечь.','Gave [TNT]. Drop it on text to stick it, click to light it.'))}
+
+/* /snowball: клик кидает снежок по дуге из угла экрана, он выбивает слово, в которое попал. Ещё раз /snowball - выключить */
+let SB=false;
+function snowball(){SB=!SB;if(SB){stopPick()}document.body.classList.toggle('sbm',SB);
+  say(SB?L('Снежки в руке. Кликай по тексту. Ещё раз /snowball - убрать.','Snowballs in hand. Click the text. /snowball again to stop.'):L('Снежки убраны.','Snowballs put away.'))}
+document.addEventListener('pointerdown',e=>{
+  if(!SB||e.button!==0||e.target.closest(UI+',.top,#cac'))return;e.preventDefault();e.stopPropagation();blockClick=true;setTimeout(()=>blockClick=false,400);
+  const tx=e.clientX,ty=e.clientY,sx=innerWidth*.86,sy=innerHeight+10,el=document.createElement('div');el.className='snb';sprite(el,'snowball.png',SNOW_SVG);root.appendChild(el);
+  const T=Math.min(.7,.3+Math.hypot(tx-sx,ty-sy)/2600),t0=performance.now(),arc=90+Math.hypot(tx-sx,ty-sy)*.18;
+  (function fly(now){const k=Math.min(1,(now-t0)/1000/T),x=sx+(tx-sx)*k,y=sy+(ty-sy)*k-Math.sin(k*Math.PI)*arc;
+    el.style.transform=`translate(${x-6}px,${y-6}px) rotate(${k*540}deg)`;if(k<1)return requestAnimationFrame(fly);
+    el.remove();puffAt(tx,ty,'#f4fbff',10,46);
+    const w=wordRangeAt(tx,ty);if(w){const [h]=hideWords([w]);if(h){const d=Math.max(1,Math.hypot(tx-sx,ty-sy));wordBody(h,(tx-sx)/d*380,-240-Math.random()*120,(Math.random()-.5)*500)}}
+    for(const b of B){const dx=VX(b)-tx,dy=VY(b)-ty,d=Math.hypot(dx,dy);if(d<50&&!b.stuck){b.vx+=dx/(d||1)*300;b.vy-=220}}wake()})(t0)},true);
+
+/* /pickaxe: курсор-кирка. Зажми на слове - пойдут трещины, слово выпадет предметом. Ещё раз /pickaxe - убрать */
+const PICK=pxSVG(['.hhhhh.....','hdddddhh...','.h....bdh..','.....b..dh.','....b....h.','...b......','..b.......','.b........','b.........'],{h:'#5fe3d6',d:'#1d8c84',b:'#8a5a2b'})
+  .replace('<svg ','<svg width="33" height="27" ');
+const st4=document.createElement('style');
+st4.textContent=`body.pxm,body.pxm *{cursor:url("data:image/svg+xml,${encodeURIComponent(PICK)}") 3 3,crosshair!important}`;
+document.head.appendChild(st4);
+let PX=false,CRK=null;
+function crackStages(){if(CRK)return CRK;CRK=[];const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),pts=[];
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let k=0;k<10;k++){for(let j=0;j<7+k*2;j++){let px=(rnd()*16)|0,py=(rnd()*16)|0;for(let st=0;st<2+k;st++){pts.push([px,py]);px=(px+((rnd()*3)|0)-1+16)%16;py=(py+((rnd()*3)|0)-1+16)%16}}
+    x.clearRect(0,0,16,16);x.fillStyle='rgba(0,0,0,.72)';for(const [a,b] of pts)x.fillRect(a,b,1,1);CRK.push(c.toDataURL())}
+  return CRK}
+function pickaxe(){PX=!PX;if(PX&&SB)snowball();document.body.classList.toggle('pxm',PX);
+  say(PX?L('Кирка в руке. Зажми на слове. Ещё раз /pickaxe - убрать.','Pickaxe in hand. Hold on a word. /pickaxe again to put it away.'):L('Кирка убрана.','Pickaxe put away.'))}
+function stopPick(){if(PX){PX=false;document.body.classList.remove('pxm')}}
+document.addEventListener('pointerdown',e=>{
+  if(!PX||e.button!==0||e.target.closest(UI+',.top,#cac'))return;const w=wordRangeAt(e.clientX,e.clientY);if(!w)return;
+  e.preventDefault();e.stopPropagation();blockClick=true;setTimeout(()=>blockClick=false,400);
+  const st=crackStages(),ov=document.createElement('div');ov.className='crk';root.appendChild(ov);
+  const r=w.r;Object.assign(ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  const len=w.b-w.a,dur=Math.min(2200,Math.max(500,250+len*90)),t0=performance.now();let alive=true,mx=e.clientX,my=e.clientY;
+  const mv=ev=>{mx=ev.clientX;my=ev.clientY};const end=()=>{alive=false;ov.remove();removeEventListener('pointermove',mv,true);removeEventListener('pointerup',end,true);removeEventListener('pointercancel',end,true)};
+  addEventListener('pointermove',mv,true);addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+  (function dig(now){if(!alive)return;if(mx<r.left-6||mx>r.right+6||my<r.top-6||my>r.bottom+6)return end();
+    const k=(now-t0)/dur;ov.style.backgroundImage=`url(${st[Math.min(9,k*10|0)]})`;
+    if(k<1){if(Math.random()<.15)puffAt(mx,my,'#8f8a80',2,20);return requestAnimationFrame(dig)}
+    end();const [h]=hideWords([{node:w.node,a:w.a,b:w.b,r}]);if(!h)return;
+    puffAt(r.left+r.width/2,r.top+r.height/2,'#8f8a80',10,40);
+    wordBody(h,(Math.random()-.5)*140,-260,(Math.random()-.5)*300);wake()})(t0)},true);
+
+/* /fill water | lava: сверху тонкая струйка, потом экран медленно заполняется до самого верха.
+   В воде слова по одному отрываются и тонут, в лаве - сгорают. Остаётся до /clear */
+const st5=document.createElement('style');
+st5.textContent=`.liq{position:fixed;left:0;right:0;bottom:0;height:0;z-index:43;pointer-events:none}
+.liq::before{content:"";position:absolute;left:0;right:0;top:-5px;height:6px;background:repeating-linear-gradient(90deg,var(--lc) 0 14px,transparent 14px 28px);opacity:.7;animation:ecwave 2.4s linear infinite}
+@keyframes ecwave{to{background-position:28px 0}}
+.liq.water{--lc:#6ea6f0;background:rgba(36,92,200,.32);border-top:2px solid rgba(140,190,255,.55)}
+.liq.lava{--lc:#ffb13a;background:linear-gradient(rgba(255,120,20,.6),rgba(190,50,10,.6));border-top:2px solid #ffd060}
+.lqs{position:fixed;top:0;width:8px;height:0;z-index:43;pointer-events:none;transition:opacity .8s}
+.liq.tex{image-rendering:pixelated;background-repeat:repeat;background-size:var(--ts) var(--sh);animation:ecliq var(--dur) steps(var(--n)) infinite}
+.liq.tex::before{display:none}
+.liq.water.tex{background-color:rgba(46,96,214,.9);background-blend-mode:multiply;opacity:.5}
+.liq.lava.tex{opacity:.6}
+@keyframes ecliq{from{background-position:0 0}to{background-position:0 calc(var(--sh) * -1)}}
+.lqs.water{background:linear-gradient(90deg,#3f7fe0,#8dbdff,#3f7fe0)}.lqs.lava{background:linear-gradient(90deg,#d94a0c,#ffcf4a,#d94a0c)}
+.burnw{position:fixed;pointer-events:none;z-index:44;white-space:pre;color:#ff9a2e!important;text-shadow:0 0 6px #ff6a00;animation:ecburn .7s ease-out forwards}
+@keyframes ecburn{to{opacity:0;transform:translateY(-10px) scale(.9);filter:blur(1px)}}
+.phy.burnb{transition:opacity .6s,color .3s;color:#ff9a2e!important;opacity:0}
+body.glw :is(a,h1,h2,h3,dt,b,table td:first-child,.lv){color:var(--bg)!important;text-shadow:1px 0 0 #fff,-1px 0 0 #fff,0 1px 0 #fff,0 -1px 0 #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+body.glw .phy{filter:drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff)}
+.ptc{position:fixed;left:0;top:0;pointer-events:none;z-index:46;image-rendering:pixelated}
+.ptc svg{width:100%;height:100%;display:block}
+.ptc.up{animation:ecpup 1s ease-out forwards}@keyframes ecpup{to{transform:translate(var(--x1),var(--y1)) scale(var(--s1,1));opacity:0}}`;
+document.head.appendChild(st5);
+function burnAt(text,r,cs){const d=document.createElement('div');d.className='burnw';d.textContent=text;
+  d.style.cssText+=`;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;line-height:${r.height}px;font:${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  root.appendChild(d);setTimeout(()=>d.remove(),720);if(Math.random()<.5)puffAt(r.left+r.width/2,r.top,'#ff8a1e',3,26)}
+function burnBody(b){if(b.dead)return;b.dead=true;b.el.classList.add('burnb');puffAt(VX(b),VY(b),'#ff8a1e',4,30);setTimeout(()=>b.el.remove(),650)}
+let FL=null;
+/* текстура для залитой части (не для струйки): water.png / lava.png рядом с index.html.
+   Можно прямо water_still.png и lava_still.png из Майнкрафта: это полоса кадров 16×16 одна под другой, она сама анимируется.
+   Вода в игре серая и красится в синий, поэтому здесь тоже подкрашивается */
+function liqTex(el,type){
+  const f=type+'.png',im=new Image();
+  im.onload=()=>{if(!el.isConnected||!im.naturalWidth)return;
+    const T=48,n=Math.max(1,Math.round(im.naturalHeight/im.naturalWidth));
+    el.style.setProperty('--ts',T+'px');el.style.setProperty('--sh',(T*n)+'px');el.style.setProperty('--n',n);
+    el.style.setProperty('--dur',(n*(type==='lava'?.15:.1)).toFixed(2)+'s');
+    el.style.backgroundImage=`url("${f}")`;el.classList.add('tex');if(n<2)el.style.animation='none'};
+  im.src=f}
+function fill(type){
+  if(type!=='water'&&type!=='lava'){say(L('Можно только /fill water или /fill lava.','Only /fill water or /fill lava.'),1);return}
+  stopFill();
+  const el=document.createElement('div'),sm=document.createElement('div');el.className='liq '+type;sm.className='lqs '+type;sm.style.left=(innerWidth*(.2+Math.random()*.6))+'px';root.append(el,sm);liqTex(el,type);
+  FL={type,el,sm,t0:performance.now(),raf:0,pool:[],tick:0,dirty:true};W8.liq=type;W8.lvl=0;
+  FL.sc=()=>{if(FL)FL.dirty=true};addEventListener('scroll',FL.sc,{passive:true});addEventListener('resize',FL.sc);
+  const STREAM=1.3,FILLT=13;
+  const fr=now=>{if(!FL)return;const t=(now-FL.t0)/1000,H=innerHeight;
+    sm.style.height=Math.min(1,t/STREAM)*H+'px';
+    W8.lvl=t<STREAM?0:Math.min(1,(t-STREAM)/FILLT);el.style.height=W8.lvl*H+'px';if(W8.lvl>=1)sm.style.opacity=0;
+    if(W8.lvl>0&&now-FL.tick>140){FL.tick=now;
+      if(FL.dirty){FL.pool=wordsInView();FL.dirty=false}
+      const ly=H*(1-W8.lvl),cand=[];for(let i=0;i<FL.pool.length;i++){const w=FL.pool[i];if(w.r.top>ly&&w.node.isConnected)cand.push(i)}
+      if(cand.length<3&&now-(FL.rf||0)>900){FL.dirty=true;FL.rf=now}
+      const n=Math.min(cand.length,type==='lava'?4:2),pick=[];
+      for(let k=0;k<n;k++){const j=cand.splice(Math.random()*cand.length|0,1)[0];pick.push(FL.pool[j]);FL.pool[j]=null}
+      FL.pool=FL.pool.filter(Boolean);
+      const ok=pick.filter(w=>w.node.isConnected&&w.node.data.slice(w.a,w.b).trim());
+      if(type==='water'&&wordCount()>=450)ok.length=0;
+      if(ok.length){const hs=hideWords(ok);
+        for(const h of hs){if(type==='lava')burnAt(h.text,h.r,h.cs);else wordBody(h,(Math.random()-.5)*30,10,(Math.random()-.5)*40)}
+        if(type==='water')wake()}}
+    if(B.length)wake();FL.raf=requestAnimationFrame(fr)};
+  FL.raf=requestAnimationFrame(fr);
+  say(type==='lava'?L('Лава пошла. Слова сгорают.','Lava is coming. Words burn.'):L('Вода пошла. Страница уходит под воду.','Water is coming. The page goes under.'))}
+function stopFill(){if(!FL)return;cancelAnimationFrame(FL.raf);removeEventListener('scroll',FL.sc);removeEventListener('resize',FL.sc);FL.el.remove();FL.sm.remove();FL=null;W8.liq=null;W8.lvl=0;wake()}
+
+/* /glowing: ссылки, заголовки и названия достижений обводятся белым контуром, как моб со свечением */
+function glowing(){const on=document.body.classList.toggle('glw');
+  say(on?L('Эффект: Свечение. Ещё раз /glowing - снять.','Effect: Glowing. /glowing again to remove it.'):L('Свечение снято.','Glowing removed.'))}
+
+/* /particle heart|smoke|flame|note|happy|crit|portal|off: след из частиц за курсором */
+const PS={
+  heart:{svg:pxSVG(['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#e0302a',w:'#ff9a94'}),s:14},
+  note:{svg:null,s:12},
+  flame:{svg:pxSVG(['.y.','yoy','ooo','.r.'],{y:'#ffe066',o:'#ff9a1e',r:'#d9480f'}),s:9},
+  smoke:{svg:pxSVG(['gg','gg'],{g:'#8f8a80'}),s:8},
+  happy:{svg:pxSVG(['.g.','ggg','.g.'],{g:'#6bff6b'}),s:9},
+  crit:{svg:pxSVG(['.c.','ccc','.c.'],{c:'#d6defc'}),s:8},
+  portal:{svg:pxSVG(['p'],{p:'#b34dff'}),s:5}};
+const NOTE=h=>pxSVG(['..nnn','..n.n','..n..','..n..','nnn..','nnn..'],{n:`hsl(${h},90%,60%)`});
+const PNAMES={сердце:'heart',сердца:'heart',дым:'smoke',огонь:'flame',пламя:'flame',ноты:'note',нота:'note',искры:'crit',портал:'portal',счастье:'happy'};
+let PT=null;
+function particle(arg){
+  let t=(arg||'').toLowerCase().replace('minecraft:','');t=PNAMES[t]||t;
+  if(PT){removeEventListener('pointermove',PT.mv);const was=PT.t;PT=null;if(!t||t==='off'||t===was){say(L('Частицы выключены.','Particles off.'));return}}
+  if(!t){t='heart'}
+  if(t==='off'){say(L('Частиц и так нет.','No particles to turn off.'));return}
+  if(!PS[t]){say(L('Такой частицы нет. Есть: heart, smoke, flame, note, happy, crit, portal.','No such particle. Try: heart, smoke, flame, note, happy, crit, portal.'),1);return}
+  PT={t,last:0,mv:e=>{const now=performance.now();if(now-PT.last<(t==='portal'?16:38))return;PT.last=now;spawnP(t,e.clientX,e.clientY)}};
+  addEventListener('pointermove',PT.mv,{passive:true});
+  say(L(`Частицы: ${t}. Ещё раз /particle ${t} или /particle off - выключить.`,`Particles: ${t}. /particle ${t} again or /particle off to stop.`))}
+function spawnP(t,x,y){const p=document.createElement('div'),d=PS[t],s=d.s*(.8+Math.random()*.5);p.className='ptc up';
+  p.innerHTML=t==='note'?NOTE(Math.random()*360|0):d.svg;
+  const r=()=>(Math.random()-.5);let x1=r()*30,y1=-30-Math.random()*30,s1=1,dur=1;
+  if(t==='smoke'){y1=-50-Math.random()*30;s1=2.4;dur=1.4}else if(t==='crit'){x1=r()*70;y1=30+Math.random()*40;dur=.7}
+  else if(t==='portal'){x1=r()*60;y1=r()*60;dur=.9}else if(t==='happy'){x1=r()*10;y1=-8;dur=1.1}else if(t==='flame'){x1=r()*8;y1=-26;dur=.6}
+  p.style.cssText=`width:${s}px;height:${s}px;transform:translate(${x-s/2+r()*8}px,${y-s/2+r()*8}px);--x1:${x-s/2+x1}px;--y1:${y-s/2+y1}px;--s1:${s1};animation-duration:${dur}s`;
+  root.appendChild(p);setTimeout(()=>p.remove(),dur*1000+50)}
+
+/* текстовые команды. /seed, /reverse, /sort и /enchant не складываются: каждая сначала возвращает текст как был */
+let TXM=null;
+function txNodes(){const out=[],tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>visText(n)?1:2});let n;while(n=tw.nextNode())out.push(n);return out}
+/* /reverse: каждое слово задом наперёд, как emocleW. Ещё раз - обратно */
+function reverseWords(){
+  unEnchant();if(TXM==='reverse'&&SEEDO.size){unseed();TXM=null;say(L('Слова снова читаются как надо.','Words read normally again.'));return}
+  unseed();for(const n of txNodes()){SEEDO.set(n,n.data);n.data=n.data.replace(/[\p{L}\p{N}]+/gu,w=>[...w].reverse().join(''))}
+  TXM='reverse';say(L('ьтаволажоП. Ещё раз /reverse - вернуть.','emocleW. /reverse again to undo.'))}
+/* /sort: все слова страницы встают по алфавиту */
+function sortWords(){
+  unEnchant();unseed();const nodes=txNodes(),words=[];for(const n of nodes)words.push(...n.data.match(/\S+/g));
+  const key=w=>w.toLowerCase().replace(/^[^\p{L}\p{N}]+/u,'');
+  words.sort((a,b)=>key(a).localeCompare(key(b),en()?'en':'ru'));
+  let k=0;for(const n of nodes){SEEDO.set(n,n.data);n.data=n.data.replace(/\S+/g,()=>words[k++])}
+  TXM='sort';say(L('Слова отсортированы по алфавиту. Удобно. /clear - вернуть.','Words sorted alphabetically. Very useful. /clear to restore.'))}
+/* /enchant: весь текст буквами стола зачарования. Навёл на слово - расшифровывается */
+const SGA={a:'ᔑ',b:'ʖ',c:'ᓵ',d:'↸',e:'ᒷ',f:'⎓',g:'⊣',h:'⍑',i:'╎',j:'⋮',k:'ꖌ',l:'ꖎ',m:'ᒲ',n:'リ',o:'𝙹',p:'!¡',q:'ᑑ',r:'∷',s:'ᓭ',t:'ℸ',u:'⚍',v:'⍊',w:'∴',x:'/',y:'||',z:'⨅'};
+const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'j',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+const sga=w=>[...w.toLowerCase()].map(c=>{const t=TR[c]!==undefined?TR[c]:c;return[...t].map(x=>SGA[x]||x).join('')}).join('');
+let ENCH=null;
+function enchant(){
+  if(ENCH){unEnchant();say(L('Чары сняты.','Enchantment removed.'));return}
+  unseed();TXM=null;ENCH=[];
+  for(const n of txNodes()){const f=document.createDocumentFragment();
+    n.data.split(/(\s+)/).forEach(part=>{if(!part)return;if(/^\s+$/.test(part)){f.append(part);return}
+      const s=document.createElement('span');s.className='ench';s.dataset.o=part;s.textContent=sga(part);f.append(s);ENCH.push(s)});
+    n.replaceWith(f)}
+  say(L('Страница зачарована. Наведи на слово, чтобы прочитать. /enchant - снять.','The page is enchanted. Hover a word to read it. /enchant to remove.'))}
+function unEnchant(){if(!ENCH)return;const par=new Set();for(const s of ENCH){if(!s.isConnected)continue;clearInterval(s._t);const p=s.parentNode;p.replaceChild(document.createTextNode(s.dataset.o),s);par.add(p)}
+  par.forEach(p=>p.isConnected&&p.normalize());ENCH=null}
+function scramble(s,to){clearInterval(s._t);let k=0;const o=s.dataset.o,e=sga(o),N=6;
+  s._t=setInterval(()=>{k++;const p=k/N;if(k>=N){clearInterval(s._t);s.textContent=to?o:e;return}
+    s.textContent=to?[...o].map((c,i)=>i/o.length<p||Math.random()<p?c:sga(c)).join(''):[...o].map((c,i)=>i/o.length<p?sga(c):c).join('')},35)}
+document.addEventListener('mouseover',e=>{const s=ENCH&&e.target.closest&&e.target.closest('.ench');if(s)scramble(s,true)});
+document.addEventListener('mouseout',e=>{const s=ENCH&&e.target.closest&&e.target.closest('.ench');if(s&&!s.contains(e.relatedTarget))scramble(s,false)});
+
+/* /stack 16: в каждом абзаце остаются первые 16 слов, остальные вываливаются и падают. Как стак в моде */
+function stack(nArg){
+  const N=Math.max(1,Math.min(64,+nArg||16)),BL='p,li,td,th,dd,dt,h1,h2,h3,h4,summary,blockquote,figcaption,.warn,.in,.facts,.vh';
+  const cnt=new Map(),extra=[],rg=document.createRange(),H=innerHeight;
+  for(const n of txNodes()){const blk=n.parentElement.closest(BL)||n.parentElement;let c=cnt.get(blk)||0;const re=/\S+/g;let m;
+    while(m=re.exec(n.data)){c++;if(c>N){const w={node:n,a:m.index,b:m.index+m[0].length};rg.setStart(n,w.a);rg.setEnd(n,w.b);const r=rg.getBoundingClientRect();
+      if(r.width&&r.bottom>0&&r.top<H)w.r=r;extra.push(w)}}
+    cnt.set(blk,c)}
+  if(!extra.length){say(L(`Все абзацы и так не длиннее ${N} слов.`,`Every paragraph already fits in ${N} words.`));return}
+  const hs=hideWords(extra),t0=performance.now();let room=Math.max(0,450-wordCount()),i=0;
+  for(const h of hs)if(h.r&&room>0){room--;wordBody(h,(Math.random()-.5)*90,-40-Math.random()*60,(Math.random()-.5)*160,t0+60+(i++)*12+Math.random()*120)}
+  wake();say(L(`Стак: ${N}. Лишние ${hs.length} слов вывалились.`,`Stack: ${N}. ${hs.length} extra words fell out.`))}
+
+/* /portal: два портала в Незер. Слово, буква или алмаз, влетевшие в один, вылетают из другого. Порталы можно таскать. Ещё раз - убрать */
+const st6=document.createElement('style');
+st6.textContent=`.prt{position:fixed;width:62px;height:96px;z-index:42;border:7px solid #140d1f;box-shadow:inset 0 0 0 1px #2a1d3f,0 0 22px rgba(160,60,255,.35);cursor:grab;touch-action:none;
+background:repeating-linear-gradient(115deg,#5a12a8 0 6px,#8a2be2 6px 10px,#b34dff 10px 13px,#6a1bb8 13px 19px);background-size:200% 200%;animation:ecprt 2.2s linear infinite;opacity:.92}
+.prt.grab{cursor:grabbing}@keyframes ecprt{to{background-position:0 -120px}}`;
+document.head.appendChild(st6);
+function portal(){
+  if(W8.portals.length){W8.portals.forEach(p=>p.el.remove());W8.portals=[];say(L('Порталы закрыты.','Portals closed.'));return}
+  const mk=(x,y)=>{const el=document.createElement('div');el.className='prt';root.appendChild(el);const p={el,x,y,w:48,h:82};
+    const place=()=>{el.style.left=(p.x-7)+'px';el.style.top=(p.y-7)+'px'};place();
+    el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('grab');try{el.setPointerCapture(e.pointerId)}catch(_){}
+      const ox=e.clientX-p.x,oy=e.clientY-p.y;
+      const mv=ev=>{p.x=Math.max(0,Math.min(innerWidth-p.w,ev.clientX-ox));p.y=Math.max(0,Math.min(innerHeight-p.h,ev.clientY-oy));place()};
+      const up=()=>{el.classList.remove('grab');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
+      el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
+    return p};
+  const y=innerHeight*.55;W8.portals=[mk(innerWidth*.12,y),mk(innerWidth*.82,y)];wake();
+  say(L('Порталы открыты. Кидай в них слова и алмазы. Ещё раз /portal - закрыть.','Portals open. Throw words and diamonds in. /portal again to close.'))}
+function portalFx(o){puffAt(o.x+o.w/2,o.y+o.h/2,'#b34dff',10,60)}
+
+/* /noteblock: каждое слово - нотный блок. Ведёшь курсором по тексту - играет мелодия */
+let NB=null;
+function noteblock(){
+  if(NB){removeEventListener('pointermove',NB.mv);NB=null;say(L('Нотные блоки выключены.','Note blocks off.'));return}
+  const AC2=window.AudioContext||window.webkitAudioContext;if(!AC2){say(L('Браузер не умеет звук.','Your browser cannot play sound.'),1);return}
+  NB={ctx:new AC2(),last:'',t:0};
+  const SC=[0,2,4,7,9,12,14,16,19,21,24];
+  NB.mv=e=>{const now=performance.now();if(now-NB.t<30)return;NB.t=now;const w=wordRangeAt(e.clientX,e.clientY);if(!w){NB.last='';return}
+    const key=w.a+':'+w.node.data.slice(w.a,w.b)+':'+Math.round(w.r.top);if(key===NB.last)return;NB.last=key;
+    const txt=w.node.data.slice(w.a,w.b);let h=0;for(const ch of txt)h=(h*31+ch.codePointAt(0))>>>0;
+    const step=SC[h%SC.length],f=369.99*Math.pow(2,(step-6)/12),c=NB.ctx,t=c.currentTime;
+    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+.7);
+    const g2=c.createGain();g2.gain.value=.25;o2.connect(g2);g2.connect(g);o.connect(g);g.connect(c.destination);o.start(t);o2.start(t);o.stop(t+.75);o2.stop(t+.75);
+    const p=document.createElement('div'),s=12;p.className='ptc up';p.innerHTML=NOTE(step/24*300|0);
+    const x=w.r.left+w.r.width/2,y=w.r.top;p.style.cssText=`width:${s}px;height:${s}px;transform:translate(${x-s/2}px,${y-s}px);--x1:${x-s/2}px;--y1:${y-s-26}px;animation-duration:.9s`;
+    root.appendChild(p);setTimeout(()=>p.remove(),950)};
+  addEventListener('pointermove',NB.mv,{passive:true});
+  say(L('Нотные блоки. Веди курсором по словам. Ещё раз /noteblock - выключить.','Note blocks. Move the cursor across words. /noteblock again to stop.'))}
+
+/* /seed [число или слово]: все видимые слова вики меняются местами. Один и тот же сид - одна и та же раскладка */
+const SEEDO=new Map();
+function unseed(){SEEDO.forEach((v,n)=>{if(n.isConnected)n.data=v});SEEDO.clear()}
+function seedWords(arg){
+  unEnchant();unseed();TXM=null;arg=(arg||'').trim();
+  const shown=arg||String((Math.random()*4294967296|0));
+  let s=2166136261;for(const ch of shown)s=Math.imul(s^ch.codePointAt(0),16777619);s>>>=0;
+  const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+  // вся страница, кроме шапки и служебных окон. Видимость проверяем по-настоящему: только то, что сейчас на экране страницы
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(!n.data.trim())return 2;const p=n.parentElement;
+    if(!p||p.closest('script,style,noscript,input,textarea,.top,#egg,#afk,#bapi,.bx,.cw,'+UI)||hidden(p))return 2;
+    if(p.checkVisibility?!p.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}):!p.getClientRects().length)return 2;
+    return 1}});
+  const nodes=[],words=[];let n;
+  while(n=tw.nextNode()){nodes.push(n);words.push(...n.data.match(/\S+/g))}
+  for(let i=words.length-1;i>0;i--){const j=rnd()*(i+1)|0;[words[i],words[j]]=[words[j],words[i]]}
+  let k=0;for(const nd of nodes){SEEDO.set(nd,nd.data);nd.data=nd.data.replace(/\S+/g,()=>words[k++])}
+  say(L('Сид мира: ','World seed: ')+shown);
+  say(L(`/seed ${shown} - эта же раскладка, /clear - вернуть`,`/seed ${shown} - same layout, /clear - restore`))}
+
+/* /clear: убрать алмазы и буквы, вернуть текст, воронки, слова из творческого режима, сид */
+function clearAll(){
+  // выключить все режимы новых команд
+  unEnchant();stopFill();stopMagnet();stopPick();TXM=null;W8.space=false;W8.doc=false;if(GV){removeEventListener('scroll',GV);GV=null}
+  W8.portals.forEach(p=>p.el.remove());W8.portals=[];
+  document.body.classList.remove('glw','sbm','gvm');SB=false;
+  if(PT){removeEventListener('pointermove',PT.mv);PT=null}
+  if(NB){removeEventListener('pointermove',NB.mv);try{NB.ctx.close()}catch(_){}NB=null}
+  document.querySelectorAll('.crk,.burnw,.snb').forEach(e=>e.remove());
+  const mp=new Set();for(const o of MWS){if(!o.el.isConnected)continue;const p=o.el.parentNode;p.replaceChild(document.createTextNode(o.el.textContent),o.el);mp.add(p)}
+  MWS.length=0;mp.forEach(p=>p.isConnected&&p.normalize());
+  unseed();
+  const n=B.length;B.splice(0).forEach(b=>b.el.remove());
+  document.querySelectorAll('.scorch').forEach(e=>e.remove());
+  const par=new Set();document.querySelectorAll('.bx').forEach(s=>{const p=s.parentNode;p.replaceChild(document.createTextNode(s.textContent),s);par.add(p)});
+  document.querySelectorAll('.cw').forEach(w=>{if(!w.isConnected)return;if(w.dataset.clone){w.remove();return}const p=w.parentNode;p.replaceChild(document.createTextNode(w.dataset.o),w);par.add(p)});
+  par.forEach(p=>p.isConnected&&p.normalize());setCrea(false);chat.innerHTML='';
+  say(L(`Убрано предметов: ${n}. Всё как было.`,`Removed ${n} items. Back to normal.`))}
+
+/* подсказки команд под поиском, как в игре: пишешь «/» - снизу список. /help открывает его целиком */
+const AC=[
+  ['/help','','список команд','list of commands'],
+  ['/give diamond','[1-5]','алмазы падают сверху, их можно хватать и кидать. Не больше пяти','diamonds fall from above, grab and throw them. Five at most'],
+  ['/tp','[раздел]','телепорт в случайный раздел или в названный: /tp боссы','teleport to a random section or a named one: /tp bosses'],
+  ['/gamemode creative','','слова можно таскать, переименовывать, ломать и копировать','drag, rename, break and copy words'],
+  ['/gamemode survival','','обратно в выживание','back to survival'],
+  ['/seed','[сид]','все слова меняются местами. Один сид - одна раскладка','all words swap places. Same seed, same layout'],
+  ['/gravity','','невесомость: хватай слово, отпусти - полетит. Ещё раз - назад','zero gravity: grab a word, let go and it floats. Again to undo'],
+  ['/magnet','','слова тянутся к курсору и возвращаются на место','words are pulled to the cursor and go back'],
+  ['/wind','','порыв ветра качает слова','a gust of wind sways the words'],
+  ['/tnt','','динамит: брось на текст - прилипнет, клик - взрыв','TNT: drop it on text to stick, click to blow it up'],
+  ['/snowball','','клик кидает снежок и выбивает слово','click to throw a snowball and knock a word out'],
+  ['/pickaxe','','зажми на слове - выкопаешь его','hold on a word to mine it'],
+  ['/fill water','','страница медленно уходит под воду','the page slowly goes under water'],
+  ['/fill lava','','то же, но слова сгорают','the same, but words burn'],
+  ['/glowing','','ссылки и названия светятся контуром','links and names get a glowing outline'],
+  ['/enchant','','текст буквами стола зачарования','text in enchanting table letters'],
+  ['/reverse','','все слова задом наперёд','every word backwards'],
+  ['/sort','','все слова по алфавиту','every word in alphabetical order'],
+  ['/stack 16','','в абзаце максимум 16 слов, лишние вываливаются','16 words per paragraph, the rest fall out'],
+  ['/portal','','два портала: кидай в них слова и алмазы','two portals: throw words and diamonds in'],
+  ['/noteblock','','слова играют ноты под курсором','words play notes under the cursor'],
+  ['/particle','[heart]','след за курсором: heart, smoke, flame, note, happy, crit, portal','cursor trail: heart, smoke, flame, note, happy, crit, portal'],
+  ['/clear','','убрать всё и вернуть страницу как было','remove everything and restore the page']];
+const acst=document.createElement('style');
+acst.textContent=`#cac{position:fixed;z-index:48;display:none;background:#0b0b0b;border:1px solid var(--line);font:13px/1.45 var(--f);max-width:calc(100vw - 16px);max-height:min(72vh,560px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dim) transparent;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#cac .f{position:sticky;bottom:0;background:#0b0b0b}
+#cac .r{padding:6px 12px;cursor:pointer;border-left:2px solid transparent}
+#cac .r b{color:var(--hi);font-weight:500}#cac .r i{color:var(--mute);font-style:normal}
+#cac .r span{display:block;color:var(--dim);font-size:12px}
+#cac .r.on,#cac .r:hover{background:#161616;border-left-color:var(--red)}#cac .r.on span,#cac .r:hover span{color:var(--mute)}
+#cac .no{padding:8px 12px;color:var(--mute)}
+#cac .f{padding:5px 12px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px}`;
+document.head.appendChild(acst);
+const acBox=document.createElement('div');acBox.id='cac';root.appendChild(acBox);
+let acI=-1,acL=[];
+const acArg=o=>en()?o[1].replace('раздел','section').replace('сид','seed'):o[1];
+function acHide(){acBox.style.display='none';acL=[];acI=-1}
+function acPos(){if(!q)return;const r=q.getBoundingClientRect(),w=Math.min(innerWidth-16,Math.max(r.width,360));
+  acBox.style.width=w+'px';acBox.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';acBox.style.top=(r.bottom+6)+'px'}
+function acShow(){
+  if(!q||document.activeElement!==q)return acHide();
+  const v=q.value.toLowerCase().replace(/^\s+/,'');if(!v.startsWith('/'))return acHide();
+  const t=v.replace(/\s+/g,' ');
+  acL=AC.filter(o=>o[0].startsWith(t.trimEnd())||t.startsWith(o[0]+' '));
+  if(acI>=acL.length)acI=acL.length-1;
+  acBox.textContent='';
+  if(!acL.length){const n=document.createElement('div');n.className='no';n.textContent=L('Нет такой команды.','No such command.');acBox.appendChild(n)}
+  acL.forEach((o,i)=>{const r=document.createElement('div');r.className='r'+(i===acI?' on':'');
+    const b=document.createElement('b'),a=document.createElement('i'),s=document.createElement('span');
+    b.textContent=o[0];a.textContent=o[1]?' '+acArg(o):'';s.textContent=L(o[2],o[3]);r.append(b,a,s);
+    r.addEventListener('mousedown',e=>{e.preventDefault();acFill(o);if(!o[1])run(o[0])});acBox.appendChild(r)});
+  const f=document.createElement('div');f.className='f';f.textContent=L('↑↓ выбрать · Tab дописать · Enter выполнить · Esc закрыть','↑↓ select · Tab complete · Enter run · Esc close');acBox.appendChild(f);
+  acPos();acBox.style.display='block';const on=acBox.querySelector('.r.on');if(on)on.scrollIntoView({block:'nearest'})}
+function acFill(o){q.value=o[0]+(o[1]?' ':'');acI=-1;q.focus();q.setSelectionRange(q.value.length,q.value.length);acShow()}
+function run(v){acHide();q.value='';q.dispatchEvent(new Event('input'));q.blur();cmd(v)}
+if(q){
+  q.addEventListener('input',acShow);q.addEventListener('focus',acShow);
+  q.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==q)acHide()},120));
+  q.addEventListener('keydown',e=>{
+    if(acBox.style.display!=='block')return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!acL.length)return;const d=e.key==='ArrowDown'?1:-1;acI=(acI+d+acL.length+(acI<0&&d<0?1:0))%acL.length;acShow()}
+    else if(e.key==='Tab'){if(!acL.length)return;e.preventDefault();acFill(acL[acI>=0?acI:0])}
+    else if(e.key==='Escape'){e.stopPropagation();acHide()}});
+  addEventListener('resize',()=>{if(acBox.style.display==='block')acPos()});
+  addEventListener('scroll',()=>{if(acBox.style.display==='block')acPos()},{passive:true})}
+function help(){setTimeout(()=>{if(!q)return;q.value='/';acI=-1;q.focus();q.setSelectionRange(1,1);acShow()},0)}
+
+function cmd(v){
+  const a=v.slice(1).trim().split(/\s+/),c=(a[0]||'').toLowerCase();
+  if(c==='help'||c==='?'||c==='помощь'){help();return}
+  if(c==='give'){const num=+(a.slice(1).find(x=>/^\d+$/.test(x)))||1;
+    const it=a.slice(1).filter(x=>!x.startsWith('@')&&!/^\d+$/.test(x)).join(' ').toLowerCase().replace('minecraft:','');
+    if(!/^(diamonds?|алмаз(ы|ов)?)$/.test(it)){say(L('Неизвестный предмет: ','Unknown item: ')+(it||'?'),1);return}
+    give(num);return}
+  if(c==='tp'||c==='teleport'){tp(a.slice(1).filter(x=>!x.startsWith('@')).join(' '));return}
+  if(c==='gamemode'||c==='gm'){const m=(a[1]||'').toLowerCase();
+    if(/^(creative|c|1|творческий|креатив)$/.test(m)){if(crea)say(L('Ты уже в творческом режиме.','Already in creative mode.'));else{setCrea(true);say(L('Режим игры изменён на «Творческий».','Game mode set to Creative.'))}return}
+    if(/^(survival|s|0|выживание)$/.test(m)){setCrea(false);say(L('Режим игры изменён на «Выживание».','Game mode set to Survival.'));return}
+    say(L('лол. нет.','lol. no.'),1);return}
+  if(c==='seed'){seedWords(a.slice(1).join(' '));return}
+  const arg=a.slice(1).join(' ').toLowerCase().replace('minecraft:','');
+  const T={gravity:gravity,magnet:magnet,wind:wind,tnt:tnt,snowball:snowball,pickaxe:pickaxe,glowing:glowing,enchant:enchant,reverse:reverseWords,sort:sortWords,portal:portal,noteblock:noteblock};
+  if(T[c]){T[c]();return}
+  if(c==='fill'){fill(/лав|lava/.test(arg)?'lava':/вод|water/.test(arg)?'water':arg);return}
+  if(c==='stack'){stack(arg);return}
+  if(c==='particle'){particle(arg);return}
+  if(c==='clear'){clearAll();return}
+  say(L('Неизвестная команда. /help - список команд.','Unknown command. /help for the list.'),1)}
+if(q)addEventListener('keydown',e=>{
+  if(e.target!==q||e.key!=='Enter')return;let v=q.value.trim();if(!v.startsWith('/'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const o=acI>=0&&acL[acI];
+  if(o&&!v.toLowerCase().startsWith(o[0])){acFill(o);if(o[1])return;v=o[0]} // выбрана подсказка стрелками
+  run(v)},true);
+})();
+
 /* Новый год: снег за всем, сугроб внизу поверх всего, колпак на логотипе, отсчёт. С 1 декабря по 14 февраля. ?ny - включить, ?nony - выключить */
 (()=>{
 const d=new Date(),m=d.getMonth(),day=d.getDate(),qs=location.search;
