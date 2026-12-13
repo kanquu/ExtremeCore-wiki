@@ -1970,7 +1970,7 @@ function size(){ // заполняем весь экран, картинка 4:3
   cv.style.inset='auto';cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=(W-w)/2+'px';cv.style.top=(H-h)/2+'px'}
 const en=()=>document.body.classList.contains('en');
 /* звук: badapple.mp3 рядом с index.html. Есть звук - кадры идут по времени музыки, нет - по таймеру, без звука */
-const AU_SRC='badapple.mp3',VOL=.4,OFF=+(new URLSearchParams(location.search).get('baoff')||0); // ?baoff=0.2 - сдвиг звука, сек
+const AU_SRC='badapple.mp3',VOL=.12,OFF=+(new URLSearchParams(location.search).get('baoff')||0); // ?baoff=0.2 - сдвиг звука, сек
 let au=null,auOk=false,fadeT=0;
 function auInit(){ // вызывается прямо в момент ввода, пока браузер считает это действием пользователя
   au=new Audio(AU_SRC);au.preload='auto';au.volume=0;auOk=false;const a=au;
@@ -1979,7 +1979,7 @@ function auInit(){ // вызывается прямо в момент ввода
 async function auPlay(at){
   if(!au||au.error)return false;
   clearInterval(fadeT);au.currentTime=Math.max(0,at);au.volume=VOL;
-  try{await Promise.race([au.play(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),4000))]);auOk=true}
+  try{await Promise.race([au.play(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),2500))]);auOk=true}
   catch(e){auOk=false;au.pause()}
   return auOk;
 }
@@ -2014,10 +2014,11 @@ async function start(){
   if(!run)return;
   info.textContent='';
   try{draw(0)}catch(e){info.textContent='[draw: '+(e&&e.message||e)+']';return}
+  cv.classList.add('on'); // клип показывается сразу, как раньше, не дожидаясь звука
   const ok=await auPlay(0);if(!run){auStop();return}
   if(!ok&&au&&!au.error)info.textContent=en()?'no sound · press M':'без звука · нажми M';
   else if(dbg&&!ok)info.textContent='звук: нет файла '+AU_SRC;
-  cv.classList.add('on');last=performance.now();raf=requestAnimationFrame(tick);
+  last=performance.now();raf=requestAnimationFrame(tick);
 }
 const onKey=e=>{
   if(e.key==='Escape')return stop();
