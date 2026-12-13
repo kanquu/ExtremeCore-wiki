@@ -2080,7 +2080,7 @@ document.head.appendChild(st);
 
 /* чат как в игре */
 const chat=document.createElement('div');chat.id='cchat';root.appendChild(chat);
-function say(t,err){const d=document.createElement('div');d.textContent=t;if(err)d.className='err';chat.appendChild(d);
+function say(t,err){t=voice(t);const d=document.createElement('div');d.textContent=t;if(err)d.className='err';chat.appendChild(d);
   while(chat.children.length>6)chat.firstChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),500)},4500)}
 
 /* физика: всё круглое, гравитация, пол - низ экрана (на сугробе), стены по краям. Можно хватать и бросать */
@@ -2650,6 +2650,526 @@ function noteblock(){
   addEventListener('pointermove',NB.mv,{passive:true});
   say(L('Нотные блоки. Веди курсором по словам. Ещё раз /noteblock - выключить.','Note blocks. Move the cursor across words. /noteblock again to stop.'))}
 
+/* /style 90s | windows | 2007 | ie6 | gameboy | off: весь сайт в другом стиле. /clear и перезагрузка возвращают как было */
+const st8=document.createElement('style');
+st8.textContent=`
+body.s90{--bg:#000040;--fg:#ffff66;--hi:#ffffff;--mute:#66ffff;--dim:#ff66ff;--line:#ff00ff;--red:#00ff00;--f:"Comic Sans MS","Comic Sans","Chalkboard SE",cursive;
+ background:#000040 radial-gradient(1px 1px at 10px 15px,#fff 50%,transparent) 0 0/37px 41px,radial-gradient(1px 1px at 25px 30px,#aaf 50%,transparent) 0 0/53px 47px!important}
+body.s90 h1,body.s90 h2{color:#ff66ff!important;text-shadow:2px 2px 0 #0000ff;font-family:"Comic Sans MS",cursive}
+body.s90 h2::after{content:"";display:block;height:4px;margin-top:6px;background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet)}
+body.s90 a{color:#00ffff!important;text-decoration:underline!important}body.s90 a:visited{color:#ff99ff!important}
+.s90n{display:inline-block;margin-left:8px;padding:0 5px;font:bold 11px/1.5 Arial,sans-serif;color:#fff;background:red;vertical-align:middle;animation:ecblk 1s steps(1) infinite}
+@keyframes ecblk{50%{visibility:hidden}}
+.s90bar{background:#000;color:#ffff00;font:bold 15px/1.8 "Comic Sans MS",cursive;border-top:3px ridge #c0c0c0;border-bottom:3px ridge #c0c0c0}
+.s90box{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#000}
+.s90cnt{font:bold 18px/1 "Courier New",monospace;color:#0f0;background:#111;border:2px inset #888;padding:4px 8px;letter-spacing:3px}
+.s90uc{display:flex;align-items:center;gap:8px;padding:4px 10px;font:bold 13px/1.3 Arial,sans-serif;color:#000;background:repeating-linear-gradient(45deg,#ffcc00 0 10px,#111 10px 20px);border:2px solid #000}
+.s90uc span{background:#ffcc00;padding:2px 6px}
+body.swin{--bg:#c0c0c0;--fg:#000;--hi:#000;--mute:#222;--dim:#444;--line:#808080;--red:#000080;--f:Tahoma,"MS Sans Serif",Geneva,sans-serif;font-size:13px}
+html.swin{background:#008080!important}
+body.swin{background:#c0c0c0!important;margin:14px 14px 46px!important;border:2px outset #fff;box-shadow:1px 1px 0 #000}
+body.swin a{color:#0000ee!important;text-decoration:underline!important}
+body.swin table,body.swin pre,body.swin .sp{background:#fff!important;border:2px inset #fff!important}
+.w95t{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:6px;height:22px;padding:0 3px 0 6px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font:bold 12px/22px Tahoma,sans-serif;user-select:none}
+.w95t b{flex:1;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w95b{width:18px;height:16px;padding:0;font:bold 11px/12px Tahoma,sans-serif;color:#000;background:#c0c0c0;border:2px outset #fff;cursor:pointer}
+.w95b:active{border-style:inset}
+.w95k{position:fixed;left:0;right:0;bottom:0;height:32px;z-index:60;display:flex;align-items:center;gap:6px;padding:0 4px;background:#c0c0c0;border-top:2px outset #fff;font:12px Tahoma,sans-serif;color:#000}
+.w95k .st{font-weight:bold;height:24px;padding:0 8px;border:2px outset #fff;background:#c0c0c0;cursor:pointer}
+.w95k .tk{flex:1;height:24px;max-width:240px;padding:0 8px;line-height:20px;border:2px inset #fff;background:#d8d8d8;white-space:nowrap;overflow:hidden}
+.w95k .ck{margin-left:auto;height:24px;padding:0 10px;line-height:20px;border:2px inset #fff}
+.w95d{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:70;width:min(380px,92vw);background:#c0c0c0;border:2px outset #fff;box-shadow:2px 2px 0 #000;font:12px Tahoma,sans-serif;color:#000}
+.w95d .bd{display:flex;gap:12px;align-items:center;padding:14px}
+.w95d .ic{flex:none;width:32px;height:32px;border-radius:50%;background:#c00;color:#fff;font:bold 20px/32px Arial;text-align:center}
+.w95d .bt{display:flex;gap:8px;justify-content:center;padding:0 0 12px}
+.w95d .bt button{min-width:90px;height:24px;background:#c0c0c0;border:2px outset #fff;font:12px Tahoma,sans-serif;cursor:pointer}
+body.s07{--bg:#eef3f9;--fg:#333;--hi:#111;--mute:#5a6a7a;--dim:#8a99a8;--line:#c9d6e3;--red:#ff6a00;--f:"Trebuchet MS","Lucida Grande",Verdana,sans-serif;background:linear-gradient(#ffffff,#dfe9f3) fixed!important}
+body.s07 .top{background:linear-gradient(#5aa9ff,#1f6fd6 50%,#155fc0 51%,#3a8bef)!important;border-bottom:1px solid #0d4a9c!important;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+body.s07 .top,body.s07 .top a,body.s07 .top span,body.s07 .top button{color:#fff!important}
+body.s07 .top .logo{-webkit-box-reflect:below 0 linear-gradient(transparent 40%,rgba(255,255,255,.45))}
+body.s07 h2{color:#fff!important;padding:6px 14px!important;border-radius:12px;background:linear-gradient(#8fd14f,#5fa82a 50%,#4f9a1f 51%,#7cc43f);box-shadow:0 2px 4px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+body.s07 table,body.s07 .sp,body.s07 pre{background:#fff!important;border-radius:10px;box-shadow:0 2px 8px rgba(0,60,120,.12)}
+body.s07 a{color:#1f6fd6!important}
+.s07b{position:fixed;top:14px;right:-38px;z-index:60;width:150px;transform:rotate(40deg);text-align:center;font:bold 14px/26px "Trebuchet MS",sans-serif;color:#fff;letter-spacing:2px;background:linear-gradient(#ff9a3a,#ff6a00 50%,#ee5a00 51%,#ff8a2a);box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+body.sie{--bg:#ffffff;--fg:#000;--hi:#000;--mute:#333;--dim:#666;--line:#999;--red:#0000ee;--f:"Times New Roman",Times,serif;background:#fff!important;font-size:16px}
+body.sie a{color:#0000ee!important;text-decoration:underline!important}
+body.sie table,body.sie td,body.sie th{border:2px outset #ccc!important;border-collapse:separate!important;border-spacing:2px!important}
+body.sie h2{font-size:24px!important}
+body.sie main>*:nth-child(4n+1){margin-left:37px!important}body.sie main>*:nth-child(5n+2){margin-left:-14px!important}
+body.sie main>*:nth-child(6n+3){width:83%!important}body.sie img{outline:1px solid #999}
+.ieb{position:sticky;top:0;z-index:60;padding:5px 10px 5px 28px;background:#ffffe1 linear-gradient(#ffffe1,#ffffe1);border-bottom:1px solid #aca899;font:11px/1.4 Tahoma,sans-serif;color:#000;position:relative}
+.ieb::before{content:"!";position:absolute;left:9px;top:5px;width:13px;height:13px;border-radius:50%;background:#e8b400;color:#000;font:bold 10px/13px Arial;text-align:center}
+body.sgb{--bg:#9bbc0f;--fg:#0f380f;--hi:#0f380f;--mute:#306230;--dim:#306230;--line:#306230;--red:#0f380f;--f:"Courier New",monospace;background:#9bbc0f!important;
+ max-width:1100px;margin:22px auto 80px!important;border:28px solid #8b8b9b;border-radius:14px 14px 60px 14px;box-shadow:0 0 0 4px #6e6e7e,0 12px 30px rgba(0,0,0,.35);-webkit-font-smoothing:none}
+html.sgb{background:#d3d3dc!important}
+body.sgb *{text-shadow:none!important;box-shadow:none!important}
+body.sgb img,body.sgb svg{filter:grayscale(1) sepia(1) hue-rotate(40deg) saturate(2.5) brightness(.7)}
+.sgbl{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;font:italic bold 18px/1 "Trebuchet MS",sans-serif;color:#30307a;letter-spacing:1px;pointer-events:none}
+.sgbl i{font-style:normal;font-size:12px;color:#7a2a6a;margin-left:6px}`;
+document.head.appendChild(st8);
+let STY_C=null,STY_E=[],STY_T=[],STY_A=null;
+const STYN={'90s':'s90','90':'s90','1998':'s90',windows:'swin',win:'swin',win95:'swin','95':'swin','2007':'s07',web2:'s07',ie6:'sie',ie:'sie',gameboy:'sgb',gb:'sgb',
+  cyberpunk:'scy',cyber:'scy','2077':'scy',fallout:'sfo',minecraft:'smc',mc:'smc',steampunk:'sst',steam:'sst',roblox:'srb'};
+const STY_LIST='90s, windows, 2007, ie6, gameboy, cyberpunk, fallout, minecraft, steampunk, roblox, off';
+function styAdd(el,where,ref){if(where==='after'&&ref)ref.after(el);else if(where==='first')document.body.prepend(el);else root.appendChild(el);STY_E.push(el);return el}
+function styleOff(){if(!STY_C)return;styTextOff();gmClose();document.body.classList.remove(STY_C);root.classList.remove(STY_C);STY_E.forEach(e=>e.remove());STY_E=[];STY_T.forEach(clearInterval);STY_T=[];
+  if(STY_A){try{STY_A.close()}catch(_){}STY_A=null}STY_C=null}
+function midi90(){ // своя мелодия в духе MIDI с домашних страниц, очень тихо
+  const AC2=window.AudioContext||window.webkitAudioContext;if(!AC2)return;const c=new AC2();STY_A=c;
+  const M=[72,76,79,76,77,81,84,81,79,83,86,83,84,79,76,72, 74,77,81,77,76,79,83,79,77,81,84,81,79,0,79,0];
+  const Bs=[48,48,53,53,55,55,48,48,50,50,52,52,53,53,55,55];let i=0;
+  const tick=()=>{const t=c.currentTime,n=M[i%M.length];
+    if(n){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=440*Math.pow(2,(n-69)/12);g.gain.setValueAtTime(.018,t);g.gain.exponentialRampToValueAtTime(.0005,t+.2);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.22)}
+    if(i%2===0){const b=Bs[(i>>1)%Bs.length],o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=440*Math.pow(2,(b-69)/12);g.gain.setValueAtTime(.03,t);g.gain.exponentialRampToValueAtTime(.0005,t+.35);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.38)}
+    i++};
+  STY_T.push(setInterval(tick,190))}
+function setStyle(arg){
+  const k=(arg||'').toLowerCase().trim();
+  if(!k||k==='off'||k==='normal'||k==='выкл'){if(!STY_C){say(L('Стиль и так обычный.','Already the normal style.'));return}styleOff();say(L('Обычный вид.','Back to normal.'));return}
+  const c=STYN[k];if(!c){say(L('Нет такого стиля. Есть: ','No such style. Try: ')+STY_LIST+'.',1);return}
+  styleOff();STY_C=c;document.body.classList.add(c);root.classList.add(c);
+  const top=document.querySelector('.top'),h2s=[...document.querySelectorAll('h2')].filter(h=>h.offsetParent);
+  styAd(c,top);if(STY_X[c])STY_X[c]();styText(c);
+  STY_T.push(setTimeout(styPopup,6000));STY_T.push(setInterval(styPopup,40000));
+  if(c==='s90'){
+    const mq=document.createElement('marquee');mq.className='s90bar';mq.setAttribute('scrollamount','6');
+    mq.textContent=L('*** Добро пожаловать на мою страничку про ExtremeCore!!! *** Добавьте в Избранное (Ctrl+D) *** Последнее обновление: 13.12.1998 *** Лучше всего смотреть в Netscape Navigator ***','*** Welcome to my ExtremeCore homepage!!! *** Add to Favorites (Ctrl+D) *** Last updated: 12/13/1998 *** Best viewed in Netscape Navigator ***');
+    styAdd(mq,'after',top);
+    const bx=document.createElement('div');bx.className='s90box';
+    bx.innerHTML=`<span class="s90uc"><span>${L('САЙТ В РАЗРАБОТКЕ','UNDER CONSTRUCTION')}</span></span><span style="color:#fff;font:13px Arial">${L('Вы посетитель №','You are visitor #')}</span><span class="s90cnt">${String(111+((Date.now()/864e5)|0)%900).padStart(6,'0')}</span>`;
+    styAdd(bx,'after',mq);
+    h2s.slice(0,8).forEach((h,i)=>{if(i%2)return;const n=document.createElement('span');n.className='s90n';n.textContent=L('НОВОЕ!','NEW!');h.appendChild(n);STY_E.push(n)});
+    midi90();say(L('Добро пожаловать в 1998 год. /style off - вернуться.','Welcome to 1998. /style off to come back.'))}
+  if(c==='swin'){
+    const t=document.createElement('div');t.className='w95t';
+    t.innerHTML=`<b>ExtremeCore - Microsoft Internet Explorer</b><button class="w95b" data-a="min">_</button><button class="w95b" data-a="max">□</button><button class="w95b" data-a="x">×</button>`;
+    styAdd(t,'first');
+    const k=document.createElement('div');k.className='w95k';k.innerHTML=`<button class="st">${L('Пуск','Start')}</button><span class="tk">ExtremeCore - Internet Explorer</span><span class="ck"></span>`;styAdd(k);
+    const ck=k.querySelector('.ck'),tc=()=>{const d=new Date();ck.textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};tc();STY_T.push(setInterval(tc,10000));
+    const dlg=(msg,b1,b2,cb)=>{const d=document.createElement('div');d.className='w95d';
+      d.innerHTML=`<div class="w95t"><b>ExtremeCore</b><button class="w95b">×</button></div><div class="bd"><div class="ic">×</div><div>${msg}</div></div><div class="bt"><button>${b1}</button>${b2?`<button>${b2}</button>`:''}</div>`;
+      styAdd(d);const bs=d.querySelectorAll('button');bs.forEach((b,i)=>b.onclick=()=>{d.remove();if(cb)cb(i)})};
+    t.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+      if(a==='x')dlg(L('Программа «Свидетель» не отвечает.','The program "Witness" is not responding.'),L('Закрыть программу','End Task'),L('Ждать','Wait'),i=>{if(i===1)dlg(L('Нельзя.','Not allowed.'),'OK')});
+      else if(a==='min')dlg(L('Нельзя свернуть. Он смотрит.','Cannot minimize. He is watching.'),'OK');
+      else dlg(L('Окно уже развёрнуто на весь мир.','The window is already maximized to the whole world.'),'OK')});
+    k.querySelector('.st').onclick=()=>dlg(L('Пуск недоступен в хардкоре.','Start is unavailable in hardcore.'),'OK');
+    say(L('Windows 95. /style off - вернуться.','Windows 95. /style off to come back.'))}
+  if(c==='s07'){const b=document.createElement('div');b.className='s07b';b.textContent='BETA';styAdd(b);say(L('Web 2.0, всё блестит. /style off - вернуться.','Web 2.0, everything shines. /style off to come back.'))}
+  if(c==='sie'){const b=document.createElement('div');b.className='ieb';
+    b.textContent=L('Эта страница лучше всего отображается в Netscape Navigator 4.0 при разрешении 800×600. На странице есть ошибки: 111.','This page is best viewed in Netscape Navigator 4.0 at 800×600. Errors on page: 111.');
+    styAdd(b,'first');say(L('Internet Explorer 6. Всё съехало, как положено. /style off - вернуться.','Internet Explorer 6. Everything is broken, as it should be. /style off to come back.'))}
+  if(c==='sgb'){const b=document.createElement('div');b.className='sgbl';b.innerHTML='PIXEL BOY<i>4 shades</i>';styAdd(b);say(L('Четыре оттенка зелёного. /style off - вернуться.','Four shades of green. /style off to come back.'))}}
+
+/* стили: курсоры, новые темы, кнопка «скачать» */
+const ARW=['X..........','XX.........','XoX........','XooX.......','XoooX......','XooooX.....','XoooooX....','XooooooX...','XoooooooX..','XooooooooX.','XoooooXXXXX','XooXooX....','XoX.XooX...','XX..XooX...','X....XooX..','.....XooX..','......XX...'];
+const CRS=['....X....','....X....','....X....','....X....','XXXXXXXXX','....X....','....X....','....X....','....X....'];
+const GLV=['...XX.......','..XooX......','..XooX......','..XooXXX....','..XooXooXX..','XXXooXooXoX.','XooooooooooX','XooooooooooX','.XoooooooooX','..XooooooooX','...XooooooX.','....XooooX..'];
+// курсор рисуется в PNG через canvas: SVG-курсоры часть браузеров молча игнорирует
+function curPNG(rows,pal,sc){const c=document.createElement('canvas');c.width=rows[0].length*sc;c.height=rows.length*sc;const x=c.getContext('2d');
+  rows.forEach((r,y)=>[...r].forEach((ch,xx)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(xx*sc,y*sc,sc,sc)}}));return c.toDataURL('image/png')}
+function curURL(rows,pal,hx,hy,sc=2){return`url("${curPNG(rows,pal,sc)}") ${hx*sc} ${hy*sc},auto`}
+const CUR={s90:curURL(ARW,{X:'#000',o:'#ff66ff'},0,0),swin:curURL(ARW,{X:'#000',o:'#fff'},0,0),s07:curURL(ARW,{X:'#1f6fd6',o:'#fff'},0,0),
+  sie:curURL(GLV,{X:'#000',o:'#fff'},3,0),sgb:curURL(ARW,{X:'#0f380f',o:'#9bbc0f'},0,0),scy:curURL(ARW,{X:'#ff003c',o:'#f3e600'},0,0),
+  sfo:curURL(ARW,{X:'#031a0a',o:'#18ff62'},0,0),smc:curURL(CRS,{X:'#f2f2f2'},4,4),sst:curURL(ARW,{X:'#3a2410',o:'#e0a84a'},0,0),srb:curURL(ARW,{X:'#000',o:'#fff'},0,0,3)};
+function dirtSVG(){let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,P='abcde',rows=[];
+  for(let y=0;y<16;y++){let row='';for(let x=0;x<16;x++)row+=P[r()*5|0];rows.push(row)}
+  return'data:image/svg+xml,'+encodeURIComponent(pxSVG(rows,{a:'#866043',b:'#79553a',c:'#966c4a',d:'#593d29',e:'#6b4a32'}))}
+const st9=document.createElement('style');
+st9.textContent=Object.entries(CUR).map(([c,u])=>`:where(body.${c}),:where(body.${c}) *{cursor:${u}!important}`).join('\n')+`
+body.swin .top .dlt{background:#c0c0c0!important;color:#000!important;border:2px outset #fff;font-weight:700;padding:2px 12px}
+body.swin .top .dlt:active{border-style:inset}
+body.s07 .top .dlt{background:linear-gradient(#ffb04a,#ff7a00 50%,#ee6a00 51%,#ff9a2a)!important;color:#fff!important;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+body.sie .top .dlt{background:#ffff00!important;color:#000!important;border:2px outset #ffff99;font-family:Arial,sans-serif;font-weight:700;text-decoration:underline!important}
+body.sgb .top .dlt{background:#0f380f!important;color:#9bbc0f!important;border:2px solid #306230}
+body.sgb .top{flex-wrap:wrap;gap:8px 14px;padding:10px 14px}body.sgb .top input#q{width:min(220px,40vw)}
+body.sgb .wrap{grid-template-columns:170px minmax(0,1fr)}body.sgb main{padding:24px 22px 100px}body.sgb nav{padding:20px 10px 60px 14px}
+body.scy{--bg:#0a0a12;--fg:#f3e600;--hi:#00f0ff;--mute:#c9b800;--dim:#7a6f00;--line:#ff003c;--red:#ff003c;--f:"Rajdhani","Bahnschrift","Arial Narrow",sans-serif;font-size:16px;letter-spacing:.02em}
+body.scy .top{background:#f3e600!important;border-bottom:3px solid #ff003c!important}body.scy .top *{color:#0a0a12!important}
+body.scy .top .dlt{background:#0a0a12!important;color:#f3e600!important;clip-path:polygon(0 0,100% 0,100% 70%,88% 100%,0 100%);font-weight:700}
+body.scy h1,body.scy h2{color:#00f0ff!important;text-transform:uppercase;text-shadow:2px 0 #ff003c,-2px 0 #00f0ff;letter-spacing:.06em}
+body.scy h2{border-left:6px solid #ff003c;padding-left:10px}
+body.scy a{color:#00f0ff!important}
+.scyl{position:fixed;inset:0;z-index:41;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,240,255,.05) 2px 3px)}
+body.sfo{--bg:#031a0a;--fg:#18ff62;--hi:#8dffb0;--mute:#10b545;--dim:#0a7a2e;--line:#0f6e2c;--red:#18ff62;--f:"Courier New",monospace;text-shadow:0 0 6px rgba(24,255,98,.55)}
+body.sfo *{color:inherit}body.sfo b,body.sfo h1,body.sfo h2,body.sfo a{color:#8dffb0!important}
+body.sfo .top .dlt{background:#18ff62!important;color:#031a0a!important;text-shadow:none;font-weight:700}
+body.sfo .top .dlt::before{content:"[ ";}body.sfo .top .dlt::after{content:" ]"}
+.sfol{position:fixed;inset:0;z-index:41;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.28) 2px 4px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6));animation:ecfl 6s infinite}
+@keyframes ecfl{0%,100%{opacity:1}50%{opacity:.85}52%{opacity:1}}
+body.smc{--bg:#593d29;--fg:#e8e8e8;--hi:#ffffff;--mute:#c6c6c6;--dim:#a0a0a0;--line:#2b1d12;--red:#ffff55;--f:"Courier New",monospace;font-weight:700;
+ background-color:#593d29!important;background-size:64px 64px!important;image-rendering:pixelated;text-shadow:2px 2px 0 #3f3f3f}
+body.smc .top{background:rgba(0,0,0,.55)!important;border-bottom:2px solid #000!important}
+body.smc main,body.smc nav{background:rgba(0,0,0,.45)}
+body.smc h2,body.smc h1{color:#ffff55!important}
+body.smc a{color:#55ffff!important;text-decoration:none!important}
+body.smc .top .dlt{background:#7a7a7a!important;color:#fff!important;border:2px solid #000;box-shadow:inset 2px 2px 0 #b5b5b5,inset -2px -2px 0 #4a4a4a;text-shadow:2px 2px 0 #3f3f3f}
+body.smc .top .dlt:hover{background:#7b8ed6!important}
+body.sst{--bg:#efe2c0;--fg:#3b2a17;--hi:#2a1a0a;--mute:#6b5232;--dim:#8a7048;--line:#a8823e;--red:#9a5b1a;--f:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:16px;
+ background:#2b1a0e repeating-linear-gradient(90deg,#2b1a0e 0 38px,#24160b 38px 40px)!important}
+body.sst .wrap{background:#efe2c0 radial-gradient(ellipse at 30% 15%,#f8eed4,transparent 60%);border:10px solid #b07a2c;border-image:linear-gradient(135deg,#f0c770,#8a5a1c 30%,#e0a84a 50%,#7a4a14 70%,#f0c770) 1;box-shadow:0 0 0 3px #3b2410,0 10px 40px rgba(0,0,0,.6);margin:20px auto 60px!important}
+body.sst nav a{color:#5a3e1e!important}
+body.sst h1{color:#5a3412!important;font-variant:small-caps;letter-spacing:.06em;text-shadow:1px 1px 0 #fff6dc}
+body.sst h2{display:inline-block;position:relative;color:#2a1a0a!important;font-variant:small-caps;letter-spacing:.08em;padding:6px 28px!important;background:linear-gradient(#f3cf7a,#c08a34 45%,#a36d22 55%,#e6b75c);border:2px solid #5a3a14;border-radius:4px;box-shadow:inset 0 1px 0 #fff0c0,0 2px 0 #3b2410}
+body.sst h2::before,body.sst h2::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0c0,#7a4a14)}
+body.sst h2::before{left:9px}body.sst h2::after{right:9px}
+body.sst a{color:#8a4a10!important}
+body.sst .top{background:linear-gradient(#4a2e16,#2b1a0e)!important;border-bottom:6px solid #b07a2c!important;border-image:linear-gradient(90deg,#7a4a14,#e0a84a,#7a4a14) 1!important}
+body.sst .top,body.sst .top a,body.sst .top span,body.sst .top button{color:#f0d9a8!important}
+body.sst .top .dlt{background:linear-gradient(#f3cf7a,#b07425)!important;color:#2a1a0a!important;border:2px solid #5a3a14;border-radius:3px;font-variant:small-caps;font-weight:700;box-shadow:inset 0 1px 0 #ffe3a3}
+body.sst table,body.sst .sp,body.sst pre{background:rgba(255,248,225,.6)!important;border:1px solid #a8823e!important}
+.sstg{position:fixed;z-index:41;pointer-events:none;font:200px/1 "Segoe UI Symbol",serif;color:#c8872e;opacity:.28;animation:ecgear 20s linear infinite}
+.sstg.b{animation-direction:reverse;animation-duration:14s;font-size:130px}
+@keyframes ecgear{to{transform:rotate(360deg)}}
+body.srb{--bg:#ffffff;--fg:#222;--hi:#000;--mute:#555;--dim:#888;--line:#6e99c9;--red:#0b5ec2;--f:Verdana,Tahoma,sans-serif;font-size:12px;background:#dfe8f5!important}
+body.srb .top{background:#0b5ec2 radial-gradient(circle,rgba(255,255,255,.22) 0 3px,transparent 4px) 0 0/14px 14px!important;border-bottom:3px solid #083f85!important}
+body.srb .top,body.srb .top a,body.srb .top span,body.srb .top button{color:#fff!important;font-weight:700}
+.srbn{display:flex;gap:0;background:linear-gradient(#f3f6fb,#c9d8ee);border-bottom:1px solid #6e99c9;font:bold 12px/28px Verdana,sans-serif}
+.srbn span{padding:0 14px;border-right:1px solid #a6c2e6;color:#0b3d82;cursor:inherit}
+.srbn span:first-child{background:#fff;border-bottom:2px solid #fff}
+.srbn b{margin-left:auto;padding:0 14px;color:#2ea32e}
+body.srb .wrap{background:#dfe8f5}
+body.srb nav a{color:#0b3d82!important}
+body.srb section{background:#fff;border:1px solid #6e99c9;padding:0 14px 14px!important;margin-bottom:14px!important}
+body.srb h2{margin:0 -14px 12px!important;background:linear-gradient(#5b8ad6,#2f5fae);color:#fff!important;padding:5px 12px!important;font:bold 13px Verdana,sans-serif!important;border-bottom:1px solid #1d4d96}
+body.srb h1{color:#0b3d82!important;font-family:"Arial Black",Verdana,sans-serif}
+body.srb a{color:#0055cc!important}
+body.srb .top .dlt{background:linear-gradient(#6fe06f,#2ea32e)!important;color:#fff!important;border:2px solid #1d7a1d;font-weight:700;border-radius:3px;text-shadow:1px 1px 0 #1d6a1d}
+/* реклама мода в каждом стиле */
+.sad{display:block;margin:14px auto;max-width:860px;text-align:center;text-decoration:none!important;cursor:inherit}
+.sad.s90{padding:10px;background:red;border:4px ridge yellow;color:yellow!important;font:bold 18px/1.4 "Comic Sans MS",cursive;animation:ecblk 1.2s steps(1) infinite}
+.sad.swin{max-width:420px;background:#c0c0c0;border:2px outset #fff;color:#000!important;font:12px Tahoma,sans-serif;text-align:left}
+.sad.swin .ti{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;padding:2px 6px}.sad.swin .bo{padding:12px}
+.sad.swin .bu{display:inline-block;margin-top:8px;padding:2px 16px;border:2px outset #fff;background:#c0c0c0}
+.sad.s07{padding:14px 18px;border-radius:14px;background:linear-gradient(#ffffff,#e4f0fb);border:1px solid #9cc3ec;color:#1b3d66!important;font:15px "Trebuchet MS",sans-serif;box-shadow:0 3px 10px rgba(0,60,120,.18)}
+.sad.s07 .bu{display:inline-block;margin-left:10px;padding:4px 16px;border-radius:12px;background:linear-gradient(#8fd14f,#4f9a1f);color:#fff;font-weight:700}
+.sad.sie{max-width:468px;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffff99;border:2px solid #f00;color:#000!important;font:bold 13px Arial,sans-serif}
+.sad.sie .bu{padding:2px 10px;border:2px outset #ddd;background:#eee}
+.sad.sgb{padding:10px;border:4px double #0f380f;background:#8bac0f;color:#0f380f!important;font:bold 14px "Courier New",monospace}
+.sad.scy{padding:12px 16px;background:#0a0a12;border:2px solid #00f0ff;color:#f3e600!important;font:600 16px "Rajdhani","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;clip-path:polygon(0 0,96% 0,100% 30%,100% 100%,4% 100%,0 70%);text-shadow:1px 0 #ff003c}
+.sad.sfo{padding:12px;border:2px solid #18ff62;color:#18ff62!important;font:15px "Courier New",monospace;text-align:left}
+.sad.smc{max-width:420px;padding:14px 10px;background:#a07a48;border:4px solid #5b3f1f;box-shadow:inset 0 0 0 2px #c79a5c;color:#000!important;font:bold 14px/1.6 "Courier New",monospace;text-shadow:none}
+.sad.sst{padding:14px;border:4px double #c8872e;background:#2a1b0e;color:#f5e6c4!important;font:17px Georgia,serif;font-variant:small-caps;letter-spacing:.06em}
+.sad.srb{max-width:520px;display:flex;align-items:center;gap:12px;padding:10px;background:#fff;border:1px solid #a6c2e6;color:#222!important;font:12.5px Verdana,sans-serif;text-align:left}
+.sad.srb .pl{margin-left:auto;padding:8px 22px;background:linear-gradient(#5fd35f,#2ea32e);color:#fff;font-weight:700;font-size:16px;border:2px solid #1d7a1d}`;
+document.head.appendChild(st9);
+const MODR='https://modrinth.com/mod/extremecore';
+const ADS={
+  s90:['!!! СКАЧАЙ ExtremeCore БЕСПЛАТНО !!! САМЫЙ ХАРДКОРНЫЙ МОД В ИНТЕРНЕТЕ !!! БЕЗ ВИРУСОВ !!! &gt;&gt; ЖМИ СЮДА &lt;&lt;','!!! DOWNLOAD ExtremeCore FREE !!! THE MOST HARDCORE MOD ON THE INTERNET !!! NO VIRUSES !!! &gt;&gt; CLICK HERE &lt;&lt;'],
+  swin:['<div class="ti">Поздравляем!</div><div class="bo">Вы 1 000 000-й посетитель! Ваш приз: <b>3 сердца и 1 жизнь</b>. Установите ExtremeCore, чтобы получить его.<br><span class="bu">OK</span></div>','<div class="ti">Congratulations!</div><div class="bo">You are the 1,000,000th visitor! Your prize: <b>3 hearts and 1 life</b>. Install ExtremeCore to claim it.<br><span class="bu">OK</span></div>'],
+  s07:['<b>Новинка!</b> ExtremeCore 1.1 — теперь с ещё большей болью. Бесплатно. Навсегда.<span class="bu">Скачать ▸</span>','<b>New!</b> ExtremeCore 1.1 — now with even more pain. Free. Forever.<span class="bu">Download ▸</span>'],
+  sie:['ВНИМАНИЕ! Ваш компьютер НЕ ЗАЩИЩЁН от хардкора! <span class="bu">Установить ExtremeCore</span>','WARNING! Your PC is NOT PROTECTED from hardcore! <span class="bu">Install ExtremeCore</span>'],
+  sgb:['НОВЫЙ КАРТРИДЖ! EXTREMECORE<br>1 ЖИЗНЬ. 3 СЕРДЦА. ▶ НАЖМИ START','NEW CARTRIDGE! EXTREMECORE<br>1 LIFE. 3 HEARTS. ▶ PRESS START'],
+  scy:['ExtremeCore™ // имплант сложности. 3 сердца. 1 жизнь. Без страховки. Без возвратов. // установить_','ExtremeCore™ // difficulty implant. 3 hearts. 1 life. No insurance. No refunds. // install_'],
+  sfo:['&gt; ExtremeCore ИНДАСТРИЗ НАПОМИНАЕТ:<br>&gt; КАЖДАЯ СМЕРТЬ ОКОНЧАТЕЛЬНА.<br>&gt; БУДУЩЕЕ НАЧИНАЕТСЯ СЕГОДНЯ. СКАЧАЙТЕ МОД_','&gt; ExtremeCore INDUSTRIES REMINDS YOU:<br>&gt; EVERY DEATH IS FINAL.<br>&gt; THE FUTURE STARTS TODAY. DOWNLOAD THE MOD_'],
+  smc:['Мод ExtremeCore<br>Кровати взрываются.<br>Сундуки пусты.<br>Нажми, чтобы скачать.','ExtremeCore mod<br>Beds explode.<br>Chests are empty.<br>Click to download.'],
+  sst:['Внимание, господа! Механическое чудо ExtremeCore! Три сердца! Одна жизнь! Испытайте судьбу!','Attention, gentlemen! The mechanical marvel ExtremeCore! Three hearts! One life! Test your fate!'],
+  srb:['<div><b>Игра месяца: ExtremeCore</b><br>Рейтинг: ★★★★★ · Играют: 111</div><span class="pl">Играть</span>','<div><b>Game of the month: ExtremeCore</b><br>Rating: ★★★★★ · Playing: 111</div><span class="pl">Play</span>']};
+function styAd(c,top){const a=ADS[c];if(!a)return;const el=document.createElement('a');el.className='sad '+c;el.href=MODR;el.target='_blank';el.rel='noopener';el.innerHTML=en()?a[1]:a[0];
+  const m=document.querySelector('main');if(m){m.prepend(el);STY_E.push(el)}else styAdd(el,'after',top)}
+const STY_X={
+  scy(){const o=document.createElement('div');o.className='scyl';styAdd(o);say(L('Добро пожаловать в Найт-Сити. /style off - вернуться.','Welcome to the city. /style off to come back.'))},
+  sfo(){const o=document.createElement('div');o.className='sfol';styAdd(o);say(L('Терминал запущен. /style off - выйти.','Terminal online. /style off to exit.'))},
+  smc(){document.body.style.backgroundImage=`url("${dirtSVG()}")`;STY_T.push(setTimeout(()=>{},0));
+    STY_E.push({remove(){document.body.style.backgroundImage=''}});say(L('Мир создан. /style off - выйти в меню.','World created. /style off to quit to menu.'))},
+  sst(){const g1=document.createElement('div');g1.className='sstg';g1.textContent='⚙';g1.style.cssText='left:-70px;bottom:-70px';styAdd(g1);
+    const g2=document.createElement('div');g2.className='sstg b';g2.textContent='⚙';g2.style.cssText='left:80px;bottom:-60px';styAdd(g2);
+    const g3=document.createElement('div');g3.className='sstg b';g3.textContent='⚙';g3.style.cssText='right:-60px;top:60px';styAdd(g3);
+    STY_T.push(setInterval(()=>{const t=document.querySelector('.top');if(!t)return;const r=t.getBoundingClientRect();if(r.bottom<0)return;
+      puffAt(r.left+Math.random()*r.width,r.bottom,'rgba(235,230,220,.75)',5,40)},1300));
+    say(L('Котлы разогреты. /style off - заглушить машину.','The boilers are hot. /style off to stop the engine.'))},
+  srb(){const t=document.querySelector('.top'),n=document.createElement('div');n.className='srbn';
+    n.innerHTML=L('<span>Мой ExtremeCore</span><span>Игры</span><span>Каталог</span><span>Люди</span><span>Форум</span><span>Помощь</span><b>● Онлайн: 111</b>',
+      '<span>My ExtremeCore</span><span>Games</span><span>Catalog</span><span>People</span><span>Forum</span><span>Help</span><b>● Online: 111</b>');
+    if(t)t.after(n);STY_E.push(n);say(L('Добро пожаловать! /style off - выйти.','Welcome! /style off to leave.'))}};
+// речь в чате под стиль
+const pick=a=>a[Math.random()*a.length|0],lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
+function moji(t){return t.split(' ').map(w=>/[^\x00-\x7f]/.test(w)&&Math.random()<.45?[...new TextEncoder().encode(w)].map(b=>String.fromCharCode(b)).join(''):w).join(' ')}
+function voice(t){switch(STY_C){
+  case 's90':return t.replace(/[.!]*$/,'')+'!!! :-)';
+  case 'swin':return t+L(' Нажмите OK для продолжения.',' Click OK to continue.');
+  case 's07':return '✨ '+t+L(' Поделись с друзьями!',' Share with friends!');
+  case 'sie':return moji(t);
+  case 'sgb':return '▶ '+t.toUpperCase();
+  case 'scy':return L(pick(['Чумба, ','Слышь, нетраннер, ','Слушай сюда, чумба: ']),pick(['Choom, ','Listen up, netrunner: ']))+lc(t)+L(' Прекрасно.',' Preem.');
+  case 'sfo':return '> '+t.toUpperCase()+' _';
+  case 'smc':return L('[Сервер] ','[Server] ')+t;
+  case 'sst':return L('Милостивый государь, ','My dear sir, ')+lc(t)+L(' Пар и шестерни!',' Steam and gears!');
+  case 'srb':return L('[Система]: ','[System]: ')+lc(t)+' :D';
+  default:return t}}
+
+/* текст самой вики под стиль. Оригинал запоминается и возвращается при /style off */
+const STX=new Map();let SR=7;const rr=()=>(SR=(SR*16807)%2147483647)/2147483647;
+const mojW=w=>[...new TextEncoder().encode(w)].map(b=>String.fromCharCode(b)).join('');
+function sent(s,fn){return s.replace(/([^.!?…]+)([.!?…]+)(?=\s|$)/g,(m,a,p)=>{const ws=a.match(/^\s*/)[0];return ws+fn(a.slice(ws.length),p)})}
+const TXF={
+  s90:s=>sent(s,(a,p)=>a+(rr()<.5?'!!!':'!')+(rr()<.18?' :-)':'')).replace(/(^|[\s(«])(мод|mod)(?=[\s,.!»)]|$)/gi,'$1МОД'),
+  swin:s=>sent(s,(a,p)=>a+p+(rr()<.12?L(' (Нажмите F1 для справки.)',' (Press F1 for help.)'):'')),
+  s07:s=>sent(s,(a,p)=>a+p+(rr()<.35?' '+['✨','🔥','👍','💯','😎'][rr()*5|0]:'')),
+  sie:s=>s.split(' ').map(w=>/[^\x00-\x7f]/.test(w)&&rr()<.22?mojW(w):w).join(' '),
+  sgb:s=>s.toUpperCase(),
+  scy:s=>sent(s.replace(/игрок(и|а|ов|ам|ами|у|ом)?/gi,'нетраннер$1').replace(/\bplayers?\b/gi,m=>m.length>6?'netrunners':'netrunner'),
+    (a,p)=>(rr()<.22?L('Чумба, ','Choom, ')+lc(a):a)+p+(rr()<.12?L(' Прекрасно.',' Preem.'):'')),
+  sfo:s=>s.toUpperCase(),
+  sst:s=>sent(s.replace(/очень/gi,'весьма').replace(/сейчас/gi,'ныне').replace(/(нужно|надо)/gi,'надлежит').replace(/\bvery\b/gi,'most').replace(/\byou\b/gi,'thee'),
+    (a,p)=>a+p+(rr()<.1?L(' Пар и шестерни!',' Steam and cogs!'):'')),
+  srb:s=>sent(s.split(' ').map(w=>w.length>4&&rr()<.07?'#'.repeat(Math.min(6,w.length)):w).join(' '),(a,p)=>a+(rr()<.2?[' lol',' :)',' :D',' oof'][rr()*4|0]:'')+p)};
+function styText(c){const f=TXF[c];if(!f)return;SR=7;
+  const box=document.querySelector('.wrap')||document.body,list=[];
+  const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.data.trim()&&n.parentElement&&!n.parentElement.closest('script,style,code,pre,.sad,.spop,.s90box,.s90bar,.bed,.eoe,'+UI)?1:2});
+  let n;while(n=tw.nextNode())list.push(n);
+  for(const n of list){const v=f(n.data);if(v!==n.data){STX.set(n,n.data);n.data=v}}}
+function styTextOff(){STX.forEach((v,n)=>{if(n.isConnected)n.data=v});STX.clear()}
+
+/* всплывающая реклама в стилях: через 6 секунд, потом раз в 40. Не больше двух сразу, закрывается крестиком */
+const st10=document.createElement('style');
+st10.textContent=`.spop{position:fixed;z-index:66;width:min(440px,88vw);animation:ecpop .28s ease-out}
+.spop .sad{margin:0;max-width:none}
+@keyframes ecpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.spx2{position:absolute;top:-11px;right:-11px;z-index:2;width:24px;height:24px;padding:0;border-radius:50%;background:#000;color:#fff;border:2px solid #fff;font:bold 14px/18px Arial,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.spx2:hover{background:#c0362c}
+.spop .tg{position:absolute;left:6px;top:-9px;padding:0 5px;font:10px/16px Arial,sans-serif;background:#000;color:#ccc;letter-spacing:.05em}
+body.sfo p::before,body.sfo li::before{content:"> ";color:#10b545}
+body.smc main p::before{content:"<Стив> ";color:#aaa}body.en.smc main p::before{content:"<Steve> "}`;
+document.head.appendChild(st10);
+function styPopup(){
+  if(!STY_C||!ADS[STY_C]||document.querySelectorAll('.spop').length>=2)return;
+  const p=document.createElement('div');p.className='spop';
+  const a=document.createElement('a');a.className='sad '+STY_C;a.href=MODR;a.target='_blank';a.rel='noopener';a.innerHTML=en()?ADS[STY_C][1]:ADS[STY_C][0];
+  const x=document.createElement('button');x.className='spx2';x.textContent='×';x.title=L('закрыть','close');x.onclick=e=>{e.preventDefault();e.stopPropagation();p.remove()};
+  const tg=document.createElement('span');tg.className='tg';tg.textContent=L('реклама','ad');
+  p.append(a,tg,x);p.style.left=Math.round(16+Math.random()*Math.max(0,innerWidth-480))+'px';p.style.top=Math.round(70+Math.random()*Math.max(0,innerHeight-320))+'px';
+  styAdd(p)}
+
+/* мини-игры под стиль: тройной клик по «I hate you.», когда включён стиль. Без стиля - как раньше змейка */
+const st11=document.createElement('style');
+st11.textContent=`#egm{position:fixed;inset:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
+#egm .gx{display:flex;flex-direction:column;gap:8px;padding:14px;background:#111;border:2px solid #444;color:#eee;font:14px/1.4 var(--f);max-width:96vw;user-select:none}
+#egm .gh{display:flex;align-items:center;gap:14px}#egm .gh b{flex:1}#egm .gs{color:#aaa}
+#egm .gc{background:none;border:1px solid #666;color:#ccc;width:24px;height:24px;padding:0;cursor:pointer;font:bold 14px Arial}
+#egm .gb{position:relative;display:flex;justify-content:center}
+#egm .gf{color:#999;font-size:12px;text-align:center;max-width:440px;align-self:center}
+#egm canvas{display:block;max-width:88vw;height:auto;image-rendering:pixelated;touch-action:none}
+#egm.s90 .gx{background:#000040;border:4px ridge #ff00ff;color:#ffff66;font-family:"Comic Sans MS",cursive}
+#egm.swin .gx{background:#c0c0c0;border:2px outset #fff;color:#000;font-family:Tahoma,sans-serif;padding:3px 3px 8px}
+#egm.swin .gh{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:2px 4px}#egm.swin .gc{background:#c0c0c0;border:2px outset #fff;color:#000;width:18px;height:16px;font-size:11px;line-height:10px}#egm.swin .gs{color:#fff}#egm.swin .gf{color:#222}
+#egm.s07 .gx{background:linear-gradient(#fff,#e4f0fb);border:1px solid #9cc3ec;border-radius:14px;color:#1b3d66;font-family:"Trebuchet MS",sans-serif}#egm.s07 .gf,#egm.s07 .gs{color:#4a6a8a}
+#egm.sie .gx{background:#fff;border:2px outset #ccc;color:#000;font-family:"Times New Roman",serif}#egm.sie .gf,#egm.sie .gs{color:#333}
+#egm.sgb .gx{background:#8b8b9b;border-radius:10px 10px 40px 10px;color:#0f380f;font-family:"Courier New",monospace;padding:18px}#egm.sgb .gf,#egm.sgb .gs{color:#30307a}
+#egm.scy .gx{background:#0a0a12;border:2px solid #f3e600;color:#f3e600;font-family:"Rajdhani","Arial Narrow",sans-serif;text-transform:uppercase}#egm.scy .gf,#egm.scy .gs{color:#00f0ff}
+#egm.sfo .gx{background:#031a0a;border:2px solid #18ff62;color:#18ff62;font-family:"Courier New",monospace;text-shadow:0 0 5px rgba(24,255,98,.5)}#egm.sfo .gf,#egm.sfo .gs{color:#10b545}
+#egm.smc .gx{background:#c6c6c6;border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555;color:#3f3f3f;font-family:"Courier New",monospace;font-weight:700}#egm.smc .gf,#egm.smc .gs{color:#3f3f3f}
+#egm.sst .gx{background:#efe2c0;border:6px solid #b07a2c;color:#2a1a0a;font-family:"Palatino Linotype",Georgia,serif}#egm.sst .gf,#egm.sst .gs{color:#6b5232}
+#egm.srb .gx{background:#fff;border:1px solid #6e99c9;color:#222;font-family:Verdana,sans-serif;padding:0 0 10px}#egm.srb .gh{background:linear-gradient(#5b8ad6,#2f5fae);color:#fff;padding:5px 10px}#egm.srb .gs{color:#fff}#egm.srb .gf{color:#555}`;
+document.head.appendChild(st11);
+const GM={el:null,stops:[]};
+function gmOpen(title,help){gmClose();const o=document.createElement('div');o.id='egm';o.className=STY_C||'';
+  o.innerHTML='<div class="gx"><div class="gh"><b></b><span class="gs"></span><button class="gc">×</button></div><div class="gb"></div><div class="gf"></div></div>';
+  o.querySelector('.gh b').textContent=title;o.querySelector('.gf').textContent=help;
+  root.appendChild(o);o.querySelector('.gc').onclick=gmClose;o.addEventListener('pointerdown',e=>{if(e.target===o)gmClose()});
+  GM.el=o;GM.key=e=>{if(e.key==='Escape'){e.stopPropagation();gmClose()}else if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()};
+  addEventListener('keydown',GM.key,true);return o.querySelector('.gb')}
+function gmClose(){if(!GM.el)return;GM.stops.forEach(f=>{try{f()}catch(_){}});GM.stops=[];GM.el.remove();GM.el=null;removeEventListener('keydown',GM.key,true)}
+const gmS=t=>{if(GM.el)GM.el.querySelector('.gs').textContent=t};
+function gmCv(b,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.width=w+'px';b.appendChild(c);return c}
+function gmLoop(fn){let r=0,last=performance.now(),on=true;const f=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000);last=t;if(fn(dt,t)===false){on=false;return}r=requestAnimationFrame(f)};r=requestAnimationFrame(f);GM.stops.push(()=>{on=false;cancelAnimationFrame(r)})}
+function gmOn(t,ev,fn,o){t.addEventListener(ev,fn,o);GM.stops.push(()=>t.removeEventListener(ev,fn,o))}
+function gmOver(x,c,lines,col,again){x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,0,c.width,c.height);x.fillStyle=col||'#fff';x.textAlign='center';
+  lines.forEach((l,i)=>{x.font=(i?'13px ':'bold 19px ')+'monospace';x.fillText(l,c.width/2,c.height/2-8+i*24)});x.textAlign='left';
+  if(again)setTimeout(()=>{if(c.isConnected)c.addEventListener('pointerdown',()=>again(),{once:true})},400)}
+const mpos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+const gmAgain=(el,fn)=>setTimeout(()=>{if(el.isConnected)el.addEventListener('click',()=>fn(),{once:true})},350);
+
+// 90s: звездопад
+function g90(){const b=gmOpen(L('Звездопад!!!','Starfall!!!'),L('Лови звёзды и NEW! мышкой. 404 не лови!!! :-)','Catch stars and NEW! with the mouse. Do not catch 404!!! :-)'));
+  const c=gmCv(b,360,300),x=c.getContext('2d');let px=180,sc=0,lv=3,it=[],t=0,sp=1;
+  gmOn(c,'pointermove',e=>{px=mpos(c,e)[0]});
+  gmLoop(dt=>{t+=dt;sp+=dt*.03;if(Math.random()<dt*(1.4+sp)){const r=Math.random();it.push({x:20+Math.random()*320,y:-10,k:r<.65?'s':r<.85?'n':'b',v:(70+Math.random()*60)*sp})}
+    x.fillStyle='#000040';x.fillRect(0,0,360,300);for(let i=0;i<40;i++){x.fillStyle=(i+((t*4)|0))%7?'#335':'#fff';x.fillRect((i*83)%360,(i*47)%300,2,2)}
+    x.font='bold 18px "Comic Sans MS",cursive';
+    for(const o of it){o.y+=o.v*dt;
+      if(o.k==='s'){x.fillStyle='#ffff66';x.fillText('★',o.x-8,o.y)}else if(o.k==='n'){x.fillStyle=((t*4)|0)%2?'#f00':'#ff0';x.fillText('NEW!',o.x-20,o.y)}else{x.fillStyle='#0f0';x.fillText('404',o.x-16,o.y)}
+      if(o.y>262&&o.y<285&&Math.abs(o.x-px)<34){o.dead=1;if(o.k==='b')lv--;else sc+=o.k==='n'?3:1}if(o.y>310)o.dead=1}
+    it=it.filter(o=>!o.dead);x.fillStyle='#c0c0c0';x.fillRect(px-32,270,64,12);x.fillStyle='#ff66ff';x.fillRect(px-32,270,64,3);
+    gmS(L(`Очки: ${sc} · Жизни: ${'♥'.repeat(Math.max(0,lv))}`,`Score: ${sc} · Lives: ${'♥'.repeat(Math.max(0,lv))}`));
+    if(lv<=0){gmOver(x,c,[L('ИГРА ОКОНЧЕНА!!!','GAME OVER!!!'),L(`Очки: ${sc}. Клик - ещё раз`,`Score: ${sc}. Click to retry`)],'#ffff66',g90);return false}})}
+
+// Windows 95: окна ошибок
+function gWin(){const b=gmOpen(L('Ошибки.exe','Errors.exe'),L('Закрывай окна ошибок кнопкой OK. Больше восьми - синий экран.','Close the error windows with OK. More than eight - blue screen.'));
+  const d=document.createElement('div');d.style.cssText='position:relative;width:440px;max-width:86vw;height:290px;background:#008080;overflow:hidden';b.appendChild(d);
+  let sc=0,open=0,iv=1500,over=false;
+  const MSG=L(['Свидетель выполнил недопустимую операцию.','Недостаточно сердец.','Кровать не отвечает.','Сундук пуст. Повторить?','Ошибка 111.','Житель отказался торговать.'],['The Witness performed an illegal operation.','Not enough hearts.','The bed is not responding.','The chest is empty. Retry?','Error 111.','The villager refused to trade.']);
+  const upd=()=>gmS(L(`Закрыто: ${sc} · Открыто: ${open}/8`,`Closed: ${sc} · Open: ${open}/8`));
+  const spawn=()=>{if(over||!d.isConnected)return;const w=document.createElement('div');
+    w.style.cssText=`position:absolute;left:${Math.random()*Math.max(10,d.clientWidth-230)}px;top:${Math.random()*200}px;width:220px;background:#c0c0c0;border:2px outset #fff;font:11px Tahoma,sans-serif;color:#000;box-shadow:2px 2px 0 #000`;
+    w.innerHTML=`<div style="background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:2px 4px">${L('Ошибка','Error')}</div><div style="padding:8px"></div><div style="text-align:center;padding-bottom:6px"><button style="min-width:70px;background:#c0c0c0;border:2px outset #fff;font:11px Tahoma,sans-serif;cursor:inherit">OK</button></div>`;
+    w.children[1].textContent=MSG[Math.random()*MSG.length|0];
+    w.querySelector('button').onclick=()=>{if(over)return;w.remove();open--;sc++;upd()};d.appendChild(w);open++;upd();
+    if(open>8){over=true;d.innerHTML=`<div style="position:absolute;inset:0;background:#0000aa;color:#fff;font:13px/1.6 'Courier New',monospace;padding:22px">${L('Произошла неустранимая ошибка в ExtremeCore.<br><br>Закрыто окон: ','A fatal exception has occurred in ExtremeCore.<br><br>Windows closed: ')}${sc}<br><br>${L('Кликни, чтобы продолжить _','Click to continue _')}</div>`;gmAgain(d,gWin);return}
+    iv=Math.max(380,iv*.93);const t=setTimeout(spawn,iv);GM.stops.push(()=>clearTimeout(t))};
+  spawn()}
+
+// 2007: вертолётик, как во флеш-играх
+function g07(){const b=gmOpen(L('Вертолётик 2.0','Copter 2.0'),L('Зажми мышку или пробел - вверх. Не врежься! Поделись рекордом ✨','Hold mouse or space to fly up. Do not crash! Share your record ✨'));
+  const W=420,H=240,c=gmCv(b,W,H),x=c.getContext('2d');let y=H/2,vy=0,up=false,dist=0,cols=[],gap=170,mid=H/2,obs=[],sp=150,off=0;
+  for(let i=0;i<=W/10+2;i++)cols.push(mid);
+  gmOn(c,'pointerdown',()=>up=true);gmOn(window,'pointerup',()=>up=false);gmOn(window,'keydown',e=>{if(e.key===' ')up=true});gmOn(window,'keyup',e=>{if(e.key===' ')up=false});
+  gmLoop(dt=>{sp+=dt*4;dist+=sp*dt/10;vy+=(up?-900:700)*dt;vy=Math.max(-300,Math.min(300,vy));y+=vy*dt;off+=sp*dt;
+    while(off>=10){off-=10;cols.shift();mid=Math.max(gap/2+10,Math.min(H-gap/2-10,cols[cols.length-1]+(Math.random()-.5)*26));cols.push(mid);gap=Math.max(100,gap-.15);
+      if(Math.random()<.04)obs.push({x:W+20,y:mid+(Math.random()-.5)*(gap-50),h:40})}
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bfe3ff');g.addColorStop(1,'#eaf6ff');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='#4f9a1f';cols.forEach((m,i)=>{const cx=i*10-off;x.fillRect(cx,0,10,m-gap/2);x.fillRect(cx,m+gap/2,10,H)});
+    x.fillStyle='#ff7a00';obs.forEach(o=>{o.x-=sp*dt;x.fillRect(o.x,o.y-o.h/2,14,o.h)});obs=obs.filter(o=>o.x>-20);
+    const hx=80;x.fillStyle='#1f6fd6';x.fillRect(hx-14,y-6,28,12);x.fillStyle='#fff';x.fillRect(hx+4,y-4,8,5);x.fillStyle='#333';x.fillRect(hx-20,y-10,40,2);x.fillRect(hx-22,y-2,8,3);
+    const m=cols[Math.floor((hx+off)/10)]||mid;
+    gmS(L(`Дистанция: ${dist|0} м`,`Distance: ${dist|0} m`));
+    if(y-6<m-gap/2||y+6>m+gap/2||obs.some(o=>Math.abs(o.x+7-hx)<20&&Math.abs(o.y-y)<o.h/2+6)){
+      gmOver(x,c,[L('Бум! 😎','Boom! 😎'),L(`Дистанция: ${dist|0} м. Клик - ещё раз`,`Distance: ${dist|0} m. Click to retry`)],'#fff',g07);return false}})}
+
+// IE6: арканоид из ошибок на странице
+function gIE(){const b=gmOpen(L('Ошибки на странице','Errors on page'),L('Мышкой двигай ракетку и выбивай ошибки.','Move the paddle with the mouse and knock out the errors.'));
+  const W=360,H=300,c=gmCv(b,W,H),x=c.getContext('2d');let px=W/2,bx=W/2,by=220,vx=150,vy=-200,lv=3,br=[];
+  for(let r=0;r<5;r++)for(let k=0;k<8;k++)br.push({x:4+k*44.5,y:30+r*20,a:1});
+  gmOn(c,'pointermove',e=>{px=mpos(c,e)[0]});
+  gmLoop(dt=>{bx+=vx*dt;by+=vy*dt;if(bx<5||bx>W-5){vx=-vx;bx=Math.max(5,Math.min(W-5,bx))}if(by<5)vy=Math.abs(vy);
+    if(by>270&&by<284&&Math.abs(bx-px)<34&&vy>0){vy=-Math.abs(vy)*1.03;vx=Math.max(-320,Math.min(320,vx+(bx-px)*4))}
+    if(by>H){lv--;bx=px;by=240;vx=150;vy=-200}
+    for(const o of br)if(o.a&&bx>o.x&&bx<o.x+40&&by>o.y&&by<o.y+16){o.a=0;vy=-vy;break}
+    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.font='9px Arial';
+    br.forEach(o=>{if(!o.a)return;x.fillStyle='#e8e8e8';x.fillRect(o.x,o.y,40,16);x.strokeStyle='#888';x.strokeRect(o.x+.5,o.y+.5,39,15);x.fillStyle='#c00';x.fillText('✖',o.x+3,o.y+11);x.fillStyle='#000';x.fillText(L('ошибка','error'),o.x+12,o.y+11)});
+    x.fillStyle='#0000ee';x.fillRect(px-32,276,64,8);x.beginPath();x.arc(bx,by,5,0,7);x.fillStyle='#000';x.fill();
+    const left=br.filter(o=>o.a).length;gmS(L(`Ошибок на странице: ${left} · Жизни: ${lv}`,`Errors on page: ${left} · Lives: ${lv}`));
+    if(lv<=0||!left){gmOver(x,c,[left?L('Страница не отвечает','Page not responding'):L('Готово','Done'),L('Клик - обновить','Click to refresh')],'#ff8',gIE);return false}})}
+
+// Game Boy: блоки
+function gGB(){const b=gmOpen('BLOCKS',L('← → двигать, ↑ повернуть, ↓ быстрее.','← → move, ↑ rotate, ↓ drop faster.'));
+  const C=16,Wc=10,Hc=18,c=gmCv(b,Wc*C,Hc*C),x=c.getContext('2d');c.style.width=Wc*C*1.6+'px';
+  const P=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+  const g=Array.from({length:Hc},()=>Array(Wc).fill(0));let cur,cx,cy,acc=0,sc=0,lines=0,fast=false,over=false;
+  const fits=(m,px,py)=>m.every((r,j)=>r.every((v,i)=>!v||(px+i>=0&&px+i<Wc&&py+j<Hc&&(py+j<0||!g[py+j][px+i]))));
+  const rot=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse());
+  const nw=()=>{cur=P[Math.random()*7|0].map(r=>r.slice());cx=3;cy=-1;if(!fits(cur,cx,cy+1))over=true};nw();
+  gmOn(window,'keydown',e=>{if(over)return;if(e.key==='ArrowLeft'&&fits(cur,cx-1,cy))cx--;else if(e.key==='ArrowRight'&&fits(cur,cx+1,cy))cx++;
+    else if(e.key==='ArrowUp'){const r=rot(cur);for(const d of[0,-1,1,-2,2])if(fits(r,cx+d,cy)){cur=r;cx+=d;break}}else if(e.key==='ArrowDown')fast=true});
+  gmOn(window,'keyup',e=>{if(e.key==='ArrowDown')fast=false});
+  const COL=['#9bbc0f','#8bac0f','#306230','#0f380f'];
+  gmLoop(dt=>{acc+=dt;const sp=fast?.04:Math.max(.12,.6-lines*.02);
+    if(acc>sp){acc=0;if(fits(cur,cx,cy+1))cy++;else{cur.forEach((r,j)=>r.forEach((v,i)=>{if(!v)return;if(cy+j<0)over=true;else g[cy+j][cx+i]=1}));
+      for(let j=Hc-1;j>=0;j--)if(g[j].every(v=>v)){g.splice(j,1);g.unshift(Array(Wc).fill(0));lines++;sc+=100;j++}if(!over)nw()}}
+    x.fillStyle=COL[0];x.fillRect(0,0,c.width,c.height);
+    const cell=(i,j,k)=>{x.fillStyle=COL[3];x.fillRect(i*C,j*C,C,C);x.fillStyle=COL[k];x.fillRect(i*C+2,j*C+2,C-4,C-4)};
+    g.forEach((r,j)=>r.forEach((v,i)=>{if(v)cell(i,j,2)}));cur.forEach((r,j)=>r.forEach((v,i)=>{if(v&&cy+j>=0)cell(cx+i,cy+j,1)}));
+    gmS(`LINES ${lines} · ${sc}`);
+    if(over){gmOver(x,c,['GAME OVER',L('клик - снова','click - again')],COL[0],gGB);return false}})}
+
+// Cyberpunk: взлом протокола. Цель берётся из настоящего пути, поэтому всегда решаема
+function gCy(){const b=gmOpen(L('Взлом протокола','Breach protocol'),L('Собери цель в буфере. Ходы чередуются: строка, столбец, строка… 30 секунд.','Build the target in the buffer. Picks alternate: row, column, row… 30 seconds.'));
+  const HX=['1C','55','BD','E9','7A','FF'],N=5,grid=Array.from({length:N*N},()=>HX[Math.random()*HX.length|0]);
+  const path=[],used=new Set();let r=0,cc=0,ax='row';
+  for(let k=0;k<4;k++){const opts=[];for(let j=0;j<N;j++){const i=ax==='row'?r*N+j:j*N+cc;if(!used.has(i))opts.push(i)}const i=opts[Math.random()*opts.length|0];path.push(i);used.add(i);r=i/N|0;cc=i%N;ax=ax==='row'?'col':'row'}
+  const target=path.slice(1).map(i=>grid[i]),buf=[],BUFN=6,usedP=new Set(),t0=performance.now();let ax2='row',line=0,done=false;
+  const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:10px;align-items:center;font:600 16px "Rajdhani","Arial Narrow",monospace';
+  const tg=document.createElement('div'),gd=document.createElement('div'),bf=document.createElement('div');gd.style.cssText=`display:grid;grid-template-columns:repeat(${N},46px);gap:4px`;w.append(tg,gd,bf);b.appendChild(w);
+  const fin=(ok)=>{done=true;draw();gmS(ok?L('ДОСТУП ПОЛУЧЕН. Клик - ещё','ACCESS GRANTED. Click for more'):L('ВЗЛОМ ПРОВАЛЕН. Клик - снова','BREACH FAILED. Click to retry'));gmAgain(w,gCy)};
+  const draw=()=>{tg.innerHTML=L('ЦЕЛЬ: ','TARGET: ')+target.map(s=>`<span style="padding:2px 6px;border:1px solid #00f0ff;color:#00f0ff;margin:0 2px">${s}</span>`).join('');
+    bf.innerHTML=L('БУФЕР: ','BUFFER: ')+Array.from({length:BUFN},(_,i)=>`<span style="display:inline-block;width:30px;border:1px solid #f3e600;margin:0 2px;text-align:center">${buf[i]||'&nbsp;'}</span>`).join('');
+    gd.innerHTML='';grid.forEach((s,i)=>{const r2=i/N|0,c2=i%N,u=usedP.has(i),act=!done&&!u&&(ax2==='row'?r2===line:c2===line),e=document.createElement('div');
+      e.textContent=u?'[ ]':s;e.style.cssText=`height:34px;display:flex;align-items:center;justify-content:center;border:1px solid ${act?'#f3e600':'#3a3a20'};color:${act?'#f3e600':u?'#555':'#8a8a40'};background:${act?'rgba(243,230,0,.1)':'none'}`;
+      if(act)e.onclick=ev=>{ev.stopPropagation();buf.push(s);usedP.add(i);line=ax2==='row'?c2:r2;ax2=ax2==='row'?'col':'row';
+        if(buf.join(' ').includes(target.join(' ')))fin(true);else if(buf.length>=BUFN)fin(false);else draw()};gd.appendChild(e)})};
+  gmLoop(()=>{if(done)return false;const left=30-(performance.now()-t0)/1000;if(left<=0){fin(false);return false}gmS(L('Время: ','Time: ')+left.toFixed(1))});draw()}
+
+// Fallout: взлом терминала
+function gFo(){const b=gmOpen(L('ROBCO ТЕРМИНАЛ','ROBCO TERMINAL'),L('Выбери пароль. Совпадение - сколько букв стоят на своих местах. 4 попытки.','Pick the password. Likeness = letters in the right place. 4 attempts.'));
+  const WS=L(['ГОЛОД','ХОЛОД','ПЕСОК','СТРАХ','ПЛАМЯ','КРОВЬ','МОРОЗ','ДОЖДЬ','ПЕПЕЛ','ОГОНЬ','ВЕТЕР','ЗЕМЛЯ'],['HEART','BLOOD','GHOST','STONE','FLAME','NIGHT','DEATH','SPAWN','CREEP','WORLD','ARROW','TORCH']);
+  const ws=WS.slice().sort(()=>Math.random()-.5).slice(0,9),pw=ws[Math.random()*ws.length|0],J='!@#$%^&*()_+-=[]{};:<>?/|~';let tries=4,done=false;
+  const w=document.createElement('div');w.style.cssText='display:flex;gap:18px;font:14px/1.5 "Courier New",monospace;text-align:left;flex-wrap:wrap;justify-content:center';
+  const C1=document.createElement('div'),C2=document.createElement('div');C2.style.minWidth='170px';w.append(C1,C2);b.appendChild(w);
+  const log=t=>{const d=document.createElement('div');d.textContent='> '+t;C2.appendChild(d)};
+  const upd=()=>gmS(L('Попыток: ','Attempts: ')+'▮ '.repeat(tries));
+  const rows=Array.from({length:12},(_,i)=>i).sort(()=>Math.random()-.5).slice(0,9);
+  for(let r=0;r<12;r++){const row=document.createElement('div');row.append('0x'+(0xF4A0+r*12).toString(16).toUpperCase()+' ');
+    let s='';for(let k=0;k<12;k++)s+=J[Math.random()*J.length|0];const wi=rows.indexOf(r)>=0?ws[rows.indexOf(r)]:null;
+    if(wi){const p=Math.random()*7|0,sp=document.createElement('span');sp.textContent=wi;
+      sp.onmouseenter=()=>{sp.style.background='#18ff62';sp.style.color='#031a0a'};sp.onmouseleave=()=>{sp.style.background='';sp.style.color=''};
+      sp.onclick=ev=>{ev.stopPropagation();if(done)return;log(wi);
+        if(wi===pw){done=true;log(L('Доступ разрешён.','Access granted.'));gmS(L('Клик - новый терминал','Click for a new terminal'));gmAgain(w,gFo);return}
+        let lk=0;for(let i=0;i<5;i++)if(wi[i]===pw[i])lk++;tries--;log(L('Отказано.','Entry denied.'));log(L('Совпадение=','Likeness=')+lk);upd();
+        if(tries<=0){done=true;log(L('ТЕРМИНАЛ ЗАБЛОКИРОВАН','TERMINAL LOCKED'));gmAgain(w,gFo)}};
+      row.append(s.slice(0,p),sp,s.slice(p+5))}else row.append(s);C1.appendChild(row)}
+  upd()}
+
+// Minecraft: шахта
+function gMc(){const b=gmOpen(L('Шахта','Mine'),L('Копай кликом. У кирки 25 ударов. Лава - конец. Рядом с алмазами часто редстоун.','Click to mine. The pickaxe has 25 uses. Lava ends the run. Redstone is often near diamonds.'));
+  const Wc=10,Hc=7,S=36,c=gmCv(b,Wc*S,Hc*S),x=c.getContext('2d'),T=Array(Wc*Hc).fill('stone');
+  const put=(k,n)=>{let m=0;while(m<n){const i=Math.random()*T.length|0;if(T[i]==='stone'){T[i]=k;m++}}};put('diamond',3);put('lava',6);put('gold',4);put('iron',6);put('coal',8);
+  T.forEach((k,i)=>{if(k==='diamond')[-1,1,-Wc,Wc].forEach(d=>{const j=i+d;if(j>=0&&j<T.length&&T[j]==='stone'&&Math.random()<.6)T[j]='redstone'})});
+  const op=Array(T.length).fill(0);let dur=25,sc=0,over=false,dia=0;
+  const COL={coal:'#2b2b2b',iron:'#d8af93',gold:'#fcee4b',diamond:'#5decf5',redstone:'#ff2020'},PTS={coal:1,iron:2,gold:3,diamond:10,redstone:1};
+  const draw=()=>{for(let i=0;i<T.length;i++){const px=(i%Wc)*S,py=(i/Wc|0)*S;
+      if(!op[i]){x.fillStyle='#7d7d7d';x.fillRect(px,py,S,S);x.fillStyle='#6a6a6a';for(let k=0;k<5;k++)x.fillRect(px+((i*7+k*13)%30),py+((i*11+k*7)%30),5,4);x.strokeStyle='#555';x.strokeRect(px+.5,py+.5,S-1,S-1)}
+      else{x.fillStyle=T[i]==='lava'?'#ff5a00':'#2a2018';x.fillRect(px,py,S,S);if(COL[T[i]]){x.fillStyle=COL[T[i]];for(let k=0;k<4;k++)x.fillRect(px+8+((k*9)%18),py+8+((k*13)%18),7,7)}}}
+    gmS(L(`Кирка: ${dur} · Очки: ${sc} · Алмазы: ${dia}/3`,`Pickaxe: ${dur} · Score: ${sc} · Diamonds: ${dia}/3`))};
+  gmOn(c,'pointerdown',e=>{if(over)return;const[mx,my]=mpos(c,e),i=(my/S|0)*Wc+(mx/S|0);if(i<0||i>=T.length||op[i])return;op[i]=1;dur--;
+    if(T[i]==='lava'){over=true;draw();gmOver(x,c,[L('Ты сгорел в лаве.','You burned in lava.'),L(`Очки: ${sc}. Клик - снова`,`Score: ${sc}. Click to retry`)],'#ffcf4a',gMc);return}
+    sc+=PTS[T[i]]||0;if(T[i]==='diamond')dia++;draw();
+    if(dia===3||dur<=0){over=true;gmOver(x,c,[dia===3?L('Все алмазы!','All diamonds!'):L('Кирка сломалась.','Your pickaxe broke.'),L(`Очки: ${sc}. Клик - снова`,`Score: ${sc}. Click to retry`)],'#fff',gMc)}});
+  draw()}
+
+// Steampunk: давление в котле
+function gSt(){const b=gmOpen(L('Котёл','The Boiler'),L('Давление растёт само. Зажми мышку или пробел - стравить пар. Держи стрелку в зелёной зоне.','Pressure rises on its own. Hold mouse or space to vent steam. Keep the needle in the green.'));
+  const W=320,H=220,c=gmCv(b,W,H),x=c.getContext('2d');let p=.5,v=0,hold=false,t=0,score=0;
+  gmOn(c,'pointerdown',()=>hold=true);gmOn(window,'pointerup',()=>hold=false);gmOn(window,'keydown',e=>{if(e.key===' ')hold=true});gmOn(window,'keyup',e=>{if(e.key===' ')hold=false});
+  gmLoop(dt=>{t+=dt;const k=1+t/25;v+=((Math.random()-.3)*1.4*k-(hold?2.8:0))*dt;v*=.97;p+=v*dt;
+    const lo=.38+Math.sin(t*.6)*.1,hi=lo+.28-Math.min(.12,t/200);if(p>lo&&p<hi)score+=dt;
+    x.fillStyle='#efe2c0';x.fillRect(0,0,W,H);const cx=W/2,cy=180,R=120,ang=q=>Math.PI*(1+q);
+    x.lineWidth=16;x.strokeStyle='#d9c89c';x.beginPath();x.arc(cx,cy,R,Math.PI,2*Math.PI);x.stroke();
+    x.strokeStyle='#4f8a2f';x.beginPath();x.arc(cx,cy,R,ang(lo),ang(hi));x.stroke();
+    x.strokeStyle='#a8322a';x.beginPath();x.arc(cx,cy,R,ang(.9),2*Math.PI);x.stroke();
+    x.lineWidth=4;x.strokeStyle='#2a1a0a';const a=ang(Math.max(0,Math.min(1,p)));x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*(R-14),cy+Math.sin(a)*(R-14));x.stroke();x.lineWidth=1;
+    x.fillStyle='#b07a2c';x.beginPath();x.arc(cx,cy,10,0,7);x.fill();
+    if(hold)for(let i=0;i<3;i++){x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(cx+60+Math.random()*70,30+Math.random()*40,5+Math.random()*9,0,7);x.fill()}
+    gmS(L(`В норме: ${score.toFixed(1)} с`,`In the green: ${score.toFixed(1)} s`));
+    if(p>=1||p<=0){gmOver(x,c,[p>=1?L('БАХ! Котёл взорвался.','BANG! The boiler blew.'):L('Машина заглохла.','The engine stalled.'),L(`В норме: ${score.toFixed(1)} с. Клик - снова`,`${score.toFixed(1)} s in the green. Click to retry`)],'#fff',gSt);return false}})}
+
+// Roblox: обби
+function gRb(){const b=gmOpen(L('Обби','Obby'),L('Пробел или клик - прыжок. Не падай и не трогай красное. oof','Space or click to jump. Do not fall or touch the red. oof'));
+  const W=440,H=220,c=gmCv(b,W,H),x=c.getContext('2d'),px=90;let y=170,vy=0,on=true,dist=0,sp=170,pl=[{x:0,w:320,y:170}],over=false;
+  const jump=()=>{if(on){vy=-480;on=false}};gmOn(c,'pointerdown',jump);gmOn(window,'keydown',e=>{if(e.key===' '||e.key==='ArrowUp')jump()});
+  const gen=()=>{const l=pl[pl.length-1],gap=40+Math.random()*70,w=60+Math.random()*110;pl.push({x:l.x+l.w+gap,w,y:Math.max(100,Math.min(190,l.y+(Math.random()-.5)*60)),red:w>95&&Math.random()<.3})};
+  while(pl[pl.length-1].x<W*2)gen();
+  gmLoop(dt=>{sp+=dt*3;dist+=sp*dt;pl.forEach(p=>p.x-=sp*dt);pl=pl.filter(p=>p.x+p.w>-10);while(pl[pl.length-1].x<W*2)gen();
+    const py=y;vy+=1300*dt;y+=vy*dt;on=false;
+    for(const p of pl)if(px+8>p.x&&px-8<p.x+p.w&&py<=p.y+1&&y>=p.y&&vy>=0){y=p.y;vy=0;on=true;if(p.red&&px>p.x+p.w*.35&&px<p.x+p.w*.65)over=true}
+    if(y>H+40)over=true;const stage=1+(dist/800|0);
+    x.fillStyle='#9fd3ff';x.fillRect(0,0,W,H);
+    pl.forEach(p=>{x.fillStyle='#3d8f2e';x.fillRect(p.x,p.y,p.w,H-p.y);x.fillStyle='#4fbf3a';x.fillRect(p.x,p.y,p.w,6);
+      x.fillStyle='rgba(255,255,255,.3)';for(let k=6;k<p.w-6;k+=12)x.fillRect(p.x+k,p.y+1,5,3);
+      if(p.red){x.fillStyle='#e02020';x.fillRect(p.x+p.w*.35,p.y-6,p.w*.3,6)}});
+    x.fillStyle='#f5cd30';x.fillRect(px-6,y-34,12,10);x.fillStyle='#0d69ac';x.fillRect(px-9,y-24,18,13);x.fillStyle='#4b974a';x.fillRect(px-9,y-11,8,11);x.fillRect(px+1,y-11,8,11);
+    gmS(L(`Этап ${stage} · ${dist/10|0} м`,`Stage ${stage} · ${dist/10|0} m`));
+    if(over){gmOver(x,c,['oof',L(`Этап ${stage}. Клик - снова`,`Stage ${stage}. Click to retry`)],'#fff',gRb);return false}})}
+
+// тройной клик по «I hate you.» при включённом стиле открывает игру стиля (змейка в этот момент не открывается)
+const GAMES={s90:g90,swin:gWin,s07:g07,sie:gIE,sgb:gGB,scy:gCy,sfo:gFo,smc:gMc,sst:gSt,srb:gRb};
+(()=>{const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=tw.nextNode())if(/^\s*i hate you\.?\s*$/i.test(n.data)&&n.parentElement)n.parentElement.dataset.ihy='1'})();
+let ihc=0,iht=0;
+const ihyBlock=e=>{if(!STY_C||!GAMES[STY_C])return null;const el=e.target&&e.target.closest&&e.target.closest('[data-ihy]');if(!el)return null;e.stopImmediatePropagation();e.preventDefault();return el};
+['pointerdown','mousedown','mouseup','dblclick'].forEach(ev=>document.addEventListener(ev,ihyBlock,true));
+document.addEventListener('click',e=>{if(!ihyBlock(e))return;const now=performance.now();ihc=now-iht<700?ihc+1:1;iht=now;
+  if(ihc>=3){ihc=0;try{GAMES[STY_C]()}catch(err){say('[ошибка: '+(err&&err.message||err)+']',1)}}},true);
+
+/* /radio: интернет-радио. Ссылку на поток впиши в RADIO_URL (только https). Пусто - команда скажет, что радио не настроено */
+const RADIO_URL='https://gachiradio.com/play';
+let RAD=null;
+function radio(){
+  if(RAD){RAD.pause();RAD.removeAttribute('src');RAD.load();RAD=null;say(L('Радио выключено.','Radio off.'));return}
+  if(!RADIO_URL){say(L('Радио пока не настроено.','The radio is not set up yet.'),1);return}
+  RAD=new Audio(RADIO_URL);RAD.volume=.25;const a=RAD;
+  a.addEventListener('error',()=>{if(RAD===a){RAD=null;say(L('Станция молчит. Попробуй позже.','The station is silent. Try later.'),1)}});
+  a.play().then(()=>say(L('Радио играет. Ещё раз /radio - выключить.','Radio on. /radio again to turn it off.')),()=>{if(RAD===a){RAD=null;say(L('Браузер не дал включить звук.','The browser blocked the sound.'),1)}})}
+
 /* /seed [число или слово]: все видимые слова вики меняются местами. Один и тот же сид - одна и та же раскладка */
 const SEEDO=new Map();
 function unseed(){SEEDO.forEach((v,n)=>{if(n.isConnected)n.data=v});SEEDO.clear()}
@@ -2674,6 +3194,7 @@ function seedWords(arg){
 /* /clear: убрать алмазы и буквы, вернуть текст, воронки, слова из творческого режима, сид */
 function clearAll(){
   // выключить все режимы новых команд
+  styleOff();if(RAD){RAD.pause();RAD=null}
   unEnchant();stopFill();stopMagnet();stopPick();TXM=null;W8.space=false;W8.doc=false;if(GV){removeEventListener('scroll',GV);GV=null}
   W8.portals.forEach(p=>p.el.remove());W8.portals=[];
   document.body.classList.remove('glw','sbm','gvm');SB=false;
@@ -2713,6 +3234,18 @@ const AC=[
   ['/stack 16','','в абзаце максимум 16 слов, лишние вываливаются','16 words per paragraph, the rest fall out'],
   ['/portal','','два портала: кидай в них слова и алмазы','two portals: throw words and diamonds in'],
   ['/noteblock','','слова играют ноты под курсором','words play notes under the cursor'],
+  ['/style 90s','','сайт как домашняя страничка 1998 года, с музыкой','the site as a 1998 homepage, with music'],
+  ['/style windows','','вики в окне Windows 95','the wiki in a Windows 95 window'],
+  ['/style 2007','','Web 2.0: всё блестит, значок BETA','Web 2.0: everything shines, BETA badge'],
+  ['/style ie6','','всё съехало, как в старом браузере','everything broken, like an old browser'],
+  ['/style gameboy','','четыре оттенка зелёного','four shades of green'],
+  ['/style cyberpunk','','неон, глитч и жёлтая шапка','neon, glitch and a yellow header'],
+  ['/style fallout','','зелёный терминал с полосами','a green terminal with scanlines'],
+  ['/style minecraft','','земля, тени у букв, каменные кнопки','dirt, text shadows, stone buttons'],
+  ['/style steampunk','','латунь, шестерни и пар','brass, gears and steam'],
+  ['/style roblox','','сайт игры из 2006 года','a 2006 game website'],
+  ['/style off','','обычный вид','normal look'],
+  ['/radio','','включить или выключить радио','turn the radio on or off'],
   ['/particle','[heart]','след за курсором: heart, smoke, flame, note, happy, crit, portal','cursor trail: heart, smoke, flame, note, happy, crit, portal'],
   ['/clear','','убрать всё и вернуть страницу как было','remove everything and restore the page']];
 const acst=document.createElement('style');
@@ -2777,6 +3310,8 @@ function cmd(v){
   if(T[c]){T[c]();return}
   if(c==='fill'){fill(/лав|lava/.test(arg)?'lava':/вод|water/.test(arg)?'water':arg);return}
   if(c==='stack'){stack(arg);return}
+  if(c==='style'||c==='стиль'){setStyle(arg);return}
+  if(c==='radio'||c==='радио'){radio();return}
   if(c==='particle'){particle(arg);return}
   if(c==='clear'){clearAll();return}
   say(L('Неизвестная команда. /help - список команд.','Unknown command. /help for the list.'),1)}
@@ -2786,6 +3321,115 @@ if(q)addEventListener('keydown',e=>{
   const o=acI>=0&&acL[acI];
   if(o&&!v.toLowerCase().startsWith(o[0])){acFill(o);if(o[1])return;v=o[0]} // выбрана подсказка стрелками
   run(v)},true);
+})();
+
+/* Секрет: набери e2e4 где угодно на странице (раскладка не важна). Шахматы со Свидетелем.
+   Правило: фигура, которой сходили, превращается в случайную другую. Король всегда король. Без рокировки и взятия на проходе */
+(()=>{
+const en=()=>document.body.classList.contains('en'),L=(r,e)=>en()?e:r;
+const st=document.createElement('style');
+st.textContent=`#chs{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.82);font:14px/1.5 var(--f)}
+#chs .chx{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 20px;background:#0d0d0d;border:1px solid #262626;max-width:96vw}
+#chs .chh{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:20px;color:#7d786d}
+#chs .chh b{color:#f2eee4;font-weight:500}
+#chs .chb{display:grid;border:1px solid #262626;user-select:none}
+#chs .chc{position:relative;display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2","Arial Unicode MS",serif}
+#chs .chc.chl{background:#3a3733}#chs .chc.chd{background:#1f1d1a}
+#chs .chc.chm{box-shadow:inset 0 0 0 100px rgba(192,54,44,.18)}
+#chs .chc.chs{box-shadow:inset 0 0 0 3px #c0362c}
+#chs .chc.cht::after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:rgba(242,238,228,.3)}
+#chs .chc.cht.chp::after{width:84%;height:84%;background:none;border:3px solid rgba(242,238,228,.32)}
+#chs .chc.chk{box-shadow:inset 0 0 0 100px rgba(192,54,44,.5)}
+#chs .chW{color:#f2eee4;text-shadow:0 0 2px #000,0 1px 0 #000}#chs .chR{color:#e0402f;text-shadow:0 0 2px #000}
+#chs .chA{animation:ecmo .55s ease-out}@keyframes ecmo{0%{transform:scale(1.5);filter:brightness(3)}100%{transform:none}}
+#chs .chl2{min-height:1.5em;color:#f2eee4;text-align:center;max-width:470px}
+#chs .chr{color:#7d786d;font-size:12px;text-align:center;max-width:470px}
+#chs .chf{display:flex;gap:14px}
+#chs .chf button{font:inherit;font-size:13px;background:none;border:1px solid #4d4a44;color:#7d786d;padding:1px 12px;cursor:pointer}
+#chs .chf button:hover{border-color:#c0362c;color:#c0362c}`;
+document.head.appendChild(st);
+const G={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'},V={P:1,N:3,B:3,R:5,Q:9,K:0};
+const NM={P:['пешка','пешкой',1,'pawn'],N:['конь','конём',0,'knight'],B:['слон','слоном',0,'bishop'],R:['ладья','ладьёй',1,'rook'],Q:['ферзь','ферзём',0,'queen']};
+const N8=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const RD=K8.filter(([a,d])=>!a||!d),BD=K8.filter(([a,d])=>a&&d);
+const isW=p=>p&&p===p.toUpperCase();
+function pseudo(b,w){const mv=[];
+  for(let i=0;i<64;i++){const p=b[i];if(!p||isW(p)!==w)continue;const r=i>>3,c=i&7,t=p.toUpperCase();
+    const add=(rr,cc)=>{if(rr<0||rr>7||cc<0||cc>7)return false;const j=rr*8+cc,q=b[j];if(q&&isW(q)===w)return false;mv.push([i,j]);return!q};
+    if(t==='P'){const d=w?-1:1,s=w?6:1,rr=r+d;
+      if(rr>=0&&rr<8){if(!b[rr*8+c]){mv.push([i,rr*8+c]);if(r===s&&!b[(r+2*d)*8+c])mv.push([i,(r+2*d)*8+c])}
+        for(const dc of[-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const q=b[rr*8+cc];if(q&&isW(q)!==w)mv.push([i,rr*8+cc])}}}
+    else if(t==='N')N8.forEach(([a,d])=>add(r+a,c+d));
+    else if(t==='K')K8.forEach(([a,d])=>add(r+a,c+d));
+    else for(const[a,d]of(t==='R'?RD:t==='B'?BD:K8)){let k=1;while(add(r+a*k,c+d*k))k++}}
+  return mv}
+function apply(b,m){const n=b.slice();let p=n[m[0]];const r=m[1]>>3;if(p==='P'&&r===0)p='Q';if(p==='p'&&r===7)p='q';n[m[1]]=p;n[m[0]]='';return n}
+function inCheck(b,w){const k=b.indexOf(w?'K':'k');if(k<0)return true;return pseudo(b,!w).some(m=>m[1]===k)}
+function legal(b,w){return pseudo(b,w).filter(m=>!inCheck(apply(b,m),w))}
+function mat(b){let s=0;for(const p of b)if(p)s+=isW(p)?V[p]:-V[p.toUpperCase()];return s}
+// Свидетель: смотрит на 2 хода вперёд, чуть-чуть ошибается. Превращения он не предвидит, как и ты
+function think(b){
+  const ms=legal(b,false);let best=null,bs=Infinity;
+  for(const m of ms){const nb=apply(b,m),rep=legal(nb,true);let worst;
+    if(!rep.length)worst=inCheck(nb,true)?-1000:0;
+    else{worst=-Infinity;for(const r of rep){const e=mat(apply(nb,r));if(e>worst)worst=e}}
+    const s=worst+Math.random()*.9-(b[m[1]]?.15:0);if(s<bs){bs=s;best=m}}
+  return best}
+function morph(b,sq){const p=b[sq];if(!p||p.toUpperCase()==='K')return null;const w=isW(p),r=sq>>3;
+  let pool=['P','P','N','N','B','B','R','Q'];if(r===0||r===7)pool=pool.filter(x=>x!=='P');
+  const was=p.toUpperCase();let t=was;let g=0;while(t===was&&g++<20)t=pool[Math.random()*pool.length|0];
+  b[sq]=w?t:t.toLowerCase();return[was,t]}
+const say1=(a)=>a[Math.random()*a.length|0];
+let box=null,B,turn,sel,lm,over,busy;
+function open(){
+  if(box)return;box=document.createElement('div');box.id='chs';
+  box.innerHTML=`<div class="chx"><div class="chh"><span><b>${L('Ты','You')}</b> ${L('белые','white')}</span><span><b>${L('Свидетель','The Witness')}</b> ${L('красные','red')}</span></div>
+  <div class="chb"></div><div class="chl2"></div><div class="chr">${L('Фигура, которой сходили, превращается в другую. Король остаётся королём.','The piece that moved turns into another one. The king stays a king.')}</div>
+  <div class="chf"><button data-a="n">${L('заново','again')}</button><button data-a="x">${L('закрыть · Esc','close · Esc')}</button></div></div>`;
+  document.documentElement.appendChild(box);
+  box.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='x')close();else if(a==='n')reset();else if(e.target===box)close()});
+  box.querySelector('.chb').addEventListener('click',e=>{const c=e.target.closest('.chc');if(c)try{tap(+c.dataset.i)}catch(err){busy=false;line('[ошибка: '+(err&&err.message||err)+']')}});
+  addEventListener('keydown',esc,true);
+  try{reset()}catch(err){line('[ошибка: '+(err&&err.message||err)+']')}}
+function esc(e){if(e.key==='Escape'&&box){e.stopPropagation();close()}}
+function close(){if(!box)return;box.remove();box=null;removeEventListener('keydown',esc,true)}
+function reset(){
+  B=[...'rnbqkbnrpppppppp',...Array(32).fill(''),...'PPPPPPPPRNBQKBNR'];
+  turn=true;sel=-1;lm=null;over=false;busy=false;line(L('сходи. он подождёт.','your move. he will wait.'));draw()}
+function line(t){if(box)box.querySelector('.chl2').textContent=t}
+function draw(mo){
+  const bd=box.querySelector('.chb'),cs=Math.max(30,Math.min(56,Math.floor((Math.min(innerWidth,innerHeight*1.1)-80)/8)));
+  bd.style.gridTemplateColumns=`repeat(8,${cs}px)`;bd.style.gridTemplateRows=`repeat(8,${cs}px)`;
+  const tg=sel>=0?legal(B,true).filter(m=>m[0]===sel).map(m=>m[1]):[];
+  const ck=[inCheck(B,true)?B.indexOf('K'):-1,inCheck(B,false)?B.indexOf('k'):-1];
+  let h='';for(let i=0;i<64;i++){const p=B[i],r=i>>3,c=i&7;
+    let cl='chc '+((r+c)%2?'chd':'chl');if(lm&&(i===lm[0]||i===lm[1]))cl+=' chm';if(i===sel)cl+=' chs';if(tg.includes(i))cl+=' cht'+(p?' chp':'');if(ck.includes(i))cl+=' chk';
+    h+=`<div class="${cl}" data-i="${i}" style="font-size:${Math.round(cs*.74)}px">${p?`<span class="${isW(p)?'chW':'chR'}${i===mo?' chA':''}">${G[p.toUpperCase()]}︎</span>`:''}</div>`}
+  bd.innerHTML=h}
+function nm(t,cap){const n=NM[t];if(en())return cap?n[3][0].toUpperCase()+n[3].slice(1):n[3];return cap?n[0][0].toUpperCase()+n[0].slice(1):n[0]}
+function morphText(ch,mine){const[a,b]=ch,A=NM[a],Bn=NM[b];
+  if(en())return(mine?'Your ':'His ')+A[3]+' became a '+Bn[3]+'.';
+  return(mine?'':'Его ')+(mine?nm(a,true):A[0])+' '+(A[2]?'стала':'стал')+' '+Bn[1]+'.'}
+function end(){const w=turn,ms=legal(B,w);if(ms.length)return false;over=true;
+  if(inCheck(B,w))line(w?L('мат. как и всегда.','checkmate. as always.'):L('…ещё раз.','…again.'));else line(L('пат. никто не выиграл. он доволен.','stalemate. nobody won. he is pleased.'));
+  return true}
+function tap(i){
+  if(over||busy||!turn)return;const p=B[i];
+  if(sel>=0){const m=legal(B,true).find(m=>m[0]===sel&&m[1]===i);
+    if(m){const cap=B[i];B=apply(B,m);const ch=morph(B,i);lm=m;sel=-1;turn=false;draw(ch?i:-1);
+      let t=ch?morphText(ch,true):'';if(cap&&!t)t=L('взял. он запомнит.','taken. he will remember.');line(t);
+      if(end())return;busy=true;setTimeout(()=>{try{ai()}catch(err){busy=false;line('[ошибка: '+(err&&err.message||err)+']')}},650);return}}
+  sel=p&&isW(p)?(sel===i?-1:i):-1;draw()}
+function ai(){
+  if(!box)return;const m=think(B);if(!m){busy=false;end();return}
+  const cap=B[m[1]];B=apply(B,m);const ch=morph(B,m[1]);lm=m;turn=true;busy=false;draw(ch?m[1]:-1);
+  let t=[];if(cap)t.push(say1(L(['он взял.','минус один.','ты это не видел.'],['he took it.','minus one.','you did not see that.'])));
+  if(ch)t.push(morphText(ch,false));if(inCheck(B,true))t.push(L('шах. он видит.','check. he sees it.'));
+  line(t.join(' ')||say1(L(['твой ход.','он подумал.','…'],['your move.','he thought about it.','…'])));end()}
+// e2e4 по кодам клавиш, чтобы работало в любой раскладке
+const SEQ=['KeyE','Digit2','KeyE','Digit4'];let k=0;
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('[contenteditable]'))return;
+  k=e.code===SEQ[k]?k+1:(e.code===SEQ[0]?1:0);if(k===4){k=0;open()}});
 })();
 
 /* Новый год: снег за всем, сугроб внизу поверх всего, колпак на логотипе, отсчёт. С 1 декабря по 14 февраля. ?ny - включить, ?nony - выключить */
