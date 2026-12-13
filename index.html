@@ -1969,17 +1969,36 @@ function size(){ // заполняем весь экран, картинка 4:3
   const W=innerWidth,H=innerHeight,ar=4/3;let w=W,h=W/ar;if(h<H){h=H;w=H*ar}
   cv.style.inset='auto';cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=(W-w)/2+'px';cv.style.top=(H-h)/2+'px'}
 const en=()=>document.body.classList.contains('en');
+/* звук: badapple.mp3 рядом с index.html. Есть звук - кадры идут по времени музыки, нет - по таймеру, без звука */
+const AU_SRC='badapple.mp3',VOL=.4,OFF=+(new URLSearchParams(location.search).get('baoff')||0); // ?baoff=0.2 - сдвиг звука, сек
+let au=null,auOk=false,fadeT=0;
+function auInit(){ // вызывается прямо в момент ввода, пока браузер считает это действием пользователя
+  au=new Audio(AU_SRC);au.preload='auto';au.volume=0;auOk=false;const a=au;
+  const p=a.play();if(p)p.then(()=>{if(!auOk&&a.volume===0){a.pause();a.currentTime=0}},()=>{});
+}
+async function auPlay(at){
+  if(!au||au.error)return false;
+  clearInterval(fadeT);au.currentTime=Math.max(0,at);au.volume=VOL;
+  try{await Promise.race([au.play(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),4000))]);auOk=true}
+  catch(e){auOk=false;au.pause()}
+  return auOk;
+}
+function auStop(){
+  if(!au)return;const a=au;au=null;auOk=false;clearInterval(fadeT);
+  fadeT=setInterval(()=>{a.volume=Math.max(0,a.volume-.08);if(a.volume<=0){clearInterval(fadeT);a.pause();a.removeAttribute('src');a.load()}},40);
+}
 function tick(now){
   if(!run)return;
-  const dt=Math.min(200,now-last);last=now;acc+=dt;
-  while(acc>=1000/FPS&&frame<total-1){acc-=1000/FPS;frame++}
+  const dt=Math.min(200,now-last);last=now;
+  if(auOk&&au&&!au.paused){frame=Math.max(0,Math.min(total-1,Math.floor((au.currentTime+OFF)*FPS)));acc=0;if(au.ended)frame=total-1}
+  else{acc+=dt;while(acc>=1000/FPS&&frame<total-1){acc-=1000/FPS;frame++}}
   draw(frame);
   if(dbg)info.textContent=`кадр ${frame+1}/${total} · белых ${white}`;
   if(frame>=total-1){stop();return}
   raf=requestAnimationFrame(tick);
 }
 async function start(){
-  if(run)return;run=true;frame=0;acc=0;
+  if(run)return;run=true;frame=0;acc=0;auInit();
   cv=document.createElement('canvas');cv.id='bap';cv.width=FW;cv.height=FH;x=cv.getContext('2d');img=x.createImageData(FW,FH);
   info=document.createElement('div');info.id='bapi';
   document.documentElement.append(cv,info);size();addEventListener('resize',size);
@@ -1995,11 +2014,17 @@ async function start(){
   if(!run)return;
   info.textContent='';
   try{draw(0)}catch(e){info.textContent='[draw: '+(e&&e.message||e)+']';return}
+  const ok=await auPlay(0);if(!run){auStop();return}
+  if(!ok&&au&&!au.error)info.textContent=en()?'no sound · press M':'без звука · нажми M';
+  else if(dbg&&!ok)info.textContent='звук: нет файла '+AU_SRC;
   cv.classList.add('on');last=performance.now();raf=requestAnimationFrame(tick);
 }
-const onKey=e=>{if(e.key==='Escape')stop()};
+const onKey=e=>{
+  if(e.key==='Escape')return stop();
+  if((e.key==='m'||e.key==='M'||e.key==='ь'||e.key==='Ь')&&au&&!auOk)auPlay(frame/FPS-OFF).then(ok=>{if(ok&&!dbg)info.textContent=''});
+};
 function stop(){
-  if(!run)return;run=false;cancelAnimationFrame(raf);removeEventListener('click',stop);removeEventListener('keydown',onKey);removeEventListener('resize',size);
+  if(!run)return;run=false;cancelAnimationFrame(raf);auStop();removeEventListener('click',stop);removeEventListener('keydown',onKey);removeEventListener('resize',size);
   cv.classList.remove('on');document.body.classList.remove('bap');document.title=prevTitle;const c=cv,i=info;setTimeout(()=>{c.remove();i.remove()},650);
 }
 q.addEventListener('input',()=>{
