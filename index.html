@@ -1932,8 +1932,8 @@ const SRC='https://raw.githubusercontent.com/Myriad-Dreamin/ascii-bad-apple/mast
 const FW=320,FH=140,FB=FH*5*8,FPS=25,PRE=FPS*4;
 const st=document.createElement('style');
 st.textContent=`body.bap{filter:grayscale(1) contrast(1.35)}
-#bap{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .6s;image-rendering:pixelated;background:#000}
-#bap.on{opacity:.92}
+#bap{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .6s;image-rendering:pixelated;background:#000;mix-blend-mode:difference}
+#bap.on{opacity:1}
 #bapi{position:fixed;left:14px;bottom:14px;z-index:2147483001;pointer-events:none;font:12px/1.4 var(--f);color:#888;background:#000;padding:4px 8px}`;
 document.head.appendChild(st);
 // badapple.bin лежит рядом с index.html (сжат через badapple_convert.html): кадры XOR с прошлым + длины серий
@@ -1970,7 +1970,7 @@ function size(){ // заполняем весь экран, картинка 4:3
   cv.style.inset='auto';cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=(W-w)/2+'px';cv.style.top=(H-h)/2+'px'}
 const en=()=>document.body.classList.contains('en');
 /* звук: badapple.mp3 рядом с index.html. Есть звук - кадры идут по времени музыки, нет - по таймеру, без звука */
-const AU_SRC='badapple.mp3',VOL=.12,OFF=+(new URLSearchParams(location.search).get('baoff')||0); // ?baoff=0.2 - сдвиг звука, сек
+const AU_SRC='badapple.mp3',VOL=.05,OFF=+(new URLSearchParams(location.search).get('baoff')||0); // ?baoff=0.2 - сдвиг звука, сек
 let au=null,auOk=false,fadeT=0;
 function auInit(){ // вызывается прямо в момент ввода, пока браузер считает это действием пользователя
   au=new Audio(AU_SRC);au.preload='auto';au.volume=0;auOk=false;const a=au;
