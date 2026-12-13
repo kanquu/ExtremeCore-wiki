@@ -167,6 +167,31 @@ body.pp #pp{transform:none}
   <span class="lang"><button data-l="ru">ru</button>/<button data-l="en">en</button></span>
   <a class="dlt" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><span class="ru">скачать</span><span class="en">download</span></a>
 </div>
+<script>
+/* пиксельный логотип: буквы из квадратиков, без картинок. Колпак сидит на «E» с 1 декабря по 14 февраля */
+(()=>{
+const G={E:['11111','10000','10000','11110','10000','10000','11111'],C:['01111','10000','10000','10000','10000','10000','01111'],
+x:['00000','00000','10001','01010','00100','01010','10001'],t:['01000','01000','11110','01000','01000','01001','00110'],
+r:['00000','00000','10110','11001','10000','10000','10000'],e:['00000','00000','01110','10001','11111','10000','01110'],
+m:['00000','00000','11010','10101','10101','10101','10101'],o:['00000','00000','01110','10001','10001','10001','01110']};
+const word='ExtremeCore';let a='',b='',cx=0;
+[...word].forEach((ch,i)=>{G[ch].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1'){const r=`<rect x="${cx+x}" y="${y}" width="1" height="1"/>`;if(i>=7)b+=r;else a+=r}}));cx+=6});
+const W=cx-1;
+// колпак: сидит на углу «E» чуть набок, кончик загибается и свисает влево
+const P=rows=>rows.map(([x,y,w])=>`M${x} ${y}h${w}v1h-${w}z`).join('');
+const hat='<g class="nyhat"><path fill="#c0362c" d="'+P([[-2,-2,4],[-2,-3,6],[-1,-4,5],[0,-5,4],[-1,-6,4],[-4,-7,5],[-5,-6,2],[-5,-5,1]])+'"/><path fill="#e9e6de" d="'+P([[-2,-1,4],[2,-2,3],[-6,-4,2],[-6,-3,2]])+'"/></g>';
+const svg=`<svg class="pxlogo" viewBox="0 0 ${W} 7" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor">${a}</g><g fill="#c0362c">${b}</g>${hat}</svg>`;
+const st=document.createElement('style');
+st.textContent=`.top .logo{display:inline-flex;align-items:center;line-height:0;text-decoration:none;flex:none}
+.pxlogo{display:block;width:${W*3}px;height:21px;overflow:visible}
+.nyhat{display:none}body.nyhat-on .nyhat{display:inline}body.nyhat-on .top .logo{margin:16px 0 0 18px}
+@media(max-width:700px){.pxlogo{width:${W*2}px;height:14px}body.nyhat-on .top .logo{margin:11px 0 0 12px}}`;
+document.head.appendChild(st);
+document.querySelectorAll('.top .logo').forEach(l=>{l.setAttribute('aria-label',word);l.innerHTML=svg});
+const d=new Date(),m=d.getMonth()+1,q=location.search;
+if(!/nony/.test(q)&&(/[?&]ny\b/.test(q)||m===12||m===1||(m===2&&d.getDate()<=14)))document.body.classList.add('nyhat-on');
+})();
+</script>
 
 <aside id="pp" aria-hidden="true"></aside>
 <div class="stage">

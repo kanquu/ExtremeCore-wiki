@@ -108,6 +108,16 @@ body.allsp .sp .spc{visibility:visible}body.allsp .sp::after{display:none}
 .sp.inl:not(.open){min-height:0;display:inline-block}
 .sp.inl:not(.open)::after{content:"[ засекречено ]"}
 body.en .sp.inl:not(.open)::after{content:"[ classified ]"}
+/* кнопка «скрыть» у открытого спойлера */
+.spx{display:block;margin:0 0 8px auto;font:inherit;font-size:12.5px;background:none;border:1px solid var(--dim);color:var(--mute);padding:0 9px;cursor:pointer}
+.spx:hover{border-color:var(--red);color:var(--red)}
+.spx::before{content:"скрыть ×"}body.en .spx::before{content:"hide ×"}
+.sp.inl>.spx{display:inline;margin:0 0 0 6px;padding:0 5px;border:0}
+.sp.inl>.spx::before{content:"×"}
+.sp:not(.open)>.spx,body.allsp .spx{display:none}
+/* метки уровней */
+h2 .lv{font-size:12px;font-weight:400;color:var(--red);border:1px solid var(--red);padding:0 5px;margin-left:10px;vertical-align:3px}
+table.lvl td:first-child{color:var(--hi);font-weight:700;white-space:nowrap}
 .letter{font-style:italic;color:var(--hi);margin:12px 0;white-space:pre-line;max-width:66ch}
 .letter .n{font-style:normal;color:var(--red);margin-right:8px}
 
@@ -449,6 +459,29 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
   <a class="lnk" href="leaderboard.html"><span class="ru">лидерборд</span><span class="en">leaderboard</span></a>
   <a class="dlt" href="https://modrinth.com/mod/extremecore" target="_blank" rel="noopener"><span class="ru">скачать</span><span class="en">download</span></a>
 </div>
+<script>
+/* пиксельный логотип: буквы из квадратиков, без картинок. Колпак сидит на «E» в новогодний период */
+(()=>{
+const G={E:['11111','10000','10000','11110','10000','10000','11111'],C:['01111','10000','10000','10000','10000','10000','01111'],
+x:['00000','00000','10001','01010','00100','01010','10001'],t:['01000','01000','11110','01000','01000','01001','00110'],
+r:['00000','00000','10110','11001','10000','10000','10000'],e:['00000','00000','01110','10001','11111','10000','01110'],
+m:['00000','00000','11010','10101','10101','10101','10101'],o:['00000','00000','01110','10001','10001','10001','01110']};
+const word='ExtremeCore';let a='',b='',cx=0;
+[...word].forEach((ch,i)=>{G[ch].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1'){const r=`<rect x="${cx+x}" y="${y}" width="1" height="1"/>`;if(i>=7)b+=r;else a+=r}}));cx+=6});
+const W=cx-1;
+// колпак: сидит на левом верхнем углу «E» чуть набок, кончик загибается и свисает влево, помпон болтается сбоку
+const P=rows=>rows.map(([x,y,w])=>`M${x} ${y}h${w}v1h-${w}z`).join('');
+const hat='<g class="nyhat"><path fill="#c0362c" d="'+P([[-2,-2,4],[-2,-3,6],[-1,-4,5],[0,-5,4],[-1,-6,4],[-4,-7,5],[-5,-6,2],[-5,-5,1]])+'"/><path fill="#e9e6de" d="'+P([[-2,-1,4],[2,-2,3],[-6,-4,2],[-6,-3,2]])+'"/></g>';
+const svg=`<svg class="pxlogo" viewBox="0 0 ${W} 7" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor">${a}</g><g fill="#c0362c">${b}</g>${hat}</svg>`;
+const st=document.createElement('style');
+st.textContent=`.top .logo{display:inline-flex;align-items:center;line-height:0;text-decoration:none;flex:none}
+.pxlogo{display:block;width:${W*3}px;height:21px;overflow:visible}
+.nyhat{display:none}body.ny .nyhat{display:inline}body.ny .top .logo{margin:16px 0 0 18px}
+@media(max-width:700px){.pxlogo{width:${W*2}px;height:14px}body.ny .top .logo{margin:11px 0 0 12px}}`;
+document.head.appendChild(st);
+document.querySelectorAll('.top .logo').forEach(l=>{l.setAttribute('aria-label',word);l.innerHTML=svg});
+})();
+</script>
 <div class="wrap">
 <nav id="nav" class="ru">
   <div class="g">начало</div>
@@ -458,7 +491,13 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
   <div class="g">предметы</div>
   <a href="#drops">Дроп и шансы</a><a href="#fishing">Рыбалка</a><a href="#sources">Где взять</a>
   <div class="g">достижения</div>
-  <a href="#adv">Правила</a><a href="#tab1">emocleW</a><a href="#tab2">lol</a><a href="#ending">Концовка</a><a href="#ihy">111%</a>
+  <a href="#adv">Правила и уровни</a>
+  <div class="g">100%</div>
+  <a href="#tab1">emocleW</a><a href="#ending">Концовка</a>
+  <div class="g">101%</div>
+  <a href="#tab2">lol</a>
+  <div class="g">111%</div>
+  <a href="#ihy">i hate you</a>
   <div class="g">сюжет</div>
   <a href="#story">Записка и письма</a><a href="#witness">Свидетель</a>
   <div class="g">техническое</div>
@@ -472,7 +511,13 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
   <div class="g">items</div>
   <a href="#e-drops">Drops and chances</a><a href="#e-fishing">Fishing</a><a href="#e-sources">Where to get</a>
   <div class="g">advancements</div>
-  <a href="#e-adv">Rules</a><a href="#e-tab1">emocleW</a><a href="#e-tab2">lol</a><a href="#e-ending">Ending</a><a href="#e-ihy">111%</a>
+  <a href="#e-adv">Rules and levels</a>
+  <div class="g">100%</div>
+  <a href="#e-tab1">emocleW</a><a href="#e-ending">Ending</a>
+  <div class="g">101%</div>
+  <a href="#e-tab2">lol</a>
+  <div class="g">111%</div>
+  <a href="#e-ihy">i hate you</a>
   <div class="g">story</div>
   <a href="#e-story">Note and letters</a><a href="#e-witness">The Witness</a>
   <div class="g">technical</div>
@@ -637,7 +682,14 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
 </section>
 
 <section id="adv" data-s>
-  <h2><span class="no">11</span>Правила достижений</h2>
+  <h2><span class="no">11</span>Правила и уровни</h2>
+  <h3>Три уровня прохождения</h3>
+  <table class="lvl"><thead><tr><th>Уровень</th><th>Что сделать</th><th>В лидерборде</th></tr></thead><tbody>
+    <tr><td>100%</td><td>Все 51 достижение вкладки emocleW. Последнее, Beyond the Last Star, запускает <a href="#ending">концовку</a>. В конце выбор: «Да» - мод выключается в этом мире, и это конец.</td><td>стал смертным</td></tr>
+    <tr><td>101%</td><td><span class="sp inl"><span class="spc">В концовке нажать «Нет». Открывается вторая вкладка, <a href="#tab2">lol</a>: 14 достижений, последнее - Amor Fati.</span></span></td><td>пошёл на 101%</td></tr>
+    <tr><td>111%</td><td><span class="sp inl"><span class="spc">Пройти lol целиком, потом создать мир <code>i hate you</code> и выполнить там 8 испытаний за 28 дней реального времени. Подробно - в разделе <a href="#ihy">i hate you</a>.</span></span></td><td>…</td></tr>
+  </tbody></table>
+  <h3>Правила</h3>
   <ul>
     <li>Основная вкладка <b>«ьтаволажоп орбоД»</b> (emocleW), 51 достижение. Все видны с начала игры.</li>
     <li>Все 51 можно получить в любой момент, навсегда пропустить нельзя.</li>
@@ -654,24 +706,15 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
 </section>
 
 <section id="tab1" data-s>
-  <h2><span class="no">12</span>Вкладка emocleW</h2>
+  <h2><span class="no">12</span>Вкладка emocleW<span class="lv">100%</span></h2>
   <input class="flt" id="q1" placeholder="фильтр по достижениям">
   <div class="filters" id="f1"></div>
   <div class="count" id="c1"></div>
   <table id="t1"><thead><tr><th>Достижение</th><th>Группа</th><th>Условие</th></tr></thead><tbody></tbody></table>
 </section>
 
-<section id="tab2" data-s>
-  <h2><span class="no">13</span>Вкладка lol</h2>
-  <div class="sp"><div class="spc">
-    <p>14 достижений. Вкладка появляется только после выбора «Нет» в концовке. Если что-то из неё выполнено раньше, оно засчитано, но вкладка не видна до выбора.</p>
-    <p><b>Раскладка «Рулетка».</b> В центре Amor Fati, вокруг по кругу семь достижений удачи. Снизу вход, lol. Над кругом столбом вверх уходят часы, от :P до XD.</p>
-    <table id="t2"><thead><tr><th>Достижение</th><th>Группа</th><th>Условие</th></tr></thead><tbody></tbody></table>
-  </div></div>
-</section>
-
 <section id="ending" data-s>
-  <h2><span class="no">14</span>Концовка</h2>
+  <h2><span class="no">13</span>Концовка<span class="lv">100%</span></h2>
   <p>Запускается при получении Beyond the Last Star. Один раз на мир.</p>
   <div class="sp"><div class="spc">
     <ol>
@@ -689,8 +732,17 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
   </div></div>
 </section>
 
+<section id="tab2" data-s>
+  <h2><span class="no">14</span>Вкладка lol<span class="lv">101%</span></h2>
+  <div class="sp"><div class="spc">
+    <p>14 достижений. Вкладка появляется только после выбора «Нет» в концовке. Если что-то из неё выполнено раньше, оно засчитано, но вкладка не видна до выбора.</p>
+    <p><b>Раскладка «Рулетка».</b> В центре Amor Fati, вокруг по кругу семь достижений удачи. Снизу вход, lol. Над кругом столбом вверх уходят часы, от :P до XD.</p>
+    <table id="t2"><thead><tr><th>Достижение</th><th>Группа</th><th>Условие</th></tr></thead><tbody></tbody></table>
+  </div></div>
+</section>
+
 <section id="ihy" data-s>
-  <h2><span class="no">111</span>i hate you</h2>
+  <h2><span class="no">111</span>i hate you<span class="lv">111%</span></h2>
   <p>После 101% есть ещё кое-что.</p>
   <div class="sp"><div class="spc">
     <p>Пройдите вкладку lol целиком, до Amor Fati. Потом создайте новый мир с названием <code>i hate you</code>. Если lol не пройдена, игра ответит: «Нельзя создать такой мир. Лол».</p>
@@ -1115,7 +1167,14 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
 </section>
 
 <section id="e-adv" data-s>
-  <h2><span class="no">11</span>Advancement rules</h2>
+  <h2><span class="no">11</span>Rules and levels</h2>
+  <h3>Three levels of completion</h3>
+  <table class="lvl"><thead><tr><th>Level</th><th>What to do</th><th>On the leaderboard</th></tr></thead><tbody>
+    <tr><td>100%</td><td>All 51 advancements of the emocleW tab. The last one, Beyond the Last Star, starts the <a href="#e-ending">ending</a>. At the end you choose: «Yes» turns the mod off in this world, and that's it.</td><td>became mortal</td></tr>
+    <tr><td>101%</td><td><span class="sp inl"><span class="spc">Press «No» in the ending. The second tab, <a href="#e-tab2">lol</a>, opens: 14 advancements, the last one is Amor Fati.</span></span></td><td>went for 101%</td></tr>
+    <tr><td>111%</td><td><span class="sp inl"><span class="spc">Finish lol completely, then create a world named <code>i hate you</code> and complete 8 trials there within 28 days of real time. Details in <a href="#e-ihy">i hate you</a>.</span></span></td><td>…</td></tr>
+  </tbody></table>
+  <h3>Rules</h3>
   <ul>
     <li>The main tab <b>emocleW</b> has 51 advancements. All are visible from the start.</li>
     <li>All 51 can be earned at any time; none can be missed forever.</li>
@@ -1132,24 +1191,15 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
 </section>
 
 <section id="e-tab1" data-s>
-  <h2><span class="no">12</span>The emocleW tab</h2>
+  <h2><span class="no">12</span>The emocleW tab<span class="lv">100%</span></h2>
   <input class="flt" id="eq1" placeholder="filter advancements">
   <div class="filters" id="ef1"></div>
   <div class="count" id="ec1"></div>
   <table id="et1"><thead><tr><th>Advancement</th><th>Group</th><th>Condition</th></tr></thead><tbody></tbody></table>
 </section>
 
-<section id="e-tab2" data-s>
-  <h2><span class="no">13</span>The lol tab</h2>
-  <div class="sp"><div class="spc">
-    <p>14 advancements. The tab only appears after choosing «No» in the ending. Anything completed earlier still counts, but the tab stays hidden until the choice.</p>
-    <p><b>The «Roulette» layout.</b> Amor Fati in the center, the seven luck advancements in a circle around it. lol, the entrance, at the bottom. Above the circle the hours rise in a column, from :P to XD.</p>
-    <table id="et2"><thead><tr><th>Advancement</th><th>Group</th><th>Condition</th></tr></thead><tbody></tbody></table>
-  </div></div>
-</section>
-
 <section id="e-ending" data-s>
-  <h2><span class="no">14</span>Ending</h2>
+  <h2><span class="no">13</span>Ending<span class="lv">100%</span></h2>
   <p>Starts when you earn Beyond the Last Star. Once per world.</p>
   <div class="sp"><div class="spc">
     <ol>
@@ -1167,8 +1217,17 @@ body[data-th=mag] ul li::before{content:"/";color:var(--red)}
   </div></div>
 </section>
 
+<section id="e-tab2" data-s>
+  <h2><span class="no">14</span>The lol tab<span class="lv">101%</span></h2>
+  <div class="sp"><div class="spc">
+    <p>14 advancements. The tab only appears after choosing «No» in the ending. Anything completed earlier still counts, but the tab stays hidden until the choice.</p>
+    <p><b>The «Roulette» layout.</b> Amor Fati in the center, the seven luck advancements in a circle around it. lol, the entrance, at the bottom. Above the circle the hours rise in a column, from :P to XD.</p>
+    <table id="et2"><thead><tr><th>Advancement</th><th>Group</th><th>Condition</th></tr></thead><tbody></tbody></table>
+  </div></div>
+</section>
+
 <section id="e-ihy" data-s>
-  <h2><span class="no">111</span>i hate you</h2>
+  <h2><span class="no">111</span>i hate you<span class="lv">111%</span></h2>
   <p>There is something after 101%.</p>
   <div class="sp"><div class="spc">
     <p>Finish the whole lol tab, up to Amor Fati. Then create a new world named <code>i hate you</code>. If lol isn't finished, the game answers: «You can't create this world. Lol».</p>
@@ -1538,7 +1597,12 @@ document.querySelector('#t2 tbody').innerHTML=T2.map(row).join('');
 document.querySelector('#et2 tbody').innerHTML=T2.map((r,i)=>rowE(r,i,E2)).join('');
 document.querySelector('#tdrop tbody').innerHTML=DROP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
 document.querySelector('#edrop tbody').innerHTML=DROP.map((r,i)=>`<tr><td>${EDROP[i][0]}</td><td>${EDROP[i][1]}</td><td class="m">${r[2].replace(/(\d) (\d)/g,'$1,$2').replace(/(\d),(\d+%)/,'$1.$2').replace(' к ',' in ')}</td></tr>`).join('');
-document.querySelectorAll('.sp').forEach(e=>e.addEventListener('click',()=>e.classList.add('open')));
+document.querySelectorAll('.sp').forEach(e=>{
+  const x=document.createElement('button');x.type='button';x.className='spx';
+  x.onclick=ev=>{ev.stopPropagation();e.classList.remove('open');if(e.getBoundingClientRect().top<0)e.scrollIntoView({block:'center'})};
+  const c=e.querySelector(':scope>.spc');if(e.classList.contains('inl'))e.appendChild(x);else e.insertBefore(x,c);
+  e.addEventListener('click',()=>e.classList.add('open'));
+});
 document.getElementById('allsp').onchange=e=>document.body.classList.toggle('allsp',e.target.checked);
 const q=document.getElementById('q'),secs=[...document.querySelectorAll('[data-s]')],links=[...document.querySelectorAll('nav a')];
 q.oninput=()=>{const v=q.value.trim().toLowerCase();secs.forEach(s=>s.classList.toggle('hide',!!v&&!s.textContent.toLowerCase().includes(v)));links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));a.classList.toggle('hide',s.classList.contains('hide'))})};
@@ -1868,8 +1932,8 @@ const SRC='https://raw.githubusercontent.com/Myriad-Dreamin/ascii-bad-apple/mast
 const FW=320,FH=140,FB=FH*5*8,FPS=25,PRE=FPS*4;
 const st=document.createElement('style');
 st.textContent=`body.bap{filter:grayscale(1) contrast(1.35)}
-#bap{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:opacity .6s;image-rendering:pixelated}
-#bap.on{opacity:1}
+#bap{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .6s;image-rendering:pixelated;background:#000}
+#bap.on{opacity:.92}
 #bapi{position:fixed;left:14px;bottom:14px;z-index:2147483001;pointer-events:none;font:12px/1.4 var(--f);color:#888;background:#000;padding:4px 8px}`;
 document.head.appendChild(st);
 // badapple.bin лежит рядом с index.html (сжат через badapple_convert.html): кадры XOR с прошлым + длины серий
@@ -1897,9 +1961,10 @@ function step(){ // распаковать следующий кадр
 function draw(i){
   if(i<dec||dec<0){pos=5;dec=-1;pix.fill(0)}
   while(dec<i)step();
-  const px=img.data;for(let p=0;p<FW*FH;p++){const c=pix[p]?255:0,q=p*4;px[q]=px[q+1]=px[q+2]=c;px[q+3]=255}
+  const px=img.data;white=0;for(let p=0;p<FW*FH;p++){const c=pix[p]?255:0,q=p*4;white+=pix[p];px[q]=px[q+1]=px[q+2]=c;px[q+3]=255}
   x.putImageData(img,0,0);
 }
+let white=0;const dbg=/[?&]badapple\b/.test(location.search);
 function size(){ // заполняем весь экран, картинка 4:3
   const W=innerWidth,H=innerHeight,ar=4/3;let w=W,h=W/ar;if(h<H){h=H;w=H*ar}
   cv.style.inset='auto';cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=(W-w)/2+'px';cv.style.top=(H-h)/2+'px'}
@@ -1909,6 +1974,7 @@ function tick(now){
   const dt=Math.min(200,now-last);last=now;acc+=dt;
   while(acc>=1000/FPS&&frame<total-1){acc-=1000/FPS;frame++}
   draw(frame);
+  if(dbg)info.textContent=`кадр ${frame+1}/${total} · белых ${white}`;
   if(frame>=total-1){stop();return}
   raf=requestAnimationFrame(tick);
 }
@@ -1952,10 +2018,6 @@ const st=document.createElement('style');
 st.textContent=`html{background:var(--bg)}body.ny{background:transparent}
 #snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
 #drift{position:fixed;left:0;right:0;bottom:0;width:100vw;height:40px;z-index:45;pointer-events:none}
-body.ny .top .logo{position:relative}
-body.ny .top .logo::before{content:"";position:absolute;left:-7px;top:-8px;width:14px;height:12px;transform:rotate(-22deg);pointer-events:none;
-background:linear-gradient(to top,#e9e6de 0 3px,#c0362c 3px);clip-path:polygon(0 100%,100% 100%,62% 0)}
-body.ny .top .logo::after{content:"";position:absolute;left:0;top:-10px;width:4px;height:4px;border-radius:50%;background:#e9e6de;pointer-events:none}
 .nyc{color:var(--dim);white-space:nowrap}
 @media(max-width:900px){.nyc{display:none}}`;
 document.head.appendChild(st);document.body.classList.add('ny');
