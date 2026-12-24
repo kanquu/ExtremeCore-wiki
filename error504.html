@@ -7,38 +7,35 @@
 <meta name="theme-color" content="#0d0d0d">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#0d0d0d;--fg:#d9d4c7;--hi:#f2eee4;--mute:#7d786d;--dim:#4d4a44;--line:#262626;--red:#c0362c;
 --f:"IBM Plex Mono",Consolas,"Cascadia Mono","Courier New",monospace}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.7 var(--f)}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.6 var(--f)}
 a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
 a:hover{color:var(--red)}
-#lang{position:fixed;top:14px;right:20px;color:var(--dim)}
+#lang{position:absolute;top:14px;right:18px;color:var(--dim);font-size:13px}
 #lang button{font:inherit;background:none;border:0;color:var(--mute);padding:0 3px;cursor:pointer}
 #lang button.on{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
-main{max-width:720px;margin:0 auto;padding:70px 24px 120px;text-align:center}
-.k{color:var(--mute);margin:0}
-h1{font-size:clamp(96px,20vw,180px);font-weight:700;line-height:1;margin:4px 0 14px;color:var(--hi);letter-spacing:-.05em}
-.sub{margin:0 0 6px}
-.back{margin:0 0 54px}
-#tm{font-size:clamp(46px,10vw,84px);font-weight:700;line-height:1;color:var(--hi);font-variant-numeric:tabular-nums;letter-spacing:-.03em;transition:color 1.2s}
+main{max-width:620px;margin:0 auto;padding:40px 16px 90px;text-align:center}
+.k{color:var(--dim);letter-spacing:.35em;font-size:14px;margin:0}
+h1{color:#6b665d;font-weight:700;font-size:clamp(110px,26vw,220px);line-height:.95;letter-spacing:-.05em;margin:0 0 10px}
+.sub{color:var(--hi);margin:6px 0 2px}
+.back{margin:0 0 44px}
+#tm{font-size:clamp(34px,8vw,56px);font-weight:700;line-height:1.1;color:#6b665d;font-variant-numeric:tabular-nums;transition:color 1.2s}
 #tm.off{color:var(--dim)}
 #tm.done{color:var(--red)}
 #st{color:var(--mute);margin:12px 0 0;min-height:1.7em;transition:opacity .6s}
 #st2{color:var(--dim);margin:0;min-height:1.7em}
 #live{color:var(--mute);margin:56px 0 18px}
-#live b{color:var(--hi);font-weight:500}
-table{border-collapse:collapse;width:100%;text-align:left}
+#live b{color:var(--fg);font-weight:400}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13.5px}
 th,td{padding:6px 14px 6px 0;border-bottom:1px dotted #333;white-space:nowrap}
-th{color:var(--mute);font-weight:400;border-bottom:1px solid var(--dim)}
+th{color:var(--dim);font-weight:400;border-bottom:1px solid var(--line)}
 td.r{color:var(--dim);width:40px;padding-left:6px}
 tr.p1 td.r{color:var(--red)}
-td.g{color:var(--hi)}
-td.ms{font-variant-numeric:tabular-nums;color:var(--hi)}
+td.g{color:var(--fg)}
+td.ms{font-variant-numeric:tabular-nums;color:var(--fg)}
 td.w{color:var(--dim)}
 tr.lv td.w{color:var(--red)}
 tr.me td{background:#171515}
