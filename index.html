@@ -3294,6 +3294,7 @@ const AC=[
   ['/style off','','обычный вид','normal look'],
   ['/radio','','включить или выключить радио','turn the radio on or off'],
   ['/particle','[heart]','след за курсором: heart, smoke, flame, note, happy, crit, portal','cursor trail: heart, smoke, flame, note, happy, crit, portal'],
+  ['/rng','','испытать удачу. он подождёт','test your luck. he will wait'],
   ['/clear','','убрать всё и вернуть страницу как было','remove everything and restore the page']];
 const acst=document.createElement('style');
 acst.textContent=`#cac{position:fixed;z-index:48;display:none;background:#0b0b0b;border:1px solid var(--line);font:13px/1.45 var(--f);max-width:calc(100vw - 16px);max-height:min(72vh,560px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dim) transparent;box-shadow:0 10px 30px rgba(0,0,0,.55)}
@@ -3360,6 +3361,7 @@ function cmd(v){
   if(c==='style'||c==='стиль'){setStyle(arg);return}
   if(c==='radio'||c==='радио'){radio();return}
   if(c==='particle'){particle(arg);return}
+  if(c==='rng'||c==='удача'){say(L('Испытываешь удачу…','Testing your luck…'));const f=document.createElement('div');f.className='tpf';root.appendChild(f);setTimeout(()=>location.href='rng/',350);return}
   if(c==='clear'){clearAll();return}
   say(L('Неизвестная команда. /help - список команд.','Unknown command. /help for the list.'),1)}
 if(q)addEventListener('keydown',e=>{
