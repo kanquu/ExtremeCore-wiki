@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>504 · ExtremeCore</title>
+<meta name="theme-color" content="#0d0d0d">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0d0d0d;--fg:#d9d4c7;--hi:#f2eee4;--mute:#7d786d;--dim:#4d4a44;--line:#262626;--red:#c0362c;
+--f:"IBM Plex Mono",Consolas,"Cascadia Mono","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.7 var(--f)}
+a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+a:hover{color:var(--red)}
+#lang{position:fixed;top:14px;right:20px;color:var(--dim)}
+#lang button{font:inherit;background:none;border:0;color:var(--mute);padding:0 3px;cursor:pointer}
+#lang button.on{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+main{max-width:720px;margin:0 auto;padding:70px 24px 120px;text-align:center}
+.k{color:var(--mute);margin:0}
+h1{font-size:clamp(96px,20vw,180px);font-weight:700;line-height:1;margin:4px 0 14px;color:var(--hi);letter-spacing:-.05em}
+.sub{margin:0 0 6px}
+.back{margin:0 0 54px}
+#tm{font-size:clamp(46px,10vw,84px);font-weight:700;line-height:1;color:var(--hi);font-variant-numeric:tabular-nums;letter-spacing:-.03em;transition:color 1.2s}
+#tm.off{color:var(--dim)}
+#tm.done{color:var(--red)}
+#st{color:var(--mute);margin:12px 0 0;min-height:1.7em;transition:opacity .6s}
+#st2{color:var(--dim);margin:0;min-height:1.7em}
+#live{color:var(--mute);margin:56px 0 18px}
+#live b{color:var(--hi);font-weight:500}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:6px 14px 6px 0;border-bottom:1px dotted #333;white-space:nowrap}
+th{color:var(--mute);font-weight:400;border-bottom:1px solid var(--dim)}
+td.r{color:var(--dim);width:40px;padding-left:6px}
+tr.p1 td.r{color:var(--red)}
+td.g{color:var(--hi)}
+td.ms{font-variant-numeric:tabular-nums;color:var(--hi)}
+td.w{color:var(--dim)}
+tr.lv td.w{color:var(--red)}
+tr.me td{background:#171515}
+tr.me td.r{color:var(--red);box-shadow:inset 2px 0 0 var(--red)}
+.empty{color:var(--mute);font-style:italic;padding:24px 0}
+.err{color:var(--dim)}
+@media(max-width:560px){main{padding:56px 14px 90px}th,td{padding-right:8px}td.w{white-space:normal}}
+</style>
+</head>
+<body>
+<div id="lang"><button data-l="ru">ru</button>/<button data-l="en">en</button></div>
+<main>
+  <p class="k" id="k"></p>
+  <h1>504</h1>
+  <p class="sub" id="sub"></p>
+  <p class="back"><a href="./" id="back"></a></p>
+
+  <div id="tm" class="off">-:--:--</div>
+  <p id="st"></p>
+  <p id="st2"></p>
+
+  <p id="live"></p>
+  <div id="lb"></div>
+</main>
+<script>
+(()=>{
+const API='https://extremecore-lb.kanquu.workers.dev/api/idle/';
+const PRE=8520000; // 2:22:00 уже отсижено на вики
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+
+// язык: ?lang -> выбор на сайте -> язык системы
+const qs=new URLSearchParams(location.search);
+let RU=(qs.get('lang')||get('ec-lang')||(navigator.language||'ru')).toLowerCase().startsWith('ru');
+const TX={
+ ru:{k:'ошибка',sub:'Сервер не дождался ответа. А ты дождался.',back:'← Назад к выживанию',
+  idle:'Сюда не заходят. Сюда досиживаются.',live:n=>`сейчас пересиживают: <b>${n}</b>`,
+  th:['#','гость','продержался','когда'],now:'сидит прямо сейчас',empty:'Пока никто не пересидел. Будь первым. Не шевелись.',
+  err:'Сервер тоже не дождался. Таблица не загрузилась.',
+  run:['не шевелись.','он тоже ждёт.','сервер всё ещё думает.','шлюз не отвечает. и ты не отвечай.','мышка смотрит на тебя.','ещё чуть-чуть. наверное.','ты уверен, что тебе это нужно?','никто не придёт. сиди.'],
+  held:(g,t)=>`guest(${g}) продержался ${t}.`,moved:['шевельнулся.','не выдержал.','рука дрогнула.','всё. он видел.'],
+  left:'ушёл со вкладки. он заметил.',lost:'связь пропала. засчитано до последнего ответа.',demo:'демо. в таблицу не попадает.',
+  again:'ещё раз только с вики. 2 часа 22 минуты. ни одного движения.',ago:{s:'только что',m:'мин назад',h:'ч назад',d:'д назад'}},
+ en:{k:'error',sub:'The server gave up waiting. You did not.',back:'← Back to survival',
+  idle:'Nobody comes here. People outlast their way here.',live:n=>`outlasting right now: <b>${n}</b>`,
+  th:['#','guest','held out','when'],now:'sitting right now',empty:'Nobody has outlasted it yet. Be the first. Do not move.',
+  err:'The server did not wait either. The table failed to load.',
+  run:['do not move.','he is waiting too.','the server is still thinking.','the gateway is not responding. neither should you.','the mouse is looking at you.','almost there. probably.','are you sure you need this?','nobody is coming. sit.'],
+  held:(g,t)=>`guest(${g}) held out for ${t}.`,moved:['moved.','could not take it.','the hand twitched.','that is it. he saw.'],
+  left:'left the tab. he noticed.',lost:'connection lost. counted up to the last reply.',demo:'demo. not saved to the table.',
+  again:'again only from the wiki. 2 hours 22 minutes. not a single move.',ago:{s:'just now',m:'min ago',h:'h ago',d:'d ago'}}
+};
+let T=TX[RU?'ru':'en'];
+
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const pick=a=>a[Math.random()*a.length|0];
+const post=(op,b,ka)=>fetch(API+op,{method:'POST',body:JSON.stringify(b),keepalive:!!ka}).then(r=>r.json()); // text/plain: без preflight
+
+const tok=qs.get('t'),demo=qs.has('demo');
+// убираем токен из адреса: перезагрузка не перезапустит таймер
+if(tok||demo){const l=qs.get('lang');history.replaceState(null,'',location.pathname+(l?'?lang='+l:''))}
+
+let state='idle',t0=0,guest=null,tick=null,ping=null,msg=null,phr=0,result=null,endWhy='moved',LB=null;
+
+function texts(){
+  document.documentElement.lang=RU?'ru':'en';
+  $('k').textContent=T.k;$('sub').textContent=T.sub;$('back').textContent=T.back;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',(b.dataset.l==='ru')===RU));
+  if(state==='idle'){$('st').textContent=T.idle;$('st2').textContent=''}
+  else if(state==='run'){$('st').textContent=T.run[phr%T.run.length];$('st2').textContent=demo?T.demo:''}
+  else showResult();
+  if(LB)render(LB);
+}
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{RU=b.dataset.l==='ru';T=TX[RU?'ru':'en'];set('ec-lang',RU?'ru':'en');texts()});
+
+// ===== забег =====
+function begin(){
+  state='run';t0=performance.now();phr=0;
+  $('tm').className='';texts();
+  const draw=()=>{if(state==='run')$('tm').textContent=fmt(PRE+performance.now()-t0)};
+  draw();tick=setInterval(draw,250);
+  msg=setInterval(()=>{phr++;const s=$('st');s.style.opacity=0;setTimeout(()=>{if(state==='run'){s.textContent=T.run[phr%T.run.length];s.style.opacity=1}},600)},180000);
+  if(!demo)ping=setInterval(()=>post('ping',{t:tok}).then(d=>{if(d&&d.over)finish('lost',d)}).catch(()=>{}),30000);
+  // первые полторы секунды не считаем: браузер любит слать события сам при загрузке
+  setTimeout(arm,1500);
+}
+let px=null,py=null;
+function arm(){
+  const mv=e=>{if(px===null){px=e.screenX;py=e.screenY;return}if(Math.abs(e.screenX-px)+Math.abs(e.screenY-py)>3)finish('moved')};
+  const hit=()=>finish('moved');
+  addEventListener('mousemove',mv,true);
+  ['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,hit,{capture:true,passive:true}));
+  addEventListener('scroll',hit,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish('left')});
+  addEventListener('blur',()=>finish('left'));
+  addEventListener('pagehide',()=>{if(state==='run'&&!demo)navigator.sendBeacon(API+'end',JSON.stringify({t:tok}))});
+  if(!document.hasFocus())finish('left');
+}
+function finish(why,srv){
+  if(state!=='run')return;state='done';endWhy=why;
+  clearInterval(tick);clearInterval(msg);clearInterval(ping);
+  result=PRE+performance.now()-t0;$('st').style.opacity=1;
+  $('tm').className='done';showResult();
+  if(srv&&srv.ms){result=srv.ms;showResult();load();return}
+  if(!demo)post('end',{t:tok},true).then(d=>{if(d&&d.ms){result=d.ms;if(d.guest)guest=d.guest;showResult()}load()}).catch(()=>{});
+}
+function showResult(){
+  $('tm').textContent=fmt(result);
+  $('st').textContent=T.held(guest,fmt(result))+' '+(endWhy==='left'?T.left:endWhy==='lost'?T.lost:pick(T.moved));
+  $('st2').textContent=demo?T.demo:T.again;
+}
+
+// ===== таблица =====
+function ago(at,now){const d=Math.max(0,now-at)/1000;
+  if(d<60)return T.ago.s;if(d<3600)return Math.floor(d/60)+' '+T.ago.m;if(d<86400)return Math.floor(d/3600)+' '+T.ago.h;return Math.floor(d/86400)+' '+T.ago.d}
+function render(d){
+  $('live').innerHTML=T.live((d.live|0)-1); // один онлайн = 0. ноль = -1. так задумано
+  const lb=$('lb');
+  if(!d.top||!d.top.length){lb.innerHTML=`<p class="empty">${T.empty}</p>`;return}
+  let h=`<table><thead><tr>${T.th.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`;
+  d.top.forEach((r,i)=>{
+    const me=guest!==null&&r.guest===guest;
+    h+=`<tr class="${i===0?'p1 ':''}${r.live?'lv ':''}${me?'me':''}"><td class="r">${i+1}</td><td class="g">guest(${r.guest|0})</td><td class="ms">${fmt(r.ms)}</td><td class="w">${r.live?T.now:ago(r.at,d.now)}</td></tr>`});
+  lb.innerHTML=h+'</tbody></table>';
+}
+function load(){
+  if(demo&&!LB){render({top:[],live:1,now:Date.now()});}
+  fetch(API+'top').then(r=>r.json()).then(d=>{LB=d;render(d)}).catch(()=>{if(!LB)$('lb').innerHTML=`<p class="err">${T.err}</p>`});
+}
+
+// ===== старт =====
+texts();
+if(demo){guest='demo';begin();load()}
+else if(tok&&/^[0-9a-f-]{36}$/i.test(tok)){
+  post('start',{t:tok}).then(d=>{if(d&&d.guest){guest=d.guest;begin()}load()}).catch(()=>load());
+}else load();
+setInterval(load,300000); // таблица раз в 5 минут
+})();
+</script>
+</body>
+</html>
