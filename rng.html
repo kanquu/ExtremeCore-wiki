@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>429 · ExtremeCore</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{--bg:#0d0d0d;--fg:#d9d4c7;--hi:#f2eee4;--mute:#7d786d;--dim:#4d4a44;--line:#262626;--red:#c0362c;
+--f:"IBM Plex Mono",Consolas,"Cascadia Mono","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.6 var(--f)}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 16px 60px}
+.e{color:var(--dim);letter-spacing:.35em;font-size:14px;margin:0}
+.d{color:#6b665d;font-weight:700;font-size:clamp(110px,26vw,220px);line-height:.95;letter-spacing:-.05em;margin:0 0 10px}
+.msg{color:var(--hi);margin:6px 0 2px;text-align:center;min-height:1.6em;transition:color .3s}
+.msg.sp{color:var(--red)}
+a.back{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+a.back:hover{color:var(--red)}
+.box{margin-top:38px;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(520px,100%)}
+#roll{font:500 16px var(--f);background:var(--red);color:#fff;border:0;padding:10px 38px;cursor:pointer;letter-spacing:.12em}
+#roll:hover{background:#d8443a}
+#roll:active{transform:translateY(1px)}
+#tier{font-size:12px;letter-spacing:.3em;min-height:1.6em;margin-top:6px}
+#n{font-weight:700;font-size:clamp(34px,8vw,56px);line-height:1.1;color:var(--dim);text-align:center;min-height:1.1em}
+#n.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(1.25);filter:brightness(2)}to{transform:none}}
+#ev{color:var(--fg);text-align:center;max-width:46ch;min-height:3.4em}
+#ev small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.bar{display:flex;gap:22px;color:var(--mute);font-size:13px}
+.bar b{color:var(--hi);font-weight:400}
+#rec{color:var(--hi);font-size:13px;min-height:1.6em}
+#bst{display:none;flex-direction:column;align-items:center;gap:2px;width:100%;padding:12px 16px;border:1px solid var(--line);border-left:2px solid var(--red);text-align:center}
+#bst.on{display:flex}
+#bst .h{color:var(--dim);font-size:12px;letter-spacing:.3em}
+#bst b{font-size:22px;font-weight:700}
+#bst #be{color:var(--mute);font-size:13px;max-width:44ch}
+#bst.new{animation:pop .5s ease-out}
+.hint{color:var(--dim);font-size:12px;text-align:center}
+.t0{color:#7d786d}.t1{color:#6fbf6a}.t2{color:#5b9bd8}.t3{color:#a874e0}.t4{color:#e0b440}.t5{color:var(--red)}
+.box{position:relative;z-index:10}
+#roll:disabled{opacity:.5;cursor:default}
+#n.glow{text-shadow:0 0 14px currentColor,0 0 36px currentColor}
+#lang{position:absolute;top:14px;right:18px;color:var(--dim);font-size:13px}
+#lang button{font:inherit;background:none;border:0;color:var(--mute);padding:0 3px;cursor:pointer}
+#lang button.on{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+body::before{content:"";position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s ease;z-index:8}
+body.dark::before{opacity:.85}
+#fl{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(242,238,228,.32),rgba(242,238,228,.06) 45%,transparent 70%)}
+#fl.go{animation:fl .9s ease-out}
+@keyframes fl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#fl.go{animation:none}}
+</style>
+</head>
+<body>
+<div id="lang"><button data-l="ru">ru</button>/<button data-l="en">en</button></div>
+<p class="e" id="e"></p>
+<p class="d">429</p>
+<p class="msg" id="msg"></p>
+<a class="back" id="back" href="./"></a>
+
+<div class="box">
+  <button id="roll"></button>
+  <div id="tier"></div>
+  <div id="n">?</div>
+  <div id="ev"></div>
+  <div id="rec"></div>
+  <div id="bst"><span class="h" id="bh"></span><b id="bn"></b><span id="be"></span></div>
+  <div class="bar"><span id="lc"></span></div>
+  <div class="hint" id="hint"></div>
+</div>
+<div id="fl"></div>
+
+<script>
+/* /rng: ролл «1 к n». n = floor(1/r), поэтому шанс получить «1 к k или реже» ровно 1/k */
+(()=>{
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let L=new URLSearchParams(location.search).get('lang')||get('ec-lang')||((navigator.language||'ru').toLowerCase().startsWith('ru')?'ru':'en');
+const RU=L!=='en';document.documentElement.lang=RU?'ru':'en';
+const $=id=>document.getElementById(id);
+const T=RU?{e:'ошибка',msg:'Слишком много попыток. Ещё одна ничего не изменит.',back:'← Назад к выживанию',roll:'ролл',of:'1 к ',best:'рекорд',rolls:'роллов',
+  hint:'пробел или Enter - ещё раз',bestH:'лучший ролл',mod:'в ExtremeCore',van:'в обычном Minecraft',rec:'Новый рекорд. Ему всё равно.',wit:'Он смотрит.',
+  spam:['Ты слишком часто испытываешь удачу.','Он считает.','Зачем.','Ты всё равно начнёшь сначала.'],
+  tiers:['обычное','необычное','редкое','эпическое','легендарное','…']}
+ :{e:'error',msg:'Too many attempts. One more won\'t change anything.',back:'← Back to survival',roll:'roll',of:'1 in ',best:'best',rolls:'rolls',
+  hint:'space or Enter - again',bestH:'best roll',mod:'in ExtremeCore',van:'in vanilla Minecraft',rec:'New record. He doesn\'t care.',wit:'He is watching.',
+  spam:['You test your luck too often.','He is counting.','Why.','You\'ll start over anyway.'],
+  tiers:['common','uncommon','rare','epic','legendary','…']};
+// [шанс 1 к N, ru, en, метка: 1 - из мода, 2 - в обычном Minecraft]. «≈» - оценка, остальное посчитано точно.
+// Показывается самое редкое событие, которое не реже твоего ролла
+const EV=[
+ [1,'Ничего не случилось. Как обычно.','Nothing happened. As usual.'],
+ [2,'Монета упала орлом.','A coin landed heads.'],
+ [3,'Выиграть в камень-ножницы-бумагу с первого раза.','Win rock-paper-scissors on the first throw.'],
+ [4,'Два орла подряд.','Two heads in a row.'],
+ [5,'Угадать, какой палец загадал друг.','Guess which finger a friend is thinking of.'],
+ [6,'Шестёрка на кубике.','A six on a die.'],
+ [7,'Угадать день недели.','Guess the day of the week.'],
+ [8,'Из брошенного яйца вылупилась курица.','A chicken hatched from a thrown egg.',2],
+ [9,'Угадать клетку в крестиках-ноликах.','Guess a square in tic-tac-toe.'],
+ [10,'≈ Родиться левшой.','≈ Being born left-handed.'],
+ [11,'Угадать игрока футбольной команды на поле.','Guess one player of a football team on the pitch.'],
+ [12,'≈ Угадать месяц рождения незнакомца.','≈ Guess a stranger\'s birth month.'],
+ [13,'Вытянуть туза из колоды.','Draw an ace from a deck.'],
+ [15,'Сердце моря с древнего стража.','A heart of the sea from an elder guardian.',1],
+ [16,'Четыре орла подряд.','Four heads in a row.'],
+ [17,'Карманная пара в техасском холдеме.','A pocket pair in Texas hold\'em.'],
+ [18,'Крэпс: одиннадцать с первого броска.','Craps: eleven on the first roll.'],
+ [20,'Зачарованное яблоко при крафте.','An enchanted apple from a craft.',1],
+ [21,'≈ Блэкджек с первой раздачи.','≈ Blackjack on the first deal.'],
+ [24,'≈ Угадать час, в который родился незнакомец.','≈ Guess the hour a stranger was born.'],
+ [26,'Угадать случайную английскую букву.','Guess a random English letter.'],
+ [27,'Вытянуть джокера из колоды на 54 карты.','Draw a joker from a 54-card deck.'],
+ [28,'Угадать косточку домино.','Guess a domino tile.'],
+ [30,'≈ Ткнуть в глобус и попасть в Россию.','≈ Point at a globe and hit Russia.'],
+ [32,'Пять орлов подряд.','Five heads in a row.'],
+ [33,'Угадать случайную русскую букву.','Guess a random Russian letter.'],
+ [36,'Две единицы на двух кубиках. Змеиные глаза.','Two ones on two dice. Snake eyes.'],
+ [37,'Зеро в европейской рулетке.','Zero on a European roulette wheel.'],
+ [38,'Угадать число в американской рулетке.','Guess the number on American roulette.'],
+ [40,'Череп скелета-иссушителя.','A wither skeleton skull.',2],
+ [44,'≈ Атом цезия-137 распадётся в этом году.','≈ A caesium-137 atom decays this year.'],
+ [46,'≈ Пиглин выменял жемчуг Эндера.','≈ A piglin barters an ender pearl.',2],
+ [47,'Сет с первой раздачи в покере.','Three of a kind on the first poker deal.'],
+ [50,'Бедрок с Вардена.','Bedrock from the Warden.',1],
+ [52,'Угадать карту из колоды.','Guess a card from a deck.'],
+ [55,'≈ Ткнуть в глобус и попасть в Сахару.','≈ Point at a globe and hit the Sahara.'],
+ [60,'Угадать минуту часа.','Guess the minute of the hour.'],
+ [64,'Угадать клетку шахматной доски.','Guess a square on a chessboard.'],
+ [66,'≈ Ткнуть в глобус и попасть в Австралию.','≈ Point at a globe and hit Australia.'],
+ [90,'≈ Голова моба.','≈ A mob head.',1],
+ [100,'Выловить письмо смотрителя.','Fish up a keeper\'s letter.',1],
+ [120,'Угадать порядок пяти человек в очереди.','Guess the order of five people in a queue.'],
+ [128,'Семь орлов подряд.','Seven heads in a row.'],
+ [133,'≈ Атом радона-222 распадётся в ближайший час.','≈ A radon-222 atom decays within the hour.'],
+ [144,'≈ Угадать месяцы рождения двух незнакомцев.','≈ Guess the birth months of two strangers.'],
+ [167,'≈ Пятизвёздочный персонаж в Genshin Impact с одной крутки.','≈ A 5-star character in Genshin Impact from one pull.'],
+ [168,'Угадать час недели.','Guess the hour of the week.'],
+ [200,'Череп скелета-иссушителя.','A wither skeleton skull.',1],
+ [212,'≈ Случайный день оказался пятницей, 13-м.','≈ A random day turns out to be Friday the 13th.'],
+ [216,'Три шестёрки на трёх кубиках.','Three sixes on three dice.'],
+ [221,'Два туза на руках в холдеме.','Pocket aces in hold\'em.'],
+ [225,'≈ Сердце моря с двух стражей подряд. Дежавю.','≈ Hearts of the sea from two guardians in a row. Déjà vu.',1],
+ [235,'≈ Ткнуть в глобус и попасть в Гренландию.','≈ Point at a globe and hit Greenland.'],
+ [250,'≈ Родиться однояйцевым близнецом.','≈ Being born an identical twin.'],
+ [255,'Стрит с первой раздачи.','A straight on the first deal.'],
+ [256,'Из одного яйца сразу четыре цыплёнка.','Four chicks from a single egg.',2],
+ [278,'≈ Атом йода-131 распадётся в ближайший час.','≈ An iodine-131 atom decays within the hour.'],
+ [296,'≈ Редкий предмет с трёх брутальных пиглинов подряд. Джекпот.','≈ A rare item from three piglin brutes in a row. Jackpot.',1],
+ [365,'Угадать день рождения незнакомца.','Guess a stranger\'s birthday.'],
+ [385,'≈ Нож из кейса в CS.','≈ A knife from a CS case.'],
+ [400,'Два зачарованных яблока подряд. Удвоено.','Two enchanted apples in a row. Doubled.',1],
+ [500,'Щит с прочностью 1 пережил удар.','A shield with durability 1 survived a hit.',1],
+ [509,'Флеш с первой раздачи.','A flush on the first deal.'],
+ [512,'Девять орлов подряд.','Nine heads in a row.'],
+ [610,'≈ Родилась розовая овца.','≈ A pink sheep spawns.',2],
+ [676,'Угадать две случайные английские буквы.','Guess two random English letters.'],
+ [694,'Фулл-хаус с первой раздачи.','A full house on the first deal.'],
+ [720,'Угадать порядок шести человек.','Guess the order of six people.'],
+ [879,'≈ Свободный нейтрон распадётся в ближайшую секунду.','≈ A free neutron decays within the next second.'],
+ [1000,'Око Эндера уцелело.','An Eye of Ender survived.',1],
+ [1024,'Десять орлов подряд.','Ten heads in a row.'],
+ [1089,'Угадать две случайные русские буквы.','Guess two random Russian letters.'],
+ [1200,'Родился синий аксолотль.','A blue axolotl is born.',2],
+ [1296,'Ятзи: пять одинаковых на пяти кубиках.','Yahtzee: five of a kind on five dice.'],
+ [1350,'≈ Ткнуть в глобус и попасть в Японию.','≈ Point at a globe and hit Japan.'],
+ [1369,'Одно число в рулетке два раза подряд.','The same roulette number twice in a row.'],
+ [1375,'≈ Ткнуть в глобус и попасть в Каспийское море.','≈ Point at a globe and hit the Caspian Sea.'],
+ [1440,'Угадать минуту суток.','Guess the minute of the day.'],
+ [1461,'≈ Родиться 29 февраля.','≈ Being born on February 29.'],
+ [2048,'Одиннадцать орлов подряд.','Eleven heads in a row.'],
+ [2187,'Выиграть в камень-ножницы-бумагу семь раз подряд.','Win rock-paper-scissors seven times in a row.'],
+ [2308,'≈ Атом радия-226 распадётся в этом году.','≈ A radium-226 atom decays this year.'],
+ [2652,'Угадать две карты по порядку.','Guess two cards in order.'],
+ [2778,'≈ Атом кобальта-60 распадётся сегодня.','≈ A cobalt-60 atom decays today.'],
+ [3600,'Угадать секунду часа.','Guess the second of the hour.'],
+ [4096,'Шайни-покемон в современных играх.','A shiny Pokémon in modern games.'],
+ [4165,'Каре с первой раздачи.','Four of a kind on the first deal.'],
+ [4952,'≈ Ткнуть в глобус и попасть в Исландию.','≈ Point at a globe and hit Iceland.'],
+ [5000,'≈ Найти четырёхлистный клевер (по популярной оценке).','≈ Find a four-leaf clover (popular estimate).'],
+ [5040,'Угадать порядок семи человек.','Guess the order of seven people.'],
+ [6000,'≈ Монета встала на ребро (расчёт для американского никеля).','≈ A coin lands on its edge (estimate for a US nickel).'],
+ [6492,'≈ Атом трития распадётся сегодня.','≈ A tritium atom decays today.'],
+ [7776,'Пять шестёрок на пяти кубиках.','Five sixes on five dice.'],
+ [7921,'≈ Тройня без медицинской помощи (правило Хеллина).','≈ Natural triplets (Hellin\'s law).'],
+ [8000,'Три зачарованных яблока подряд. Удвоено утроено.','Three enchanted apples in a row. Doubled Tripled.',1],
+ [8192,'Шайни-покемон в старых играх.','A shiny Pokémon in the old games.'],
+ [8267,'≈ Атом углерода-14 распадётся в этом году.','≈ A carbon-14 atom decays this year.'],
+ [8760,'Угадать час года.','Guess the hour of the year.'],
+ [10000,'Угадать четырёхзначный PIN.','Guess a 4-digit PIN.'],
+ [12500,'≈ Попасть в лунку с одного удара в гольфе (любитель).','≈ A hole-in-one in golf (amateur).'],
+ [15300,'≈ Получить удар молнии за всю жизнь (данные США).','≈ Being struck by lightning in a lifetime (US data).'],
+ [16080,'≈ Ткнуть в глобус и попасть в Байкал.','≈ Point at a globe and hit Lake Baikal.'],
+ [16384,'Четырнадцать орлов подряд.','Fourteen heads in a row.'],
+ [17000,'≈ Родиться альбиносом (оценка для Европы и США).','≈ Being born with albinism (Europe and US estimate).'],
+ [17576,'Угадать три случайные английские буквы.','Guess three random English letters.'],
+ [19683,'Выиграть в камень-ножницы-бумагу девять раз подряд.','Win rock-paper-scissors nine times in a row.'],
+ [20000,'≈ Найти пятилистный клевер (по популярной оценке).','≈ Find a five-leaf clover (popular estimate).'],
+ [32768,'Пятнадцать орлов подряд.','Fifteen heads in a row.'],
+ [34784,'≈ Атом плутония-239 распадётся в этом году.','≈ A plutonium-239 atom decays this year.'],
+ [40000,'≈ Роял-флеш в видеопокере.','≈ A royal flush in video poker.'],
+ [40320,'Расставить восемь книг в нужном порядке наугад.','Shelve eight books in the right order at random.'],
+ [46656,'Шесть шестёрок на шести кубиках.','Six sixes on six dice.'],
+ [50653,'Одно число в рулетке три раза подряд.','The same roulette number three times in a row.'],
+ [59049,'Выиграть в камень-ножницы-бумагу десять раз подряд.','Win rock-paper-scissors ten times in a row.'],
+ [65536,'Угадать случайное 16-битное число.','Guess a random 16-bit number.'],
+ [72193,'Стрит-флеш с первой раздачи.','A straight flush on the first deal.'],
+ [86400,'Угадать секунду суток.','Guess the second of the day.'],
+ [100000,'Угадать пятизначный код.','Guess a 5-digit code.'],
+ [131072,'Семнадцать орлов подряд.','Seventeen heads in a row.'],
+ [133225,'Угадать дни рождения двух незнакомцев.','Guess the birthdays of two strangers.'],
+ [137000,'≈ В случайный день над твоим городом полное солнечное затмение.','≈ A total solar eclipse over your town on a random day.'],
+ [200000,'≈ Ткнуть в глобус и попасть в Москву.','≈ Point at a globe and hit Moscow.'],
+ [230115,'Кено: угадать 8 из 8.','Keno: hit 8 out of 8.'],
+ [262144,'Восемнадцать орлов подряд.','Eighteen heads in a row.'],
+ [270725,'Четыре туза сверху перемешанной колоды.','Four aces on top of a shuffled deck.'],
+ [362880,'Угадать порядок девяти человек.','Guess the order of nine people.'],
+ [376992,'Джекпот в лотерее 5 из 36.','The jackpot in a 5-of-36 lottery.'],
+ [456976,'Угадать четыре случайные английские буквы.','Guess four random English letters.'],
+ [524288,'Девятнадцать орлов подряд.','Nineteen heads in a row.'],
+ [525600,'Угадать минуту года.','Guess the minute of the year.'],
+ [649740,'Роял-флеш с первой раздачи.','A royal flush on the first deal.'],
+ [704969,'≈ Четверня без медицинской помощи (правило Хеллина).','≈ Natural quadruplets (Hellin\'s law).'],
+ [1048576,'Двадцать орлов подряд.','Twenty heads in a row.'],
+ [1222000,'≈ Получить удар молнии в этом году (данные США).','≈ Being struck by lightning this year (US data).'],
+ [2000000,'≈ Поймать синего омара (по популярной оценке).','≈ Catch a blue lobster (popular estimate).'],
+ [2598960,'Угадать конкретную покерную руку.','Guess a specific poker hand.'],
+ [3628800,'Угадать порядок десяти человек.','Guess the order of ten people.'],
+ [3748067,'≈ Нападение акулы за всю жизнь (данные США).','≈ A shark attack in a lifetime (US data).'],
+ [4840000,'≈ Ткнуть в глобус и попасть в Париж.','≈ Point at a globe and hit Paris.'],
+ [8145060,'Джекпот в лотерее 6 из 45.','The jackpot in a 6-of-45 lottery.'],
+ [8911711,'Кено: угадать 10 из 10.','Keno: hit 10 out of 10.'],
+ [10000000,'Угадать семизначный код.','Guess a 7-digit code.'],
+ [13000000,'≈ Случайно выбрать именно тебя среди жителей Москвы.','≈ Pick exactly you at random among the people of Moscow.'],
+ [16777216,'Двадцать четыре орла подряд.','Twenty-four heads in a row.'],
+ [23474025,'Джекпот в лотерее 4 из 20 (оба поля).','The jackpot in a 4-of-20 lottery (both fields).'],
+ [30000000,'≈ Поймать жёлтого омара (по популярной оценке).','≈ Catch a yellow lobster (popular estimate).'],
+ [31536000,'Угадать секунду года.','Guess the second of the year.'],
+ [39916800,'Угадать порядок одиннадцати человек.','Guess the order of eleven people.'],
+ [45057474,'Джекпот британской лотереи 6 из 59.','The UK Lotto 6-of-59 jackpot.'],
+ [48627125,'Угадать дни рождения трёх незнакомцев.','Guess the birthdays of three strangers.'],
+ [49836032,'≈ Джекпот игрового автомата Megabucks в казино.','≈ The Megabucks slot machine jackpot.'],
+ [50000000,'≈ Поймать омара, разделённого на два цвета (по популярной оценке).','≈ Catch a half-and-half coloured lobster (popular estimate).'],
+ [60466176,'Десять шестёрок на десяти кубиках.','Ten sixes on ten dice.'],
+ [85900584,'Джекпот в лотерее 7 из 49.','The jackpot in a 7-of-49 lottery.'],
+ [100000000,'≈ Поймать омара-альбиноса (по популярной оценке).','≈ Catch an albino lobster (popular estimate).'],
+ [139838160,'Джекпот EuroMillions.','The EuroMillions jackpot.'],
+ [146000000,'≈ Случайно выбрать именно тебя среди всех жителей России.','≈ Pick exactly you at random among everyone in Russia.'],
+ [245000000,'≈ Ткнуть в глобус и попасть в Монако.','≈ Point at a globe and hit Monaco.'],
+ [292201338,'Джекпот Powerball.','The Powerball jackpot.'],
+ [479001600,'Угадать порядок двенадцати человек.','Guess the order of twelve people.'],
+ [1000000000,'≈ Ошибка при копировании одной буквы ДНК.','≈ A copying error at one letter of DNA.'],
+ [1073741824,'Тридцать орлов подряд. Так не бывает. Но было.','Thirty heads in a row. That doesn\'t happen. It did.'],
+ [1160000000,'≈ Ткнуть в глобус и попасть в Ватикан.','≈ Point at a globe and hit the Vatican.'],
+ [1800000000,'≈ Атом калия-40 распадётся в этом году.','≈ A potassium-40 atom decays this year.'],
+ [4294967296,'Угадать случайный IPv4-адрес.','Guess a random IPv4 address.'],
+ [6450000000,'≈ Атом урана-238 распадётся в этом году.','≈ A uranium-238 atom decays this year.'],
+ [8200000000,'≈ Случайно выбрать именно тебя среди всех людей Земли.','≈ Pick exactly you at random among everyone on Earth.'],
+ [10000000000,'Угадать десятизначный номер телефона.','Guess a 10-digit phone number.'],
+ [158753389900,'Идеальная рука в бридже: все 13 карт одной масти.','A perfect bridge hand: all 13 cards of one suit.'],
+ [302575350,'Джекпот Mega Millions.','The Mega Millions jackpot.'],
+ [11500,'≈ Идеальная игра 300 очков в боулинге (любитель).','≈ A perfect 300 game in bowling (amateur).'],
+ [635013559600,'Все 13 пик на руках в бридже.','All 13 spades in one bridge hand.'],
+ [1000000000000,'Портал в Энд, в котором уже стоят все 12 очей. Тебя ждали.','An End portal with all 12 eyes already in place. You were expected.',2]
+].sort((a,b)=>a[0]-b[0]);
+const tag=e=>e[3]===1?T.mod:e[3]===2?T.van:'';
+const fmt=n=>n.toLocaleString(RU?'ru-RU':'en-US');
+const tier=n=>n<10?0:n<100?1:n<1000?2:n<1e5?3:n<1e6?4:5;
+for(const k of['e','msg','hint'])$(k).textContent=T[k];
+$('back').textContent=T.back;$('roll').textContent=T.roll;
+let best=+get('ec-rng-best')||0,cnt=+get('ec-rng-n')||0,times=[],spamK=0,witOn=false;
+const evOf=n=>{let e=EV[0];for(const x of EV)if(x[0]<=n)e=x;return e};
+const hud=fresh=>{$('lc').innerHTML=`${T.rolls} <b>${fmt(cnt)}</b>`;
+  const b=$('bst');if(!best){b.classList.remove('on');return}
+  const e=evOf(best);$('bh').textContent=T.bestH;$('bn').textContent=T.of+fmt(best);$('bn').className='t'+tier(best);
+  $('be').textContent=(RU?e[1]:e[2])+(tag(e)?' ('+tag(e)+')':'');b.classList.add('on');
+  if(fresh){b.classList.remove('new');void b.offsetWidth;b.classList.add('new')}};
+/* редкие роллы: число плавно растёт от 1 до выпавшего, по пути меняются события и цвет редкости.
+   Чем реже, тем дольше. Легендарное и выше: экран плавно темнеет. В конце мягкая вспышка */
+let busy=false;
+function spin(n,dur){return new Promise(res=>{const el=$('n'),top=Math.log10(n),t0=performance.now();let last=-1;
+  const f=now=>{const p=Math.min(1,(now-t0)/dur),k=1-Math.pow(1-p,3),v=Math.max(1,Math.round(10**(top*k)));
+    if(v!==last){last=v;const t=tier(v),e=evOf(v);el.textContent=T.of+fmt(v);el.className='t'+t;
+      $('tier').textContent=T.tiers[t];$('tier').className='t'+t;$('ev').textContent=RU?e[1]:e[2]}
+    if(p<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)})}
+function flash(){const f=$('fl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+async function roll(){
+  if(busy)return;
+  const n=Math.floor(1/(1-Math.random()));
+  const t=tier(n);
+  if(t>=3){busy=true;$('roll').disabled=true;$('rec').textContent='';
+    if(t>=4)document.body.classList.add('dark');
+    await spin(n,t>=5?4200:t>=4?3000:1700);
+    flash();if(t>=5)set('ec-rng-wit',(+get('ec-rng-wit')||0)+1)}
+  show(n,t);
+  if(t>=4)setTimeout(()=>document.body.classList.remove('dark'),1600);
+  busy=false;$('roll').disabled=false;
+}
+function show(n,t){
+  cnt++;set('ec-rng-n',cnt);
+  const el=$('n');
+  el.textContent=T.of+fmt(n);el.className='t'+t;void el.offsetWidth;el.classList.add('pop');
+  $('tier').textContent=T.tiers[t];$('tier').className='t'+t;
+  let e=EV[0];for(const x of EV)if(x[0]<=n)e=x;
+  $('ev').innerHTML='';$('ev').append(RU?e[1]:e[2]);
+  const s=document.createElement('small');s.textContent=(tag(e)?tag(e)+' · ':'')+T.of+fmt(e[0]);$('ev').append(s);
+  $('rec').textContent='';
+  let fresh=false;if(n>best){if(best)$('rec').textContent=T.rec;best=n;fresh=true;set('ec-rng-best',n)}
+  // спамишь - страница отвечает как настоящая 429
+  const now=Date.now();times=times.filter(x=>now-x<4000);times.push(now);
+  if(times.length>=12){$('msg').textContent=T.spam[Math.min(spamK,T.spam.length-1)];$('msg').classList.add('sp');if(times.length%12===0)spamK++}
+  else if(times.length<3){spamK=0;$('msg').textContent=T.msg;$('msg').classList.remove('sp')}
+  hud(fresh);
+}
+$('roll').onclick=()=>{roll();$('roll').blur()};
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();roll()}});
+hud();
+document.querySelectorAll('#lang button').forEach(b=>{b.classList.toggle('on',(b.dataset.l==='en')!==RU);
+  b.onclick=()=>{set('ec-lang',b.dataset.l);const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.href}});
+})();
+</script>
+</body>
+</html>
