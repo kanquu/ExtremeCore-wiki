@@ -4,7 +4,7 @@
 const S=c=>String.fromCharCode(...c);
 const VSE=S([1074,1089])+'['+S([1105,1077])+']';           // всё / все
 const NACH=S([1085,1072,1095,1072,1083,1086,1089,1100]);   // началось
-const RE=new RegExp('('+VSE+'\\s+|it all\\s+)('+NACH+'|began)','i');
+const RE=new RegExp('('+VSE+'\\s+|\\ball\\s+|\\bit\\s+)('+NACH+'|began|begun|begin|started|starts|start)(?![A-Za-z])','i');
 const SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|BUTTON|A|TITLE|NOSCRIPT|OPTION)$/;
 const css=document.createElement('style');
 css.textContent='.ec451{display:inline-block;height:.78em;vertical-align:-.1em;cursor:pointer;background:currentColor}';
