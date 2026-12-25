@@ -3552,6 +3552,24 @@ document.addEventListener('keydown',e=>{const eg=document.getElementById('egg');
   if(k===KC[p]){p++;if(p===KC.length){p=0;flip()}}else if(!(k==='arrowup'&&p===2))p=k===KC[0]?1:0});
 })();
 </script>
-  <script src="egg418.js"></script>
+</script>
+<script>
+/* 504: 2 ч 22 мин без единого движения на вики -> error504.html */
+(()=>{
+const API='https://extremecore-lb.kanquu.workers.dev/api/idle/',LIMIT=8520000,ARM=600000;
+let last=Date.now(),tok=null,arming=false,gen=0;
+const act=()=>{last=Date.now();tok=null;gen++};
+['pointermove','pointerdown','keydown','wheel','scroll','touchstart'].forEach(e=>addEventListener(e,act,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',act);addEventListener('blur',act);addEventListener('focus',act);
+setInterval(()=>{
+  if(document.hidden||!document.hasFocus()){act();return} // сидеть надо на вики, а не в другой вкладке
+  const idle=Date.now()-last;
+  if(idle>=ARM&&!tok&&!arming){arming=true;const g=gen;
+    fetch(API+'arm',{method:'POST',body:'{}'}).then(r=>r.json()).then(d=>{if(g===gen&&d.t)tok=d.t}).catch(()=>{}).finally(()=>arming=false)}
+  if(idle>=LIMIT&&tok)location.href='error504.html?t='+encodeURIComponent(tok);
+},1000);
+})();
+</script>
+<script src="egg418.js"></script>
 </body>
 </html>
