@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>451 · ExtremeCore</title>
+<meta name="theme-color" content="#0d0d0d">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{--bg:#0d0d0d;--fg:#d9d4c7;--hi:#f2eee4;--mute:#7d786d;--dim:#4d4a44;--line:#262626;--red:#c0362c;
+--f:"IBM Plex Mono",Consolas,"Cascadia Mono","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.6 var(--f)}
+a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+a:hover{color:var(--red)}
+#lang{position:absolute;top:14px;right:18px;color:var(--dim);font-size:13px}
+#lang button{font:inherit;background:none;border:0;color:var(--mute);padding:0 3px;cursor:pointer}
+#lang button.on{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+header{max-width:620px;margin:0 auto;padding:40px 16px 0;text-align:center}
+.k{color:var(--dim);letter-spacing:.35em;font-size:14px;margin:0}
+h1{color:#6b665d;font-weight:700;font-size:clamp(110px,26vw,220px);line-height:.95;letter-spacing:-.05em;margin:0 0 10px}
+.sub{color:var(--hi);margin:6px 0 2px}
+.back{margin:0 0 56px}
+
+#doc{max-width:900px;margin:0 auto;padding:0 20px 110px;font-size:clamp(17px,2.3vw,25px);line-height:1.75}
+.dh{color:var(--mute);font-size:.62em;letter-spacing:.2em;margin:0 0 4px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:28px}
+.dh b{color:var(--hi);font-weight:500}
+#doc p{margin:0 0 1.1em;text-align:justify;hyphens:none;word-spacing:.08em}
+.w{color:var(--fg)}
+/* закрытое слово: сплошной прямоугольник на ширину слова */
+.c{display:inline-block;height:.78em;vertical-align:-.1em;background:var(--hi)}
+.c.r{background:var(--red)}
+.c,.w{opacity:0;transition:opacity .5s}
+.on .c,.on .w{opacity:1}
+.sig{color:var(--mute);font-size:.62em;letter-spacing:.2em;border-top:1px solid var(--line);padding-top:10px;margin-top:34px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+@media(max-width:560px){#doc p{text-align:left}}
+@media print{#lang,.back{display:none}.c,.w{opacity:1}}
+</style>
+</head>
+<body>
+<div id="lang"><button data-l="ru">ru</button>/<button data-l="en">en</button></div>
+<header>
+  <p class="k" id="k"></p>
+  <h1>451</h1>
+  <p class="sub" id="sub"></p>
+  <p class="back"><a href="./" id="back"></a></p>
+</header>
+<article id="doc"></article>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+const qs=new URLSearchParams(location.search);
+let RU=(qs.get('lang')||get('ec-lang')||(navigator.language||'ru')).toLowerCase().startsWith('ru');
+
+/* Открытые слова - просто случайные обрывки, никакого смысла. Каждый заход - новая раскладка */
+const TX={
+ ru:{k:'ошибка',sub:'Недоступно по юридическим причинам.',back:'← Назад к выживанию',
+  h1:'ПРОТОКОЛ НАБЛЮДЕНИЯ',h2:'гриф: ',h3:'дело №451',s1:'составил: ',s2:'копий: 0',
+  words:'в и на не что по с к из за от до при для был была было были это этот того также согласно пункту приложения ниже выше ранее далее объект объекта субъект запись записи данные данных отметка отчёт отчёта наблюдение наблюдения координаты сектор сектора уровень период дата время смена журнал копия копии подпись решение решения порядок случае целях связи основании результат результате указанный указанного согласовано изъято удалено не установлено подлежит хранению доступ ограничен требуется подтверждение примечание см. п. ст. гл. т.е. №'},
+ en:{k:'error',sub:'Unavailable for legal reasons.',back:'← Back to survival',
+  h1:'OBSERVATION REPORT',h2:'clearance: ',h3:'case #451',s1:'filed by: ',s2:'copies: 0',
+  words:'the a of to in on at by for from with as per was were is be been this that such said under pursuant to section appendix above below prior hereby subject object record records data entry note report observation coordinates sector level period date time shift log copy copies signature decision order case purpose regard basis result results specified agreed withdrawn removed not established retained access restricted confirmation required remark see p. art. ch. i.e. no.'}
+};
+
+function rng(seed){return()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const sq=(n,red)=>`<span class="c${red?' r':''}" style="width:${(n*.6).toFixed(2)}em"></span>`;
+const SEED=Math.random()*4294967296>>>0;
+
+function build(){
+  const T=TX[RU?'ru':'en'],R=rng(SEED),POOL=T.words.split(' ');
+  document.documentElement.lang=RU?'ru':'en';
+  $('k').textContent=T.k;$('sub').textContent=T.sub;$('back').textContent=T.back;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',(b.dataset.l==='ru')===RU));
+  const cen=()=>{const n=2+Math.floor(R()*R()*11);return sq(n,R()<.045)};
+  let html=`<div class="dh"><span><b>${T.h1}</b></span><span>${T.h2}${sq(6)}</span><span>${T.h3}</span></div>`;
+  const NP=6+Math.floor(R()*3);
+  for(let i=0;i<NP;i++){
+    const len=40+Math.floor(R()*40),out=[];
+    for(let j=0;j<len;j++)out.push(R()<.25?`<span class="w">${POOL[Math.floor(R()*POOL.length)]}${R()<.1?'.':R()<.08?',':''}</span>`:cen());
+    html+=`<p>${out.join(' ')}</p>`;
+  }
+  // хвост: просто квадраты
+  let tail=[];for(let j=0;j<70;j++)tail.push(cen());html+=`<p>${tail.join(' ')}</p>`;
+  html+=`<div class="sig"><span>${T.s1}${sq(9)}</span><span>${sq(2)} . ${sq(2)} . 20${sq(2)}</span><span>${T.s2}</span></div>`;
+  const d=$('doc');d.classList.remove('on');d.innerHTML=html;
+  // квадраты проступают постепенно, сверху вниз
+  const els=d.querySelectorAll('.c,.w');
+  els.forEach((e,i)=>e.style.transitionDelay=Math.min(2.4,i*.006)+'s');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
+}
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{RU=b.dataset.l==='ru';set('ec-lang',RU?'ru':'en');build()});
+build();
+})();
+</script>
+</body>
+</html>
