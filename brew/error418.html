@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>418 · ExtremeCore</title>
+<meta name="theme-color" content="#0d0d0d">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{--bg:#0d0d0d;--fg:#d9d4c7;--hi:#f2eee4;--mute:#7d786d;--dim:#4d4a44;--line:#262626;--red:#c0362c;
+--f:"IBM Plex Mono",Consolas,"Cascadia Mono","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.6 var(--f);overflow-x:hidden}
+a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+a:hover{color:var(--red)}
+#lang{position:absolute;top:14px;right:18px;color:var(--dim);font-size:13px}
+#lang button{font:inherit;background:none;border:0;color:var(--mute);padding:0 3px;cursor:pointer}
+#lang button.on{color:var(--hi);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+main{max-width:620px;margin:0 auto;padding:40px 16px 60px;text-align:center;-webkit-user-select:none;user-select:none}
+.k{color:var(--dim);letter-spacing:.35em;font-size:14px;margin:0}
+h1{color:#6b665d;font-weight:700;font-size:clamp(110px,26vw,220px);line-height:.95;letter-spacing:-.05em;margin:0 0 10px}
+.sub{color:var(--hi);margin:6px 0 2px}
+.back{margin:0 0 34px}
+
+/* котёл */
+#cw{position:relative;width:144px;height:144px;margin:0 auto;cursor:pointer;transition:transform .15s}
+#cw:hover{transform:scale(1.03)}
+#cw:active{transform:scale(.97)}
+#ci{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:1}
+#liq{position:absolute;left:12.5%;right:12.5%;top:12.5%;height:9px;z-index:2;opacity:.9;transition:background .6s,box-shadow .6s}
+.bb{position:absolute;width:7px;height:7px;z-index:3;pointer-events:none}
+#name{color:var(--hi);margin:18px 0 0;min-height:1.6em}
+#msg{color:var(--mute);margin:0;min-height:1.6em;transition:opacity .5s}
+#hint{color:var(--dim);margin:6px 0 22px;font-size:13px}
+
+/* хотбар */
+#bar{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:470px;margin:0 auto}
+.s{width:52px;height:52px;padding:0;background:#1b1b1b;border:2px solid;border-color:#0a0a0a #383838 #383838 #0a0a0a;cursor:pointer;display:grid;place-items:center}
+.s:hover{background:#2a2a2a}
+.s:active{background:#333}
+.s img{width:40px;height:40px;image-rendering:pixelated;pointer-events:none}
+#found{color:var(--dim);margin:22px 0 0;font-size:13px}
+
+/* летающие штуки */
+#ents{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.e{position:absolute;left:0;top:0;width:48px;height:48px;image-rendering:pixelated;pointer-events:auto;cursor:grab;touch-action:none;will-change:transform}
+.e:active{cursor:grabbing}
+.pt{position:fixed;width:6px;height:6px;pointer-events:none;z-index:6}
+#tip{position:fixed;z-index:9;pointer-events:none;display:none;background:rgba(16,0,16,.94);color:#fff;font-size:13px;padding:3px 7px;
+  border:2px solid #2a0d5e;outline:1px solid #100010;white-space:nowrap}
+#cof{position:fixed;left:0;right:0;top:38%;text-align:center;z-index:8;pointer-events:none;color:var(--hi);
+  font-size:clamp(20px,4vw,32px);font-weight:700;opacity:0;padding:0 16px}
+#cof.on{opacity:1;transition:none}
+#cof.out{opacity:0;transition:opacity 4.5s ease-in}
+@media(max-width:560px){#cw{width:120px;height:120px}.s{width:46px;height:46px}.s img{width:34px;height:34px}.e{width:40px;height:40px}}
+</style>
+</head>
+<body>
+<div id="lang"><button data-l="ru">ru</button>/<button data-l="en">en</button></div>
+<main>
+  <p class="k" id="k"></p>
+  <h1>418</h1>
+  <p class="sub" id="sub"></p>
+  <p class="back"><a href="./" id="back"></a></p>
+
+  <div id="cw"><img id="ci" alt=""><div id="liq"></div></div>
+  <p id="name"></p>
+  <p id="msg"></p>
+  <p id="hint"></p>
+  <div id="bar"></div>
+  <p id="found"></p>
+</main>
+<div id="ents"></div>
+<div id="tip"></div>
+<div id="cof"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+const qs=new URLSearchParams(location.search);
+let RU=(qs.get('lang')||get('ec-lang')||(navigator.language||'ru')).toLowerCase().startsWith('ru');
+
+const TX={
+ ru:{k:'ошибка',sub:'Я чайник.',back:'← Назад к выживанию',hint:'Кидай ингредиенты в котёл. Нажми на котёл, чтобы разлить.',
+  no:'Не варится.',cof:'Я чайник. Кофе не варю.',bottle:'Стеклянная бутылка',found:n=>`сварено разных зелий: ${n}`},
+ en:{k:'error',sub:"I'm a teapot.",back:'← Back to survival',hint:'Throw ingredients into the cauldron. Click the cauldron to pour.',
+  no:"Won't brew.",cof:"I'm a teapot. I don't brew coffee.",bottle:'Glass Bottle',found:n=>`different potions brewed: ${n}`}
+};
+let T=TX[RU?'ru':'en'];
+
+// ===== ингредиенты: [имя файла в brew/, ru, en, цвет квадрата, пока нет картинки] =====
+const ING=[
+ ['nether_wart','Адский нарост','Nether Wart','#8e2121'],
+ ['sugar','Сахар','Sugar','#f4f4f4'],
+ ['rabbit_foot','Кроличья лапка','Rabbit\'s Foot','#c9a77c'],
+ ['blaze_powder','Огненный порошок','Blaze Powder','#f0a020'],
+ ['glistering_melon_slice','Сверкающий ломтик арбуза','Glistering Melon Slice','#e8c040'],
+ ['spider_eye','Паучий глаз','Spider Eye','#a8323a'],
+ ['ghast_tear','Слеза гаста','Ghast Tear','#cfe8ea'],
+ ['magma_cream','Сгусток магмы','Magma Cream','#e0702a'],
+ ['pufferfish','Иглобрюх','Pufferfish','#e8c43a'],
+ ['golden_carrot','Золотая морковь','Golden Carrot','#f2c230'],
+ ['phantom_membrane','Мембрана фантома','Phantom Membrane','#c7c0a8'],
+ ['fermented_spider_eye','Маринованный паучий глаз','Fermented Spider Eye','#7a3a4a'],
+ ['redstone','Редстоун','Redstone Dust','#c81e1e'],
+ ['glowstone_dust','Светокаменная пыль','Glowstone Dust','#f5d76e'],
+ ['gunpowder','Порох','Gunpowder','#5a5a5a'],
+ ['cocoa_beans','Какао-бобы','Cocoa Beans','#6b3a1e']
+];
+const INGM=Object.fromEntries(ING.map(i=>[i[0],i]));
+const ingName=id=>INGM[id][RU?1:2];
+
+// ===== эффекты: [ингредиент из грубого, ru, en, цвет, можно редстоун, можно светопыль, во что превращает маринованный глаз] =====
+const EF={
+ swift:['sugar','стремительности','Swiftness','#7CAFC6',1,1,'slow'],
+ slow:[null,'медлительности','Slowness','#5A6C81',1,1,null],
+ leap:['rabbit_foot','прыгучести','Leaping','#22FF4C',1,1,'slow'],
+ str:['blaze_powder','силы','Strength','#932423',1,1,null],
+ heal:['glistering_melon_slice','исцеления','Healing','#F82423',0,1,'harm'],
+ harm:[null,'вреда','Harming','#430A09',0,1,null],
+ poison:['spider_eye','отравления','Poison','#4E9331',1,1,'harm'],
+ regen:['ghast_tear','регенерации','Regeneration','#CD5CAB',1,1,null],
+ fire:['magma_cream','огнестойкости','Fire Resistance','#E49A3A',1,0,null],
+ water:['pufferfish','подводного дыхания','Water Breathing','#2E5299',1,0,null],
+ night:['golden_carrot','ночного зрения','Night Vision','#1F1FA1',1,0,'invis'],
+ invis:[null,'невидимости','Invisibility','#7F8392',1,0,null],
+ fall:['phantom_membrane','медленного падения','Slow Falling','#FFEFD1',1,0,null],
+ weak:[null,'слабости','Weakness','#484D48',1,0,null]
+};
+const BASE={water:['Бутылка воды','Water Bottle'],awkward:['Грубое зелье','Awkward Potion'],mundane:['Мирское зелье','Mundane Potion'],thick:['Густое зелье','Thick Potion']};
+const BLUE='#385DC6';
+
+let st={e:'water',mod:0,splash:false};
+const col=s=>BASE[s.e]?BLUE:EF[s.e][3];
+function nm(s){
+  if(BASE[s.e]){
+    if(s.e==='water')return s.splash?(RU?'Взрывная бутылка воды':'Splash Water Bottle'):BASE.water[RU?0:1];
+    const b=BASE[s.e][RU?0:1];return s.splash?(RU?'Взрывное '+b.toLowerCase():'Splash '+b):b;
+  }
+  const f=EF[s.e];
+  let n=RU?(s.splash?'Взрывное зелье ':'Зелье ')+f[1]:(s.splash?'Splash Potion of ':'Potion of ')+f[2];
+  if(s.mod==='strong')n+=' II';
+  if(s.mod==='long')n+=RU?' (долгое)':' (Long)';
+  return n;
+}
+// правила варки, как в майне
+function apply(id){
+  const s=st;
+  if(id==='cocoa_beans')return'coffee';
+  if(id==='gunpowder'){if(s.splash)return'no';s.splash=true;return'ok'}
+  if(s.e==='water'){
+    if(id==='nether_wart')s.e='awkward';
+    else if(id==='fermented_spider_eye')s.e='weak';
+    else if(id==='glowstone_dust')s.e='thick';
+    else s.e='mundane'; // редстоун и любой ингредиент эффекта в воду = мирское
+    return'ok';
+  }
+  if(BASE[s.e]){
+    if(id==='fermented_spider_eye'){s.e='weak';return'ok'}
+    if(s.e==='awkward'){const k=Object.keys(EF).find(k=>EF[k][0]===id);if(k){s.e=k;return'ok'}}
+    return'no';
+  }
+  const f=EF[s.e];
+  if(id==='redstone'){if(!f[4]||s.mod==='long')return'no';s.mod='long';return'ok'}
+  if(id==='glowstone_dust'){if(!f[5]||s.mod==='strong')return'no';s.mod='strong';return'ok'}
+  if(id==='fermented_spider_eye'){
+    const t=f[6];if(!t)return'no';const g=EF[t];s.e=t;
+    if(s.mod==='long'&&!g[4])s.mod=0;if(s.mod==='strong'&&!g[5])s.mod=0;return'ok';
+  }
+  return'no';
+}
+
+// ===== картинки: если png нет, рисуем квадрат =====
+const IMG={};
+const NEED=['cauldron','potion','potion_overlay','splash_potion','glass_bottle',...ING.map(i=>i[0])];
+const load=id=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[id]=i;r()};i.onerror=()=>r();i.src='brew/'+id+'.png'});
+const cv=()=>{const c=document.createElement('canvas');c.width=c.height=16;return c};
+function sq(c0){const c=cv(),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(2,2,12,12);x.fillStyle=c0;x.fillRect(3,3,10,10);
+  x.fillStyle='rgba(255,255,255,.25)';x.fillRect(3,3,10,2);return c.toDataURL()}
+function bottleFb(c0,splash,empty){const c=cv(),x=c.getContext('2d');
+  x.fillStyle='#6b4a2a';x.fillRect(6,1,4,2);x.fillStyle='#c9d3de';x.fillRect(6,3,4,3);x.fillRect(3,6,10,9);
+  if(!empty){x.fillStyle=c0;x.fillRect(4,8,8,6)}if(splash){x.fillStyle='#8a96a3';x.fillRect(5,4,6,1)}return c.toDataURL()}
+function cauldFb(){const c=cv(),x=c.getContext('2d');x.fillStyle='#2e2e33';x.fillRect(0,0,16,14);x.fillStyle='#45454c';x.fillRect(2,2,12,10);
+  x.fillStyle='#2e2e33';x.fillRect(0,14,4,2);x.fillRect(12,14,4,2);return c.toDataURL()}
+const ingSrc=id=>IMG[id]?IMG[id].src:sq(INGM[id][3]);
+const PC={};
+function potSrc(c0,splash){
+  const key=c0+splash;if(PC[key])return PC[key];
+  const bt=IMG[splash?'splash_potion':'potion'];
+  if(!IMG.potion_overlay||!bt)return PC[key]=bottleFb(c0,splash);
+  const c=cv(),x=c.getContext('2d');
+  x.drawImage(IMG.potion_overlay,0,0);
+  x.globalCompositeOperation='multiply';x.fillStyle=c0;x.fillRect(0,0,16,16);
+  x.globalCompositeOperation='destination-in';x.drawImage(IMG.potion_overlay,0,0);
+  x.globalCompositeOperation='source-over';x.drawImage(bt,0,0);
+  try{return PC[key]=c.toDataURL()}catch(_){return PC[key]=bottleFb(c0,splash)}
+}
+const emptySrc=()=>IMG.glass_bottle?IMG.glass_bottle.src:bottleFb('#000',false,true);
+
+// ===== тексты =====
+let found=new Set();try{found=new Set(JSON.parse(get('ec-brew-found')||'[]'))}catch(_){}
+function texts(){
+  document.documentElement.lang=RU?'ru':'en';
+  $('k').textContent=T.k;$('sub').textContent=T.sub;$('back').textContent=T.back;$('hint').textContent=T.hint;
+  $('found').textContent=found.size?T.found(found.size):'';
+  $('name').textContent=nm(st);
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',(b.dataset.l==='ru')===RU));
+}
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{RU=b.dataset.l==='ru';T=TX[RU?'ru':'en'];set('ec-lang',RU?'ru':'en');texts()});
+let mt=null;
+function msg(s){const m=$('msg');m.textContent=s;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,1800)}
+function liquid(){const c=col(st);$('liq').style.background=c;$('liq').style.boxShadow=`0 0 18px ${c}88`;$('name').textContent=nm(st)}
+
+// ===== подсказка как в майне =====
+const tip=$('tip');
+const tipShow=(t,e)=>{tip.textContent=t;tip.style.display='block';tipMove(e)};
+const tipMove=e=>{tip.style.left=Math.min(innerWidth-tip.offsetWidth-6,e.clientX+14)+'px';tip.style.top=(e.clientY-30)+'px'};
+const tipHide=()=>tip.style.display='none';
+
+// ===== физика =====
+const G=2200,ents=[],layer=$('ents');
+const SZ=()=>innerWidth<=560?40:48;
+function spawn(kind,id,src,x,y,vx,vy,extra){
+  if(ents.length>=40){const o=ents.shift();o.el.remove()}
+  const el=document.createElement('img');el.className='e';el.src=src;el.draggable=false;el.alt='';layer.appendChild(el);
+  const s=SZ();
+  const e=Object.assign({el,kind,id,x,y,vx,vy,w:s,h:s,rot:0,held:false,ghost:false,noEat:false,thrown:false,born:performance.now()},extra||{});
+  ents.push(e);bind(e);draw(e);return e;
+}
+const label=e=>e.kind==='ing'?ingName(e.id):e.empty?T.bottle:nm(e.s);
+function bind(e){
+  const el=e.el;
+  el.addEventListener('mouseenter',m=>tipShow(label(e),m));
+  el.addEventListener('mousemove',tipMove);
+  el.addEventListener('mouseleave',tipHide);
+  el.addEventListener('pointerdown',ev=>{
+    ev.preventDefault();el.setPointerCapture(ev.pointerId);
+    e.held=true;e.ghost=false;e.vx=e.vy=0;
+    const ox=ev.clientX-e.x,oy=ev.clientY-e.y;let hist=[[ev.clientX,ev.clientY,performance.now()]];
+    const mv=m=>{e.x=m.clientX-ox;e.y=m.clientY-oy;hist.push([m.clientX,m.clientY,performance.now()]);if(hist.length>6)hist.shift();if(tip.style.display==='block')tipMove(m)};
+    const up=()=>{
+      el.removeEventListener('pointermove',mv);e.held=false;
+      const a=hist[0],b=hist[hist.length-1],dt=Math.max(16,b[2]-a[2])/1000;
+      const cap=v=>Math.max(-3200,Math.min(3200,v));
+      e.vx=cap((b[0]-a[0])/dt);e.vy=cap((b[1]-a[1])/dt);
+      if(performance.now()-b[2]>120)e.vx=e.vy=0; // держал и отпустил без броска
+      e.thrown=true;e.noEat=false;
+    };
+    el.addEventListener('pointermove',mv);
+    el.addEventListener('pointerup',up,{once:true});el.addEventListener('pointercancel',up,{once:true});
+  });
+}
+function draw(e){e.el.style.transform=`translate(${e.x}px,${e.y}px) rotate(${e.rot}deg)`}
+function kill(e){const i=ents.indexOf(e);if(i>=0)ents.splice(i,1);e.el.remove();tipHide()}
+function burst(x,y,c0,n,pw){
+  for(let i=0;i<n;i++){const p=document.createElement('div');p.className='pt';p.style.background=c0;p.style.left=x+'px';p.style.top=y+'px';document.body.appendChild(p);
+    const a=Math.random()*Math.PI*2,d=(pw||60)*(.4+Math.random());
+    p.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-20}px)`,opacity:0}],{duration:600+Math.random()*300,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>p.remove()}
+}
+function impact(e,v){ // взрывное зелье разбивается, если его кинуть
+  if(e.kind==='pot'&&e.s&&e.s.splash&&e.thrown&&v>900){burst(e.x+e.w/2,e.y+e.h/2,col(e.s),22,110);kill(e);return true}
+  return false;
+}
+let lt=performance.now();
+function step(now){
+  const dt=Math.min(.033,(now-lt)/1000);lt=now;
+  const W=innerWidth,H=innerHeight,cr=$('cw').getBoundingClientRect();
+  const cx1=cr.left,cx2=cr.right,cy1=cr.top+cr.height*.06,cy2=cr.bottom;
+  for(const e of ents.slice()){
+    if(e.held){draw(e);continue}
+    e.vy+=G*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.rot+=e.vx*dt*.6;
+    const mx=e.x+e.w/2,my=e.y+e.h/2;
+    // попал в котёл сверху
+    if(e.kind==='ing'&&!e.noEat&&e.vy>0&&mx>cx1+cr.width*.12&&mx<cx2-cr.width*.12&&my>cr.top&&my<cr.top+cr.height*.45){consume(e);continue}
+    if(e.ghost&&((e.vy>0&&e.y+e.h-4<cy1)||now-e.born>1600))e.ghost=false;
+    // котёл твёрдый
+    if(!e.ghost){
+      const ex1=e.x+6,ex2=e.x+e.w-6,ey1=e.y+4,ey2=e.y+e.h-3;
+      if(ex2>cx1&&ex1<cx2&&ey2>cy1&&ey1<cy2){
+        const pl=ex2-cx1,pr=cx2-ex1,pt=ey2-cy1,pb=cy2-ey1,m=Math.min(pl,pr,pt,pb);
+        if(m===pt){e.y-=pt;if(e.vy>0){if(impact(e,e.vy))continue;e.vy*=-.3;if(Math.abs(e.vy)<70)e.vy=0;e.vx*=1-5*dt}}
+        else if(m===pb){e.y+=pb;if(e.vy<0)e.vy*=-.3}
+        else if(m===pl){e.x-=pl;if(e.vx>0)e.vx*=-.5}
+        else{e.x+=pr;if(e.vx<0)e.vx*=-.5}
+      }
+    }
+    // пол и стены
+    if(e.y+e.h>H){e.y=H-e.h;if(e.vy>0){if(impact(e,e.vy))continue;e.vy*=-.35;if(Math.abs(e.vy)<70)e.vy=0}e.vx*=1-5*dt;e.rot*=1-3*dt}
+    if(e.x<0){e.x=0;if(e.vx<0)e.vx*=-.5}
+    if(e.x+e.w>W){e.x=W-e.w;if(e.vx>0)e.vx*=-.5}
+    draw(e);
+  }
+  requestAnimationFrame(step);
+}
+
+// ===== котёл =====
+function consume(e){
+  const cr=$('cw').getBoundingClientRect(),x=e.x+e.w/2,y=cr.top+cr.height*.15;
+  kill(e);
+  const r=apply(e.id);
+  if(r==='ok'){burst(x,y,col(st),10,40);liquid();return}
+  if(r==='coffee'){burst(x,y,'#6b3a1e',10,40);pop('pot',null,emptySrc(),{empty:true});coffee();return}
+  // не варится: выплёвывает обратно
+  msg(T.no);burst(x,y,'#888',6,30);
+  pop('ing',e.id,ingSrc(e.id),{noEat:true});
+}
+function pop(kind,id,src,extra){
+  const cr=$('cw').getBoundingClientRect(),s=SZ(),dir=Math.random()<.5?-1:1;
+  return spawn(kind,id,src,cr.left+cr.width/2-s/2,cr.top-s*.7,dir*(160+Math.random()*220),-(820+Math.random()*260),extra);
+}
+let lastPour=0;
+function pour(){
+  const now=performance.now();if(now-lastPour<250)return;lastPour=now;
+  const s={...st};
+  pop('pot',null,potSrc(col(s),s.splash),{s});
+  const k=s.e+'|'+(s.mod||'')+'|'+(s.splash?1:0);
+  if(!found.has(k)){found.add(k);set('ec-brew-found',JSON.stringify([...found]));$('found').textContent=T.found(found.size)}
+  st={e:'water',mod:0,splash:false};liquid();
+}
+$('cw').addEventListener('click',pour);
+let ct=null;
+function coffee(){
+  const c=$('cof');c.textContent=T.cof;c.className='on';clearTimeout(ct);
+  ct=setTimeout(()=>c.className='out',1600);
+}
+// пузыри
+setInterval(()=>{
+  if(document.hidden)return;const cw=$('cw'),b=document.createElement('div');b.className='bb';
+  b.style.left=(18+Math.random()*58)+'%';b.style.top='11%';b.style.background=col(st);b.style.filter='brightness(1.5)';cw.appendChild(b);
+  b.animate([{transform:'translateY(0)',opacity:.9},{transform:`translateY(-${26+Math.random()*24}px)`,opacity:0}],{duration:1100+Math.random()*500,easing:'ease-out'}).onfinish=()=>b.remove();
+},380);
+
+// ===== хотбар: клик = кинуть в котёл =====
+function toss(id,slot){
+  const r=slot.getBoundingClientRect(),cr=$('cw').getBoundingClientRect(),s=SZ();
+  const x=r.left+r.width/2-s/2,y=r.top+r.height/2-s/2;
+  const tx=cr.left+cr.width/2-s/2+(Math.random()-.5)*cr.width*.3,ty=cr.top-s/2+4;
+  const Tt=.72,vx=(tx-x)/Tt,vy=(ty-y-.5*G*Tt*Tt)/Tt;
+  spawn('ing',id,ingSrc(id),x,y,vx,vy,{ghost:true});
+}
+function init(){
+  $('ci').src=IMG.cauldron?IMG.cauldron.src:cauldFb();
+  const bar=$('bar');
+  ING.forEach(([id])=>{
+    const b=document.createElement('button');b.className='s';b.type='button';
+    const im=document.createElement('img');im.src=ingSrc(id);im.alt='';b.appendChild(im);
+    b.addEventListener('click',()=>toss(id,b));
+    b.addEventListener('mouseenter',m=>tipShow(ingName(id),m));
+    b.addEventListener('mousemove',tipMove);b.addEventListener('mouseleave',tipHide);
+    bar.appendChild(b);
+  });
+  liquid();texts();requestAnimationFrame(t=>{lt=t;step(t)});
+}
+texts();
+Promise.all(NEED.map(load)).then(init);
+})();
+</script>
+</body>
+</html>
